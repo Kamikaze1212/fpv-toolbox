@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPV Toolbox by KamiFPV</title>
+<meta name="claude:search" content="A phone-friendly toolbox for FPV drone pilots with five tabs: a troubleshooter with step checklists, a battery charge helper, a motor and prop calculator, a Li-ion pack builder with a spinnable 3D wiring diagram, and a Betaflight CLI dump reader that flags common setup mistakes. Dark theme with lime accents. Made by KamiFPV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D1015;--surface:#171B22;--line:#2A303A;--line2:#3A414D;--text:#EEF1F5;--muted:#A3ACB9;--accent:#B8F13A;--warn:#FF9F43;--warnText:#FFC58A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:480px;margin:0 auto;padding:16px 20px 48px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:8px;z-index:5}
+.tab{min-height:44px;border:none;border-radius:10px;background:transparent;font-weight:600;font-size:14px;padding:0 4px;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--bg)}
+.view{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+.view[hidden]{display:none}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:var(--accent)}
+h1{margin:6px 0 0;font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.1}
+h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:20px}
+.lead{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+.warnbox{border:1px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;color:var(--warnText);display:flex;gap:10px}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pill{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;padding:8px 10px}
+.pill.left{text-align:left;min-height:52px;border-radius:12px}
+.pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.sub{font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);border-radius:3px;transition:width .2s}
+.step{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #5A6270;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.step[aria-pressed="true"] .stitle{text-decoration:line-through;color:var(--muted)}
+.box svg{display:none}.step[aria-pressed="true"] .box svg{display:block}
+.stitle{font-size:15px;font-weight:600}
+.sdetail{font-size:14px;line-height:1.4;color:var(--muted);margin-top:4px}
+.where{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);margin-top:4px}
+.btn{min-height:48px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid var(--line2);background:transparent;width:100%}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.msg{font-size:14px;line-height:1.45;color:var(--muted)}
+.label{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
+.hero{background:var(--accent);color:var(--bg);border-radius:16px;padding:18px}
+.big{font-family:'JetBrains Mono',monospace;font-size:44px;line-height:1.05}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
+.tile .v{font-family:'JetBrains Mono',monospace;font-size:19px;margin:4px 0}
+.tile .s{font-size:12px;color:var(--muted)}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rules li{display:flex;gap:10px;font-size:14px;line-height:1.4}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cat{min-height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:500;padding:0 14px;color:var(--muted)}
+.cat[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.step.warn{border-color:#6B4A28}.step.warn .stitle{color:var(--warnText)}
+.fixcard{scroll-margin-top:72px}
+input[type=number],input[type=search]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:15px;padding:0 12px}
+.verdict{border-radius:16px;padding:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.verdict .vt{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
+.verdict.ok .vt{color:var(--accent)}.verdict.hot{border-color:var(--warn)}.verdict.hot .vt{color:var(--warn)}.verdict.mild .vt{color:#7CC4FF}
+.kv{display:flex;flex-direction:column}
+.kvrow{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.kvrow .k{flex:0 0 88px;color:var(--muted)}.kvrow .v2{flex:1;min-width:0;overflow-wrap:anywhere}
+.findings{display:flex;flex-direction:column;gap:10px}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.finding.problem{border-color:var(--warn)}
+.ftitle{font-size:15px;font-weight:600;line-height:1.35}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:4px;vertical-align:1px}
+.finding.problem .badge{background:var(--warn);color:var(--bg)}
+.finding.check .badge{background:var(--accent);color:var(--bg)}
+.finding.info .badge{background:var(--line2);color:var(--text)}
+textarea{width:100%;min-height:180px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:13px/1.45 'JetBrains Mono',monospace;padding:12px;resize:vertical}
+select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:16px;padding:0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1 1 120px;width:auto}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px dashed var(--line2);font-weight:600;font-size:15px;cursor:pointer;flex:1 1 120px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.viewer{position:relative;width:100%;height:340px;border-radius:16px;background:radial-gradient(circle at 50% 40%,#1b2230,#0b0e13);border:1px solid var(--line);overflow:hidden}
+.viewer canvas{display:block;width:100%;height:100%;cursor:grab}
+.vbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.vbtns .pill{font-size:13px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid #3A414D}
+.balrow{display:flex;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.steplist{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.g2t{grid-template-columns:repeat(2,minmax(0,1fr))}
+code{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent)}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:4px 2px 12px}
+.bname{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;color:var(--text)}
+.bby{font-size:13px;color:var(--muted)}.bby strong,.credit strong{color:var(--accent);font-weight:700}
+.credit{display:inline-block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.foot{margin-top:28px;font-size:12px;line-height:1.5;color:#7C8593;text-align:center}
+@media (prefers-reduced-motion:reduce){.bar>div{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="bname">FPV Toolbox</span><span class="bby">Made by <strong>KamiFPV</strong></span></div>
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button class="tab" role="tab" id="tab-doc" aria-controls="view-doc" aria-selected="true">Quad Doctor</button>
+    <button class="tab" role="tab" id="tab-pack" aria-controls="view-pack" aria-selected="false">Pack Check</button>
+    <button class="tab" role="tab" id="tab-motor" aria-controls="view-motor" aria-selected="false">Motor Calc</button>
+    <button class="tab" role="tab" id="tab-li" aria-controls="view-li" aria-selected="false">Li-ion Build</button>
+    <button class="tab" role="tab" id="tab-cli" aria-controls="view-cli" aria-selected="false">CLI Reader</button>
+  </div>
+
+  <section class="view" id="view-doc" role="tabpanel" aria-labelledby="tab-doc">
+    <div>
+      <div class="kicker">QUAD DOCTOR</div>
+      <h1>What's your quad doing?</h1>
+      <p class="lead">Pick a symptom. We'll walk you through fixes, most likely first.</p>
+    </div>
+    <div class="warnbox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
+      <span>Take the props off before any bench test with a battery plugged in.</span>
+    </div>
+    <div>
+      <label for="search" class="label" style="display:block">Search problems</label>
+      <input type="search" id="search" placeholder="e.g. beeping, GPS, wobble" autocomplete="off">
+    </div>
+    <div class="cats" id="cats" role="group" aria-label="Filter by type"></div>
+    <div class="grid g2" id="symptoms"></div>
+    <p class="msg" id="nomatch" hidden style="margin:0">No match. Try other words, or pick "All".</p>
+    <div class="card fixcard" id="fixcard">
+      <div>
+        <h2 id="fixtitle"></h2>
+        <div class="sub" id="fixcount" aria-live="polite"></div>
+      </div>
+      <p class="msg" id="fixwhy" style="margin:0"></p>
+      <div class="bar"><div id="fixbar"></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px" id="steps"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn primary" id="fixed">Fixed it</button>
+        <button class="btn" id="stuck">Still broken? What next</button>
+      </div>
+      <div class="msg" id="fixmsg" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">Check your settings too</h2>
+      <p class="msg" style="margin:0">Some problems come from a setting, not the hardware. Paste your Betaflight CLI dump into the CLI Reader and it will flag settings linked to this problem.</p>
+      <p class="sub" style="margin:0">To get one: open the CLI tab in Betaflight, type <code>diff all</code>, press Enter, and copy what it prints.</p>
+      <button class="btn" id="doc-cli">Check my CLI dump</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-pack" role="tabpanel" aria-labelledby="tab-pack" hidden>
+    <div>
+      <div class="kicker">PACK CHECK</div>
+      <h1>Charge it right</h1>
+      <p class="lead">Tap in your pack. Get the numbers your charger needs.</p>
+    </div>
+    <div><div class="label">Type</div><div class="grid g2" id="chems"></div></div>
+    <div><div class="label">Cells</div><div class="grid g6" id="cells"></div></div>
+    <div>
+      <div class="label">Capacity (mAh)</div>
+      <div class="grid g3" id="caps"></div>
+      <label for="capin" class="label" style="display:block;margin:10px 0 6px">Or type it in</label>
+      <input type="number" id="capin" min="50" max="20000" step="10" inputmode="numeric" placeholder="e.g. 1100">
+    </div>
+    <div class="hero" aria-live="polite">
+      <div style="font-size:13px;font-weight:600">Charge at</div>
+      <div class="big" id="amps"></div>
+      <div style="font-size:14px;line-height:1.4" id="ampnote"></div>
+    </div>
+    <div class="grid g3" id="tiles"></div>
+    <div class="card">
+      <h2 style="font-size:18px">Health check: internal resistance</h2>
+      <p class="msg" style="margin:0">Log each cell's IR every few weeks with your charger. Two warning signs: one cell reading much higher than the others, or the whole pack creeping up over time.</p>
+    </div>
+    <div>
+      <h2 style="font-size:18px;margin-bottom:10px">Stay safe</h2>
+      <ul class="rules" id="rules"></ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-motor" role="tabpanel" aria-labelledby="tab-motor" hidden>
+    <div>
+      <div class="kicker">MOTOR CALC</div>
+      <h1>Will this combo fly well?</h1>
+      <p class="lead">Enter your motor KV, battery and props. See RPM, speed, and whether it's likely to run hot.</p>
+    </div>
+    <div>
+      <label for="kvin" class="label" style="display:block">Motor KV</label>
+      <div class="grid g3" id="kvs" style="margin-bottom:8px"></div>
+      <input type="number" id="kvin" min="100" max="40000" step="50" inputmode="numeric" aria-describedby="kvhint">
+      <div class="sub" id="kvhint" style="margin-top:6px">It's on the motor or its listing, e.g. 2306 2450KV.</div>
+    </div>
+    <div><div class="label">Battery cells</div><div class="grid g6" id="mcells"></div></div>
+    <div><div class="label">Prop size</div><div class="grid g4" id="props"></div></div>
+    <div>
+      <label for="pitchin" class="label" style="display:block">Prop pitch (inches)</label>
+      <input type="number" id="pitchin" min="0.5" max="8" step="0.1" inputmode="decimal">
+      <div class="sub" style="margin-top:6px">The second number: a 5140 prop is 5.1" across with 4.0" pitch.</div>
+    </div>
+    <div class="hero" aria-live="polite">
+      <div style="font-size:13px;font-weight:600">RPM in flight, about</div>
+      <div class="big" id="rpm"></div>
+      <div style="font-size:14px;line-height:1.4" id="rpmnote"></div>
+    </div>
+    <div class="grid g3" id="mtiles"></div>
+    <div class="verdict" id="verdict" aria-live="polite">
+      <div class="vt" id="vtitle"></div>
+      <div class="msg" id="vtext"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">How to read this</h2>
+      <p class="msg" style="margin:0">Tip speed is how fast the prop tips move, as a share of the speed of sound. Push it too high and props get loud and inefficient, and motors and ESCs run hotter. These are rough estimates. For current draw and thrust, check your motor maker's test chart for your exact prop.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-li" role="tabpanel" aria-labelledby="tab-li" hidden>
+    <div>
+      <div class="kicker">LI-ION BUILD</div>
+      <h1>Build a Li-ion pack</h1>
+      <p class="lead">Pick your cells and layout. See how it's wired in 3D, plus the numbers and steps.</p>
+    </div>
+    <div class="warnbox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
+      <span>A shorted Li-ion cell can start a fire that's hard to put out. Build on a non-flammable surface, keep loose metal away, and only build packs if you're comfortable doing it safely.</span>
+    </div>
+    <div><div class="label">Cell</div><div class="grid g2t" id="li-cell" style="display:grid;gap:8px"></div></div>
+    <div><div class="label">In series (S): sets voltage</div><div class="grid g6" id="li-s"></div></div>
+    <div><div class="label">In parallel (P): adds capacity and current</div><div class="grid g3" id="li-p"></div></div>
+    <div>
+      <h2 id="li-name"></h2>
+      <div class="sub" id="li-sub" style="margin-top:4px"></div>
+    </div>
+    <div class="viewer" id="li-3d" role="img" aria-label="3D wiring diagram of the battery pack"></div>
+    <div class="sub" id="li-status" aria-live="polite"></div>
+    <div class="vbtns">
+      <button class="pill" id="li-reset">Spin</button>
+      <button class="pill" id="li-top">Top</button>
+      <button class="pill" id="li-front">Front</button>
+      <button class="pill" id="li-baltoggle" aria-pressed="true">Balance</button>
+    </div>
+    <div class="legend">
+      <span><span class="swatch" style="background:#e5484d"></span>Red ring: + end</span>
+      <span><span class="swatch" style="background:#c9ced6"></span>Nickel strip</span>
+      <span><span class="swatch" style="background:#f2c230"></span>XT60 main lead</span>
+      <span><span class="swatch" style="background:#3b82f6"></span>Colors: each series group</span>
+    </div>
+    <div class="grid g3" id="li-stats"></div>
+    <p class="msg" id="li-fit" style="margin:0"></p>
+    <div class="card">
+      <h2 style="font-size:18px">How to wire it</h2>
+      <ol class="steplist" id="li-steps"></ol>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">Balance lead pins</h2>
+      <p class="msg" style="margin:0">Check each pin with a meter before you plug it into a charger. Each one should read the voltage shown.</p>
+      <div id="li-bal"></div>
+    </div>
+    <div>
+      <h2 style="font-size:18px;margin-bottom:10px">Build it safely</h2>
+      <ul class="rules" id="li-rules"></ul>
+    </div>
+    <p class="sub" style="margin:0">Cell ratings are the makers' published maximums. Real sustained current is often lower, so leave headroom.</p>
+  </section>
+
+  <section class="view" id="view-cli" role="tabpanel" aria-labelledby="tab-cli" hidden>
+    <div>
+      <div class="kicker">CLI READER</div>
+      <h1>What's in your settings?</h1>
+      <p class="lead">Paste your Betaflight CLI dump. We'll flag common setup mistakes and point you to fixes.</p>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">Get your dump</h2>
+      <ol class="steplist">
+        <li>Connect the quad and open the CLI tab in Betaflight.</li>
+        <li>Type <code>diff all</code> and press Enter. (<code>dump all</code> works too.)</li>
+        <li>Copy everything it prints, or use Save to File.</li>
+      </ol>
+    </div>
+    <div>
+      <label for="cli-sym" class="label" style="display:block">What's the problem? (optional)</label>
+      <select id="cli-sym"></select>
+    </div>
+    <div>
+      <label for="cli-in" class="label" style="display:block">Your CLI dump</label>
+      <textarea id="cli-in" spellcheck="false" autocomplete="off" placeholder="# diff all&#10;# Betaflight / STM32F405 ..."></textarea>
+      <div class="sub" style="margin-top:6px">It stays on your device. Nothing is uploaded.</div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="cli-go">Read it</button>
+      <label class="filebtn">Open a .txt file<input type="file" id="cli-file" accept=".txt,text/plain"></label>
+    </div>
+    <div class="row">
+      <button class="btn" id="cli-sample">Try a sample</button>
+      <button class="btn" id="cli-clear">Clear</button>
+    </div>
+    <div id="cli-out" style="display:flex;flex-direction:column;gap:14px" aria-live="polite"></div>
+  </section>
+
+  <p class="foot"><span class="credit">Made by <strong>KamiFPV</strong></span><br>General guidance for hobby use. Always follow your charger, battery and motor makers' instructions.</p>
+</div>
+
+<script>
+var CATS = [
+  {id:'all', label:'All'},
+  {id:'power', label:'Power-up'},
+  {id:'takeoff', label:'Takeoff'},
+  {id:'flight', label:'In flight'},
+  {id:'radio', label:'Radio & GPS'},
+  {id:'video', label:'Video'},
+  {id:'whoop', label:'Whoops'},
+  {id:'crash', label:'After a crash'}
+];
+/* Each step: [title, detail, where, isWarning] */
+var SYMPTOMS = [
+  { id:'smoke', cat:'power', label:'Smoke or burning smell', title:'Smoke or a burning smell at plug-in',
+    why:'Usually a short circuit: a solder bridge, reversed battery leads, a pinched wire or a loose screw touching the board.',
+    steps:[
+    ['Unplug the battery now','Pull it immediately and keep it away from anything that can burn. Do not plug it back in until you find the cause.','Right away',true],
+    ['Check the battery','If the pack got hot, puffed or was shorted, set it aside somewhere safe and retire it.','The battery',true],
+    ['Look for burn marks','Check the ESC, FC, VTX and receiver for darkened parts, melted plastic or a cracked chip.','On the quad'],
+    ['Check polarity and shorts','Make sure the battery leads go red to + and black to −. Look for solder bridges between pads and stray wire strands.','Power leads and pads'],
+    ['Check for pinched wires','Wires squeezed between the frame and the stack, or a screw touching a pad, can short.','Stack and frame'],
+    ['Use a smoke stopper next time','It limits current on first power-up, so a short won\'t burn parts. Use one after every repair.','Before plugging in']]},
+  { id:'noarm', cat:'power', label:"Won't arm", title:"Won't arm",
+    why:'Betaflight blocks arming for a reason, and it tells you which one. Read the flag first instead of guessing.',
+    steps:[
+    ['Read the arming flags','They list exactly what is blocking arming. They also show as a warning in the OSD.','Setup tab › Arming Disable Flags'],
+    ['THROTTLE flag','The throttle stick must be fully down. Check that the throttle channel reads near 1000 at the bottom.','Receiver tab'],
+    ['RXLOSS or BADRX flag','The FC isn\'t getting your radio. See "Receiver not connecting".','Receiver tab'],
+    ['ANGLE flag','The quad is tilted more than the max arm angle. Put it on level ground or recalibrate the accelerometer.','Configuration › Arming'],
+    ['MSP or USB flag','Many setups won\'t arm while plugged into a computer. Unplug USB and try again.','On the quad'],
+    ['ARMSWITCH flag','The arm switch was already on when you plugged in. Flip it off, then on again.','Your radio'],
+    ['CALIBRATING flag','The gyro calibrates at power-up. Keep the quad still for a few seconds after plugging in.','At power-up']]},
+  { id:'beeping', cat:'power', label:'Nonstop ESC beeping', title:'ESCs keep beeping and motors won\'t spin',
+    why:'Repeating beeps usually mean the ESC isn\'t getting a throttle signal from the flight controller.',
+    steps:[
+    ['Wait for the FC to boot','Beeps for a few seconds at power-up are normal. They should stop once the FC starts.','At power-up'],
+    ['Match the ESC protocol','DShot300 or DShot600 suits most ESCs. A protocol the ESC doesn\'t support gives no signal.','Motors tab › ESC protocol'],
+    ['Check the signal wires','Look for broken or unsoldered signal wires or a loose ribbon cable between the FC and ESC.','FC to ESC connector'],
+    ['Check motor resource mapping','After a firmware flash with the wrong target, motor outputs may not be mapped. Flash the target made for your FC.','Firmware Flasher'],
+    ['Know the lost-quad beeper','A long, steady beep pattern after landing may be the beeper or DShot beacon, which is normal.','Modes tab › Beeper']]},
+  { id:'usb', cat:'power', label:"Won't connect to computer", title:"Configurator can't find the flight controller",
+    why:'Most often it\'s the USB cable or a missing driver, not a dead board.',
+    steps:[
+    ['Try a data cable','Many USB cables only charge. Use one you know transfers data.','USB cable'],
+    ['Try another port','Plug straight into the computer, not a hub, and try a different port.','Your computer'],
+    ['Install drivers on Windows','Missing STM32 drivers are a common cause. Tools like ImpulseRC Driver Fixer can install them.','Windows'],
+    ['Close other apps','Only one app can use the port. Close Cura, other configurators or serial monitors.','Your computer'],
+    ['Use DFU (boot) mode','For a board that won\'t connect after a bad flash, hold the boot button while plugging in, then reflash.','Firmware Flasher']]},
+  { id:'rx', cat:'radio', label:'Receiver not connecting', title:'Receiver not connecting or sticks don\'t move',
+    why:'Usually a binding problem, a wrong port setting or crossed wires.',
+    steps:[
+    ['Check the receiver LED','No light means no power. A slow blink often means not bound, and a solid light means connected.','On the receiver'],
+    ['Bind again','For ExpressLRS, the binding phrase must match on the radio module and receiver, and both should run the same major version.','Radio and receiver'],
+    ['Turn on Serial RX on the right UART','Pick the UART the receiver is wired to. Only one UART should have Serial RX on.','Ports tab'],
+    ['Set the receiver type','Choose Serial receiver, then the right provider. CRSF works for ExpressLRS and Crossfire.','Receiver tab'],
+    ['Check TX and RX wiring','Receiver TX goes to FC RX, and receiver RX goes to FC TX. Swapped wires are very common.','Solder pads'],
+    ['Watch the bars move','Move each stick and switch. The matching bar should move smoothly.','Receiver tab']]},
+  { id:'sticks', cat:'radio', label:'Sticks control the wrong thing', title:'Sticks control the wrong axis or go backwards',
+    why:'Channel order or a reversed channel on the radio.',
+    steps:[
+    ['Check the channel map','AETR1234 is the default for most ExpressLRS and EdgeTX setups.','Receiver tab › Channel Map'],
+    ['Reverse in the radio, not the FC','If a stick goes the wrong way, reverse that channel in your radio\'s outputs.','Radio › Outputs'],
+    ['Check endpoints','Sticks should read about 1000 to 2000, with 1500 centered. Adjust in the radio if they don\'t.','Receiver tab'],
+    ['Check switch channels','Make sure arm and mode switches move the AUX channels you set them to.','Modes tab']]},
+  { id:'failsafe', cat:'radio', label:'Failsafes or dropouts', title:'Failsafes or radio dropouts in flight',
+    why:'Weak link from antenna placement, damage, range limits or interference.',
+    steps:[
+    ['Add link quality to the OSD','Watch link quality (LQ) and signal strength as you fly so you can turn back early.','OSD tab'],
+    ['Check receiver antennas','Look for cuts or broken tips, and mount them away from carbon fiber and the VTX antenna.','On the quad'],
+    ['Check the radio module','Make sure the TX antenna is screwed on and not damaged. Point its side, not its tip, at the quad.','Your radio'],
+    ['Match packet rate to the flying','Lower packet rates reach farther. Higher rates feel snappier but have less range.','ExpressLRS settings'],
+    ['Raise TX power if allowed','More power helps range. Follow your local rules.','ExpressLRS settings'],
+    ['Test failsafe on the bench','With props off, arm, then turn your radio off. Motors should stop or GPS Rescue should start as you set.','Failsafe tab',true]]},
+  { id:'flips', cat:'takeoff', label:'Flips on takeoff', title:'Flips or tumbles on takeoff',
+    why:'Almost always motor order, motor direction or props on the wrong motors.',
+    steps:[
+    ['Take props off first','You\'ll be spinning motors on the bench.','Before testing',true],
+    ['Check motor order','Spin each motor one at a time and confirm it matches its spot on the diagram.','Motors tab'],
+    ['Check spin direction','Each motor should spin the way the diagram shows and match your Props In or Props Out setting.','Motors tab › Motor direction'],
+    ['Check the props','Right prop on the right motor, right side up. One prop on backwards will flip it instantly.','On the quad'],
+    ['Check board orientation','Tilt the quad by hand. The 3D model should tilt the same way. If not, fix board alignment.','Setup tab and Configuration']]},
+  { id:'yawspin', cat:'takeoff', label:'Spins in circles', title:'Yaw spin: it spins in circles',
+    why:'One motor spinning the wrong way, twisted motors, or a motor that can\'t keep up.',
+    steps:[
+    ['Check motor direction and props','Same checks as "Flips on takeoff". A single reversed motor or prop causes yaw spin.','Motors tab'],
+    ['Check motors sit flat','After a crash, a twisted arm or motor tilts thrust and pushes the quad into a spin.','On the quad'],
+    ['Check each motor spins freely','A gritty bearing or a stone in the bell makes one motor weaker.','By hand, battery off'],
+    ['Keep yaw spin recovery on','It helps the quad stop a runaway spin after a hit.','PID Tuning tab'],
+    ['Check the props match','Mixing worn and fresh props, or different prop types, can unbalance yaw.','On the quad']]},
+  { id:'motor', cat:'takeoff', label:"Motor won't spin", title:"One motor won't spin",
+    why:'A bad solder joint, a damaged motor or a dead ESC channel.',
+    steps:[
+    ['Remove the props','Then plug in a battery. Never test motors with props on.','Before anything else',true],
+    ['Test it alone','Spin just that motor. Note whether it twitches, beeps or stays dead.','Motors tab'],
+    ['Check the windings','Burnt-looking or dark copper windings mean the motor is done.','On the motor'],
+    ['Swap motor positions','If the problem follows the motor to another pad, the motor is bad. If it stays, it\'s that ESC channel.','On the quad'],
+    ['Check solder joints','Look for a cold joint or a cut wire at the ESC pad.','ESC pads']]},
+  { id:'desync', cat:'flight', label:'Stutters on punch-outs', title:'Motor stutters or desyncs on punch-outs',
+    why:'The ESC loses track of the motor under a sudden load. Often hardware, sometimes ESC settings.',
+    steps:[
+    ['Inspect the motor','Look for motor screws touching the windings, a bent shaft or a loose bell.','On the motor'],
+    ['Check motor errors','With bidirectional DShot on, the Motors tab shows an error percentage for each motor. High numbers point to a problem.','Motors tab'],
+    ['Turn on dynamic idle','It keeps motors from spinning too slowly, which helps them recover from hard chops.','PID Tuning tab › Dynamic Idle'],
+    ['Check ESC settings','Raise demag compensation or adjust startup or rampup power in the ESC\'s configurator.','ESC configurator'],
+    ['Check the battery','A tired, high-resistance pack sags hard and makes desyncs worse.','Pack Check tab']]},
+  { id:'propwash', cat:'flight', label:'Prop wash', title:'Prop wash on throttle chops and turns',
+    why:'Shaking as the quad falls through its own dirty air. Props, filtering and tune all play a part.',
+    steps:[
+    ['Swap in fresh props','Chipped or bent blades cause shake that looks like a tune problem.','On the quad'],
+    ['Turn on RPM filtering','Needs bidirectional DShot and the right motor pole count, usually 14 for 5" motors.','Motors tab'],
+    ['Turn on dynamic idle','Higher idle RPM helps the props bite during chops.','PID Tuning tab'],
+    ['Check the build is tight','A loose stack, camera or arm screws feed vibration into the gyro.','On the quad'],
+    ['Nudge the tune sliders','Raise the damping slider in small steps and test after each change.','PID Tuning › Sliders'],
+    ['Record a blackbox log','Check for noise before raising gains any further.','Blackbox tab']]},
+  { id:'oscillate', cat:'flight', label:'Shakes or oscillates', title:'Shakes, oscillates or wobbles in flight',
+    why:'Mechanical vibration, noise reaching the gyro, or a tune that\'s too aggressive.',
+    steps:[
+    ['Land and feel the motors','Hot motors with shaking point to noise or a tune that\'s too high.','After a short hover'],
+    ['Check props and motors','Bent props, a bent motor shaft or a loose bell all shake the quad.','On the quad'],
+    ['Check screws and the frame','Look for loose arm screws, a cracked arm or a stack that rattles.','On the quad'],
+    ['Check FC soft mounts','Gummies that are crushed or missing let vibration reach the gyro.','Flight controller'],
+    ['Lower the tune a step','Drop the master slider a notch to rule out a tune that\'s too aggressive.','PID Tuning › Sliders'],
+    ['Check gyro noise','A blackbox log shows where the noise is and whether filtering is working.','Blackbox tab']]},
+  { id:'hot', cat:'flight', label:'Hot motors', title:'Motors come down hot',
+    why:'Too much noise, a hot motor and prop combo, or a mechanical problem.',
+    steps:[
+    ['Land and feel the motors','Too hot to hold? Stop flying until you find the cause.','After a short hover',true],
+    ['Check if one motor is hotter','One hot motor points to that motor or its prop. All hot points to tune or setup.','After a short hover'],
+    ['Check the combo','A high KV on lots of cells with big props runs hot. Run your setup through the calculator.','Motor Calc tab'],
+    ['Look for mechanical issues','Bent props, loose arm screws or a damaged motor bell.','On the quad'],
+    ['Lower D gains or the tune','D term amplifies noise into heat. Lower the damping slider a step.','PID Tuning › Sliders'],
+    ['Check gyro noise','A blackbox log shows whether noise is reaching the motors.','Blackbox tab']]},
+  { id:'drift', cat:'flight', label:'Drifts in Angle', title:'Drifts in Angle or Horizon mode',
+    why:'The quad thinks a tilt is level, or its weight is off-center.',
+    steps:[
+    ['Calibrate the accelerometer','Do it with the quad sitting flat on a truly level surface.','Setup tab › Calibrate Accelerometer'],
+    ['Check FC mounting','A crooked board tells the quad that crooked is level.','On the quad'],
+    ['Check center of gravity','A battery strapped too far forward or back pulls it one way.','On the quad'],
+    ['Check for wind','A light breeze is enough to push it. Angle mode holds level, not position.','In the field'],
+    ['Use accelerometer trims','Small trims fix a lean left after calibration.','Configuration tab or stick commands']]},
+  { id:'dropout', cat:'flight', label:'Falls out of the sky', title:'Drops out of the sky or death rolls',
+    why:'Usually power loss, a failsafe or a motor desync. The DVR and blackbox log help you tell which.',
+    steps:[
+    ['Check the DVR','Did video cut, or did the OSD show failsafe or a voltage drop right before the fall?','Goggles DVR'],
+    ['Check the battery lead and strap','A cracked XT60 joint or a loose strap can cut power in a hard move.','Power lead'],
+    ['Check the capacitor','A missing or damaged low-ESR capacitor on the ESC lets voltage spikes reset things.','ESC power pads'],
+    ['Look for a damaged ESC','Burn marks, a burnt smell or a motor that won\'t spin point to an ESC channel.','ESC'],
+    ['Check for desync','A sudden roll on one side during a punch-out is often a desync. See "Stutters on punch-outs".','Motors tab'],
+    ['Record a blackbox log','It shows exactly what happened in the second before the fall.','Blackbox tab']]},
+  { id:'flighttime', cat:'flight', label:'Short flight times', title:'Flight times are shorter than expected',
+    why:'Old batteries, too much weight, or a combo that pulls a lot of current.',
+    steps:[
+    ['Check battery health','Compare internal resistance between cells. A tired pack sags early.','Your charger'],
+    ['Check you charged fully','A pack at storage voltage gives about half the flight.','Pack Check tab'],
+    ['Weigh the quad','An action camera or a bigger pack adds weight fast.','Kitchen scale'],
+    ['Check the prop and motor combo','Higher pitch and higher KV draw more current. Run your setup through the calculator.','Motor Calc tab'],
+    ['Check for drag','Bent props or a motor that doesn\'t spin freely waste power.','On the quad']]},
+  { id:'nogps', cat:'radio', label:'No GPS lock', title:'No GPS lock',
+    why:'Most often a slow cold start, interference from the VTX, or a port setting.',
+    steps:[
+    ['Give it open sky','A cold start can take several minutes. Stay away from trees and buildings.','In the field'],
+    ['Check GPS is turned on','Enable the GPS feature and set the protocol, usually UBLOX.','Configuration tab'],
+    ['Check the port','Turn on GPS as the sensor input on the UART it\'s wired to.','Ports tab'],
+    ['Check TX and RX wiring','GPS TX goes to FC RX, and GPS RX goes to FC TX.','Solder pads'],
+    ['Move it away from the VTX','The video transmitter can drown out the GPS signal.','On the quad'],
+    ['Mount it up high','A small mast above the frame helps it see more satellites.','On the quad'],
+    ['Watch the satellite count','Confirm it\'s talking to the FC and counting satellites.','GPS tab']]},
+  { id:'rescue', cat:'radio', label:"GPS Rescue won't work", title:"GPS Rescue won't work or flies wrong",
+    why:'GPS Rescue needs a good fix, a home point and the accelerometer. Test it carefully before trusting it.',
+    steps:[
+    ['Wait for enough satellites','Don\'t arm until you have enough satellites, so a home point gets set.','OSD satellite count'],
+    ['Keep the accelerometer on','GPS Rescue needs it. Calibrate it on a level surface.','Configuration and Setup tabs'],
+    ['Set it as the failsafe action','Pick GPS Rescue as the stage 2 failsafe procedure.','Failsafe tab'],
+    ['Set a safe return altitude','Set it above trees and obstacles where you fly.','Failsafe tab › GPS Rescue'],
+    ['Check the GPS direction','A compass or GPS mounted wrong can send it the wrong way. Watch the home arrow while walking.','OSD home arrow'],
+    ['Test it close and low first','Test with a switch in an open field before relying on it.','In the field',true]]},
+  { id:'novideo', cat:'video', label:'No video', title:'No video in the goggles',
+    why:'Usually a channel mismatch, pit mode, power or a camera problem.',
+    steps:[
+    ['Never power the VTX without an antenna','Running a VTX without an antenna can damage it.','Before plugging in',true],
+    ['Check the channel and band','The goggles and VTX must be on the same channel. For digital systems, check they\'re bound.','VTX and goggles'],
+    ['Check pit mode','Pit mode sends almost no power. Turn it off in the VTX menu.','VTX menu in OSD'],
+    ['OSD but black picture?','Then the VTX works and the camera is the problem. Check its cable and power.','Camera'],
+    ['Check VTX power','Look for an LED on the VTX. No light means no power.','On the VTX'],
+    ['Check the video settings','Analog: set PAL, NTSC or Auto to match your camera.','OSD tab']]},
+  { id:'video', cat:'video', label:'Video breakup', title:'Video breaking up',
+    why:'Antenna problems, low VTX power, blocked signal or voltage sag.',
+    steps:[
+    ['Check the antennas','Loose, cracked or missing antennas on either end.','Quad and goggles'],
+    ['Match polarization','RHCP and LHCP antennas don\'t mix well.','Antenna labels'],
+    ['Check VTX power and channel','Low power or a crowded channel shortens range.','VTX menu in OSD'],
+    ['Keep line of sight','Trees, buildings and hills block the signal fast.','In the field'],
+    ['Watch for voltage sag','Brownouts under hard throttle can cut video.','OSD voltage']]},
+  { id:'lines', cat:'video', label:'Lines in analog video', title:'Lines or noise in analog video on throttle',
+    why:'Electrical noise from the motors reaching the camera or VTX.',
+    steps:[
+    ['Add a capacitor','A low-ESR capacitor on the battery pads cuts a lot of noise.','ESC power pads'],
+    ['Power the camera from a regulator','Run the camera from the FC\'s 5V regulator, not raw battery voltage.','FC pads'],
+    ['Add an LC filter','A small filter on the camera or VTX power line cleans up what\'s left.','Power line'],
+    ['Route wires away from the ESC','Keep video wires short and away from motor and power wires.','On the quad'],
+    ['Check grounds','A loose or doubled ground wire can cause lines.','Camera and VTX grounds']]},
+  { id:'osd', cat:'video', label:'OSD missing', title:'OSD missing or wrong',
+    why:'A feature turned off or the wrong port setting, depending on analog or digital.',
+    steps:[
+    ['Turn on the OSD feature','Without it, nothing shows on screen.','Configuration tab'],
+    ['Digital: set the VTX port','For DJI, Walksnail or HDZero, set the VTX\'s UART to "VTX (MSP + DisplayPort)".','Ports tab'],
+    ['Turn on the elements','Drag the items you want onto the preview.','OSD tab'],
+    ['Analog: match the video format','Set PAL or NTSC to match the camera if text jumps or is missing.','OSD tab'],
+    ['Reboot everything','Power-cycle the quad and the goggles after changing OSD settings.','Quad and goggles']]},
+  { id:'whoopfly', cat:'whoop', label:'Whoop flies badly', title:"Whoop flips, wobbles or won't take off",
+    why:'Small things matter a lot on a whoop: props, a warped frame or a weak battery.',
+    steps:[
+    ['Check prop direction','Whoop props press on easily backwards. Match the motor direction.','On the whoop'],
+    ['Check the props are seated','Push each prop fully down. A loose prop slips under throttle.','On the whoop'],
+    ['Check for a warped frame','A bent duct tilts a motor. Straighten or replace the frame.','On the whoop'],
+    ['Use a fresh battery','A tired 1S pack sags right away and the whoop feels weak.','Pack Check tab'],
+    ['Use a whoop preset','Load a tune made for your whoop size as a starting point.','Presets tab']]},
+  { id:'whooppower', cat:'whoop', label:'Whoop lost power', title:'Whoop feels slow or one motor is weak',
+    why:'Hair or carpet fibers wrapped around a motor shaft are the classic cause.',
+    steps:[
+    ['Clean out the motors','Remove the prop and pull out any hair or fibers wrapped around the shaft.','Under each prop'],
+    ['Spin each motor by hand','It should feel smooth and free. Gritty or tight means a worn motor.','Battery off'],
+    ['Swap in fresh props','Whoop props wear fast and lose bite.','On the whoop'],
+    ['Feel for a hot motor','One motor much warmer than the others is often worn out.','After a short flight'],
+    ['Check battery and connector','Worn connector pins add resistance and cut power.','Battery plug']]},
+  { id:'whoopreboot', cat:'whoop', label:'Whoop reboots on punch', title:'Whoop resets or loses video on punch-outs',
+    why:'A brownout: the 1S battery sags so low the electronics restart.',
+    steps:[
+    ['Use high-quality packs','Fresh, low-resistance 1S packs sag less under load.','Your batteries'],
+    ['Upgrade the connector','Higher-current connectors like BT2.0 or GNB27 lose less voltage than old PH2.0 plugs.','Battery plug'],
+    ['Fly fresh packs only','A pack past half charge sags much harder.','OSD voltage'],
+    ['Soften the punch','Lowering throttle limit or rates a little keeps current spikes down.','PID Tuning › Rateprofile']]},
+  { id:'crash', cat:'crash', label:'After-crash checklist', title:'Checklist after a crash',
+    why:'Go through this before the next pack, so a small problem doesn\'t turn into a flyaway or a fire.',
+    steps:[
+    ['Check the battery first','Retire any pack that\'s puffed, dented, punctured or getting warm.','The battery',true],
+    ['Check props','Replace any prop that\'s chipped, bent or cracked.','On the quad'],
+    ['Check arms and the frame','Look for cracks, especially near the motor mounts and the center.','On the quad'],
+    ['Spin each motor by hand','It should feel smooth. Look for a bent shaft or a stone in the bell.','Battery off'],
+    ['Check wires and solder','Look for cut motor wires and cracked joints at the battery lead.','On the quad'],
+    ['Check antennas and camera','Make sure the VTX and receiver antennas are intact and the camera angle didn\'t move.','On the quad'],
+    ['Hover-test close by','Do a short, low hover and listen for anything odd before you fly hard.','In the field']]}
+];
+
+function load(k, d){ try { var v = localStorage.getItem('fpv_'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }
+function save(k, v){ try { localStorage.setItem('fpv_'+k, JSON.stringify(v)); } catch(e){} }
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+/* Tabs */
+var tabs = [['tab-doc','view-doc'],['tab-pack','view-pack'],['tab-motor','view-motor'],['tab-li','view-li'],['tab-cli','view-cli']];
+function showTab(i){
+  tabs.forEach(function(t,j){
+    document.getElementById(t[0]).setAttribute('aria-selected', i===j ? 'true':'false');
+    document.getElementById(t[1]).hidden = i!==j;
+  });
+  save('tab', i);
+  if (i===3) setTimeout(function(){ liStart(); }, 0);
+}
+tabs.forEach(function(t,i){ document.getElementById(t[0]).addEventListener('click', function(){ showTab(i); }); });
+var startTab = load('tab',0); showTab(startTab >= 0 && startTab < tabs.length ? startTab : 0);
+
+/* Quad Doctor */
+var doc = { sel: load('sel','flips'), done: load('done',{}), cat: 'all', q: '' };
+if (!SYMPTOMS.some(function(s){return s.id===doc.sel;})) doc.sel = SYMPTOMS[0].id;
+var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0D1015" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+function matches(s){
+  if (doc.cat !== 'all' && s.cat !== doc.cat) return false;
+  if (!doc.q) return true;
+  var hay = (s.label+' '+s.title+' '+s.why+' '+s.steps.map(function(x){return x[0]+' '+x[1];}).join(' ')).toLowerCase();
+  return doc.q.toLowerCase().split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+}
+function renderDoc(){
+  var cur = SYMPTOMS.filter(function(s){return s.id===doc.sel;})[0] || SYMPTOMS[0];
+  var cg = document.getElementById('cats'); cg.innerHTML='';
+  CATS.forEach(function(c){
+    var b = el('button','cat',c.label); b.setAttribute('aria-pressed', c.id===doc.cat?'true':'false');
+    b.addEventListener('click', function(){ doc.cat=c.id; renderDoc(); });
+    cg.appendChild(b);
+  });
+  var sg = document.getElementById('symptoms'); sg.innerHTML='';
+  var shown = SYMPTOMS.filter(matches);
+  shown.forEach(function(s){
+    var b = el('button','pill left',s.label);
+    b.setAttribute('aria-pressed', s.id===cur.id ? 'true':'false');
+    b.addEventListener('click', function(){
+      doc.sel=s.id; save('sel',s.id); document.getElementById('fixmsg').textContent=''; renderDoc();
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('fixcard').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+    });
+    sg.appendChild(b);
+  });
+  document.getElementById('nomatch').hidden = shown.length > 0;
+  document.getElementById('fixtitle').textContent = cur.title;
+  document.getElementById('fixwhy').textContent = cur.why;
+  var list = document.getElementById('steps'); list.innerHTML='';
+  var n=0;
+  cur.steps.forEach(function(st,i){
+    var key=cur.id+'-'+i, on=!!doc.done[key]; if(on) n++;
+    var b = el('button', st[3] ? 'step warn' : 'step'); b.setAttribute('aria-pressed', on?'true':'false');
+    var box = el('span','box'); box.innerHTML = CHECK;
+    var txt = el('span'); txt.style.minWidth='0';
+    txt.appendChild(el('div','stitle',(i+1)+'. '+st[0]));
+    txt.appendChild(el('div','sdetail',st[1]));
+    txt.appendChild(el('div','where',st[2]));
+    b.appendChild(box); b.appendChild(txt);
+    b.addEventListener('click', function(){ doc.done[key]=!doc.done[key]; save('done',doc.done); renderDoc(); });
+    list.appendChild(b);
+  });
+  document.getElementById('fixcount').textContent = n+' of '+cur.steps.length+' checks done';
+  document.getElementById('fixbar').style.width = Math.round(n/cur.steps.length*100)+'%';
+}
+document.getElementById('search').addEventListener('input', function(e){ doc.q = e.target.value.trim(); renderDoc(); });
+document.getElementById('fixed').addEventListener('click', function(){
+  var cur = SYMPTOMS.filter(function(s){return s.id===doc.sel;})[0];
+  cur.steps.forEach(function(_,i){ delete doc.done[cur.id+'-'+i]; }); save('done',doc.done);
+  renderDoc();
+  document.getElementById('fixmsg').textContent = 'Nice. Checklist reset for next time. Go fly!';
+});
+document.getElementById('stuck').addEventListener('click', function(){
+  document.getElementById('fixmsg').textContent = 'Still stuck? Save a Betaflight CLI dump, a short video of the problem and a blackbox log if you have one, then post them on r/fpv or IntoFPV. People can help much faster with those.';
+});
+renderDoc();
+
+/* Pack Check */
+var pack = load('pack', { chem:'lipo', cells:6, cap:1300 });
+function pills(id, items, isOn, onPick){
+  var g=document.getElementById(id); g.innerHTML='';
+  items.forEach(function(it){
+    var b=el('button','pill',it.label); b.setAttribute('aria-pressed', isOn(it)?'true':'false');
+    b.addEventListener('click', function(){ onPick(it); });
+    g.appendChild(b);
+  });
+}
+function renderPack(){
+  save('pack',pack);
+  pills('chems',[{v:'lipo',label:'LiPo'},{v:'lihv',label:'LiHV'}],function(i){return i.v===pack.chem;},function(i){pack.chem=i.v;renderPack();});
+  pills('cells',[1,2,3,4,5,6].map(function(n){return{v:n,label:n+'S'};}),function(i){return i.v===pack.cells;},function(i){pack.cells=i.v;renderPack();});
+  pills('caps',[450,650,850,1300,1500,1800].map(function(n){return{v:n,label:String(n)};}),function(i){return i.v===pack.cap;},function(i){pack.cap=i.v;document.getElementById('capin').value='';renderPack();});
+  var hv = pack.chem==='lihv', full=hv?4.35:4.2, store=hv?3.85:3.8, land=3.5;
+  var a = pack.cap/1000;
+  document.getElementById('amps').textContent = (a<1 ? a.toFixed(2) : a.toFixed(1))+' A';
+  document.getElementById('ampnote').textContent = "That's 1C for a "+pack.cells+'S '+pack.cap+' mAh '+(hv?'LiHV':'LiPo')+', the safe default. Balance charge every time.';
+  var t=document.getElementById('tiles'); t.innerHTML='';
+  [['Full',full],['Storage',store],['Land by',land]].forEach(function(x){
+    var d=el('div','tile');
+    d.appendChild(el('div','sub',x[0]));
+    d.appendChild(el('div','v',(x[1]*pack.cells).toFixed(2)+' V'));
+    d.appendChild(el('div','s',x[1].toFixed(2)+' V/cell'));
+    t.appendChild(d);
+  });
+}
+document.getElementById('capin').addEventListener('input', function(e){
+  var n = parseInt(e.target.value,10);
+  if(n>=50 && n<=20000){ pack.cap=n; renderPack(); }
+});
+var rules = ['Never leave a pack charging unattended. Use a LiPo bag or fireproof box.',
+  "Storage charge any pack you won't fly in the next couple of days.",
+  'Retire packs that are puffed, dented or get hot in flight.',
+  'Land by voltage is a resting reading. It can dip lower under throttle.'];
+var ul=document.getElementById('rules');
+rules.forEach(function(r){
+  var li=el('li');
+  li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/></svg>';
+  li.appendChild(el('span',null,r)); ul.appendChild(li);
+});
+renderPack();
+
+/* Motor Calc */
+var motor = load('motor', { kv:2450, cells:4, prop:5, pitch:4.0 });
+var PROPS = [{v:1.22,label:'31mm'},{v:1.57,label:'40mm'},{v:2.5,label:'2.5"'},{v:3,label:'3"'},{v:3.5,label:'3.5"'},{v:5,label:'5"'},{v:6,label:'6"'},{v:7,label:'7"'}];
+function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+function renderMotor(){
+  save('motor',motor);
+  pills('kvs',[1300,1750,1950,2450,3500,19000].map(function(n){return{v:n,label:String(n)};}),function(i){return i.v===motor.kv;},function(i){motor.kv=i.v;document.getElementById('kvin').value=i.v;renderMotor();});
+  pills('mcells',[1,2,3,4,5,6].map(function(n){return{v:n,label:n+'S'};}),function(i){return i.v===motor.cells;},function(i){motor.cells=i.v;renderMotor();});
+  pills('props',PROPS,function(i){return i.v===motor.prop;},function(i){motor.prop=i.v;renderMotor();});
+  var full = motor.cells*4.2, nominal = motor.cells*3.7;
+  var noLoad = motor.kv*full;
+  var loaded = motor.kv*nominal*0.85;
+  var tip = loaded*Math.PI*(motor.prop*0.0254)/60;
+  var mach = tip/343;
+  var kmh = loaded*motor.pitch*0.0254*60/1000;
+  document.getElementById('rpm').textContent = fmt(loaded);
+  document.getElementById('rpmnote').textContent = motor.kv+'KV on '+motor.cells+'S ('+nominal.toFixed(1)+' V nominal), allowing for load and voltage sag.';
+  var t=document.getElementById('mtiles'); t.innerHTML='';
+  [['No-load max',fmt(noLoad),'RPM, full pack'],['Pitch speed',Math.round(kmh)+' km/h',Math.round(kmh*0.621)+' mph, in theory'],['Tip speed',Math.round(mach*100)+'%','of sound speed']].forEach(function(x){
+    var d=el('div','tile'); d.appendChild(el('div','sub',x[0])); d.appendChild(el('div','v',x[1])); d.appendChild(el('div','s',x[2])); t.appendChild(d);
+  });
+  var v=document.getElementById('verdict'), title, text, pct=Math.round(mach*100);
+  if (pct > 78) { v.className='verdict hot'; title='Hot combo';
+    text='Tip speed is very high. Expect hot motors, high current and a loud quad. Try a lower KV, fewer cells or a smaller prop, and check motor temps after the first short flight.'; }
+  else if (motor.prop < 2) { v.className='verdict ok'; title='Normal for a whoop';
+    text='Tiny props run at lower tip speeds, so this is expected. Higher KV gives more punch but drains 1S packs faster.'; }
+  else if (pct >= 55) { v.className='verdict ok'; title='Punchy, typical freestyle or racing';
+    text='This is where most freestyle, racing and long range builds sit. Watch motor temps on hot days and with heavier props.'; }
+  else if (pct >= 38) { v.className='verdict ok'; title='Balanced';
+    text='A good mix of punch and efficiency. Common for cinematic builds and cruising.'; }
+  else { v.className='verdict mild'; title='Mild';
+    text='Efficient and cool running, but it may feel soft. For more punch, go up in KV or cells.'; }
+  if (motor.cells===1 && motor.kv<8000) text += ' Heads up: that KV is very low for 1S. Whoop motors are usually well above 10,000KV.';
+  if (motor.cells>=4 && motor.kv>8000) text += ' Heads up: that KV is meant for 1S or 2S. On '+motor.cells+'S it could burn out the motors.';
+  document.getElementById('vtitle').textContent=title;
+  document.getElementById('vtext').textContent=text;
+}
+document.getElementById('kvin').value = motor.kv;
+document.getElementById('pitchin').value = motor.pitch;
+document.getElementById('kvin').addEventListener('input',function(e){ var n=parseInt(e.target.value,10); if(n>=100&&n<=40000){motor.kv=n;renderMotor();} });
+document.getElementById('pitchin').addEventListener('input',function(e){ var n=parseFloat(e.target.value); if(n>=0.5&&n<=8){motor.pitch=n;renderMotor();} });
+renderMotor();
+
+/* Li-ion Builder */
+var CELLS = [
+  {id:'p28a', name:'Molicel P28A', size:'18650', mah:2800, amps:35, g:46},
+  {id:'p30b', name:'Molicel P30B', size:'18650', mah:3000, amps:30, g:47},
+  {id:'vtc6', name:'Murata VTC6', size:'18650', mah:3000, amps:15, g:47},
+  {id:'p42a', name:'Molicel P42A', size:'21700', mah:4200, amps:45, g:70},
+  {id:'p45b', name:'Molicel P45B', size:'21700', mah:4500, amps:45, g:70},
+  {id:'p50b', name:'Molicel P50B', size:'21700', mah:5000, amps:60, g:70}
+];
+var GROUP_COLORS = ['#3b82f6','#14b8a6','#8b5cf6','#f59e0b','#ec4899','#06b6d4'];
+var BAL_COLORS = ['#1f2329','#e5484d','#f5a524','#f2e94e','#3ecf8e','#4ea8ff','#b07cff'];
+var li = load('li', { cell:'p45b', s:6, p:1 });
+if (!CELLS.some(function(c){return c.id===li.cell;})) li.cell='p45b';
+var li3d = { started:false, ready:false, showBal:true };
+
+function liCell(){ return CELLS.filter(function(c){return c.id===li.cell;})[0]; }
+
+/* Which strip each cell end sits on. Group i has + on top when i is even. */
+function liLayout(S){
+  var strips = [];
+  function find(i, end){ return strips.filter(function(s){return s.end===end && s.groups.indexOf(i)!==-1;})[0]; }
+  for (var i=0;i<S;i++){
+    ['top','bottom'].forEach(function(end){
+      if (find(i,end)) return;
+      var partner = null;
+      if (end==='top') partner = (i%2===0) ? i+1 : i-1;
+      else partner = (i%2===1) ? i+1 : i-1;
+      if (partner>=0 && partner<S) strips.push({end:end, groups:[Math.min(i,partner), Math.max(i,partner)]});
+      else strips.push({end:end, groups:[i]});
+    });
+  }
+  strips.forEach(function(s){
+    if (s.groups.length===2) { s.kind='link'; s.node = s.groups[1]; }
+    else {
+      var g=s.groups[0], plusTop = g%2===0;
+      var isPlus = (s.end==='top') === plusTop;
+      s.kind = isPlus ? 'plus' : 'minus';
+      s.node = isPlus ? S : 0;
+    }
+  });
+  return strips;
+}
+
+function renderLi(){
+  save('li', li);
+  var c = liCell();
+  pills('li-cell', CELLS.map(function(x){return {v:x.id, label:x.name.replace('Molicel ','').replace('Murata ','')+' · '+x.size};}), function(i){return i.v===li.cell;}, function(i){li.cell=i.v;renderLi();});
+  pills('li-s', [1,2,3,4,5,6].map(function(n){return{v:n,label:n+'S'};}), function(i){return i.v===li.s;}, function(i){li.s=i.v;renderLi();});
+  pills('li-p', [1,2,3].map(function(n){return{v:n,label:n+'P'};}), function(i){return i.v===li.p;}, function(i){li.p=i.v;renderLi();});
+  var cells = li.s*li.p, mah = c.mah*li.p, amps = c.amps*li.p;
+  var wh = li.s*3.6*mah/1000, grams = Math.round(cells*c.g*1.08);
+  document.getElementById('li-name').textContent = li.s+'S'+li.p+'P '+c.name+' pack';
+  document.getElementById('li-sub').textContent = cells+' cells of '+c.size+', '+c.mah+' mAh and '+c.amps+' A each (maker\'s rating).';
+  var t = document.getElementById('li-stats'); t.innerHTML='';
+  [['Voltage',(li.s*3.6).toFixed(1)+' V','nominal, '+(li.s*4.2).toFixed(1)+' V full'],
+   ['Capacity',mah+' mAh',wh.toFixed(0)+' Wh'],
+   ['Max current',amps+' A','maker\'s rating'],
+   ['Land by',(li.s*3.0).toFixed(1)+' V','about 3.0 V/cell'],
+   ['Weight','~'+grams+' g','cells plus strip and wrap'],
+   ['Balance lead',(li.s+1)+' pins','JST-XH '+li.s+'S']].forEach(function(x){
+    var d=el('div','tile'); d.appendChild(el('div','sub',x[0])); d.appendChild(el('div','v',x[1])); d.appendChild(el('div','s',x[2])); t.appendChild(d);
+  });
+  var note = document.getElementById('li-fit');
+  if (li.s===1) note.textContent = 'A 1S Li-ion pack is mostly used on small long-flight builds. Check your FC and VTX can run on 3–4.2 V.';
+  else if (c.amps*li.p < 30) note.textContent = 'This pack can\'t deliver much current. It suits gentle cruising on efficient motors, not hard punch-outs.';
+  else if (li.s>=6) note.textContent = '6S Li-ion is the common choice for 7" to 10" long range builds.';
+  else if (li.s===4) note.textContent = '4S Li-ion suits 3.5" to 5" long range and cinematic cruisers.';
+  else note.textContent = 'Match the cell count to what your motors and ESC are rated for.';
+
+  var strips = liLayout(li.s);
+  var ol = document.getElementById('li-steps'); ol.innerHTML='';
+  var steps = [];
+  if (li.p>1) steps.push('Make '+li.s+' groups of '+li.p+' cells. In each group, all cells face the same way. These cells are joined in parallel.');
+  else steps.push('You have '+li.s+' single cells, one per group.');
+  if (li.s>1) steps.push('Stand the groups side by side and flip every other one: group 1 with + up, group 2 with − up, and so on, as in the diagram.');
+  var top = strips.filter(function(s){return s.end==='top';}), bottom = strips.filter(function(s){return s.end==='bottom';});
+  function describe(s){
+    if (s.kind==='link') return 'joins group '+(s.groups[0]+1)+' to group '+(s.groups[1]+1)+' (balance wire '+s.node+')';
+    return 'covers group '+(s.groups[0]+1)+' alone and is pack '+(s.kind==='plus'?'+':'−')+' (balance wire '+s.node+')';
+  }
+  steps.push('Top strips: '+top.map(describe).join('; ')+'.');
+  steps.push('Bottom strips: '+bottom.map(describe).join('; ')+'.');
+  steps.push('Main lead: black wire to the pack − strip, red wire to the pack + strip. Use XT60 for most 4S–6S packs, or XT30 for small ones.');
+  steps.push('Balance lead: wire 0 goes to pack −, wire '+li.s+' to pack +, and each wire in between goes to the strip that joins two groups. Solder to the strips, not the cells.');
+  steps.forEach(function(s){ ol.appendChild(el('li',null,s)); });
+
+  var bl = document.getElementById('li-bal'); bl.innerHTML='';
+  for (var k=0;k<=li.s;k++){
+    var row = el('div','balrow');
+    var sw = el('span','swatch'); sw.style.background = BAL_COLORS[k%BAL_COLORS.length];
+    row.appendChild(sw);
+    var lab = k===0 ? 'Wire 0: pack −, 0 V' : 'Wire '+k+': '+(k*3.6).toFixed(1)+' V nominal, '+(k*4.2).toFixed(1)+' V full'+(k===li.s?' (pack +)':'');
+    row.appendChild(el('span',null,lab));
+    bl.appendChild(row);
+  }
+  if (li3d.ready) liBuild();
+}
+
+function liStart(){
+  if (li3d.started) return;
+  li3d.started = true;
+  var status = document.getElementById('li-status');
+  status.textContent = 'Loading 3D view…';
+  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(function(T){
+    li3d.T = T; liSetup(); li3d.ready = true; liBuild(); status.textContent = 'Drag to spin. Pinch or scroll to zoom.';
+  }).catch(function(){
+    status.textContent = 'The 3D view couldn\'t load here. The wiring steps below still match your pack.';
+  });
+}
+
+function liSetup(){
+  var T = li3d.T, box = document.getElementById('li-3d');
+  var r = new T.WebGLRenderer({antialias:true, alpha:true});
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  box.appendChild(r.domElement);
+  var scene = new T.Scene();
+  var cam = new T.PerspectiveCamera(40, 1, 1, 5000);
+  scene.add(new T.HemisphereLight(0xffffff, 0x223344, 1.1));
+  var dl = new T.DirectionalLight(0xffffff, 1.4); dl.position.set(120,200,160); scene.add(dl);
+  var root = new T.Group(); scene.add(root);
+  li3d.r=r; li3d.scene=scene; li3d.cam=cam; li3d.root=root;
+  li3d.rx=0.45; li3d.ry=-0.6; li3d.zoom=1; li3d.auto=true;
+  function size(){ var w=box.clientWidth, h=box.clientHeight; r.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+  var ro = new ResizeObserver(size); ro.observe(box); size();
+  var pts = {}, last = null, pinch = null;
+  r.domElement.style.touchAction='none';
+  r.domElement.addEventListener('pointerdown', function(e){ pts[e.pointerId]={x:e.clientX,y:e.clientY}; li3d.auto=false; r.domElement.setPointerCapture(e.pointerId); });
+  r.domElement.addEventListener('pointermove', function(e){
+    if (!pts[e.pointerId]) return;
+    var ids = Object.keys(pts);
+    if (ids.length===1){
+      li3d.ry += (e.clientX-pts[e.pointerId].x)*0.01;
+      li3d.rx += (e.clientY-pts[e.pointerId].y)*0.01;
+      li3d.rx = Math.max(-1.55, Math.min(1.55, li3d.rx));
+    }
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    if (ids.length===2){
+      var a=pts[ids[0]], b=pts[ids[1]], d=Math.hypot(a.x-b.x,a.y-b.y);
+      if (pinch) li3d.zoom = Math.max(0.4, Math.min(3, li3d.zoom*pinch/d));
+      pinch = d;
+    }
+  });
+  function up(e){ delete pts[e.pointerId]; pinch=null; }
+  r.domElement.addEventListener('pointerup', up); r.domElement.addEventListener('pointercancel', up);
+  r.domElement.addEventListener('wheel', function(e){ e.preventDefault(); li3d.zoom = Math.max(0.4, Math.min(3, li3d.zoom*(e.deltaY>0?1.1:0.9))); }, {passive:false});
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(){
+    requestAnimationFrame(loop);
+    if (document.getElementById('view-li').hidden) return;
+    if (li3d.auto && !reduce) li3d.ry += 0.004;
+    root.rotation.set(li3d.rx, li3d.ry, 0);
+    cam.position.set(0, 0, li3d.dist*li3d.zoom); cam.lookAt(0,0,0);
+    r.render(scene, cam);
+  }
+  loop();
+}
+
+function liLabel(text, color, scale){
+  var T=li3d.T, c=document.createElement('canvas'); c.width=256; c.height=96;
+  var x=c.getContext('2d'); x.font='700 56px Inter, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  x.lineWidth=10; x.strokeStyle='rgba(13,16,21,0.9)'; x.strokeText(text,128,50); x.fillStyle=color; x.fillText(text,128,50);
+  var s = new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c), depthTest:false, transparent:true}));
+  s.scale.set(32*scale, 12*scale, 1); s.renderOrder=10; return s;
+}
+
+function liBuild(){
+  var T=li3d.T, root=li3d.root, c=liCell(), S=li.s, P=li.p;
+  root.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  while(root.children.length) root.remove(root.children[0]);
+  var d = c.size==='21700' ? 21 : 18, h = c.size==='21700' ? 70 : 65, rad=d/2, pitch=d+1.5;
+  var x0 = -(S-1)*pitch/2, z0 = -(P-1)*pitch/2;
+  function X(i){ return x0+i*pitch; } function Z(j){ return z0+j*pitch; }
+  var cellGeo = new T.CylinderGeometry(rad,rad,h,40);
+  var nubGeo = new T.CylinderGeometry(rad*0.42,rad*0.42,1.6,24);
+  var ringGeo = new T.TorusGeometry(rad*0.9,0.7,8,40);
+  var nickel = new T.MeshStandardMaterial({color:0xdfe3ea, metalness:0.35, roughness:0.4, emissive:0x2a2d33});
+  var redMat = new T.MeshStandardMaterial({color:0xe5484d});
+  var blackMat = new T.MeshStandardMaterial({color:0x2a2f36});
+  for (var i=0;i<S;i++){
+    var mat = new T.MeshStandardMaterial({color:GROUP_COLORS[i%GROUP_COLORS.length], roughness:0.55});
+    var plusTop = i%2===0, py = (plusTop?1:-1)*(h/2);
+    for (var j=0;j<P;j++){
+      var cell = new T.Mesh(cellGeo, mat); cell.position.set(X(i),0,Z(j)); root.add(cell);
+      var nub = new T.Mesh(nubGeo, nickel); nub.position.set(X(i), py+(plusTop?0.8:-0.8), Z(j)); root.add(nub);
+      var ring = new T.Mesh(ringGeo, redMat); ring.rotation.x=Math.PI/2; ring.position.set(X(i), py+(plusTop?-0.6:0.6), Z(j)); root.add(ring);
+    }
+    var gl = liLabel('G'+(i+1), '#EEF1F5', 0.9); gl.position.set(X(i), 0, Z(P-1)+rad+10); root.add(gl);
+    var tl = liLabel(plusTop?'+':'−', plusTop?'#ff8a8f':'#A3ACB9', 0.9); tl.position.set(X(i), h/2+12, Z(P-1)+rad+6); root.add(tl);
+    var bl = liLabel(plusTop?'−':'+', plusTop?'#A3ACB9':'#ff8a8f', 0.9); bl.position.set(X(i), -h/2-12, Z(P-1)+rad+6); root.add(bl);
+  }
+  var strips = liLayout(S), nodePos = {};
+  strips.forEach(function(s){
+    var a=s.groups[0], b=s.groups[s.groups.length-1];
+    var w = X(b)-X(a)+rad*1.1, dz = Z(P-1)-Z(0)+rad*1.1;
+    var y = (s.end==='top'?1:-1)*(h/2+1.9);
+    var m = new T.Mesh(new T.BoxGeometry(w,0.5,dz), nickel); m.position.set((X(a)+X(b))/2, y, (Z(0)+Z(P-1))/2); root.add(m);
+    nodePos[s.node] = {x:(X(a)+X(b))/2, y:y, z:Z(P-1)+rad*0.55, kind:s.kind};
+  });
+  function tube(pts, color, r){
+    var curve = new T.CatmullRomCurve3(pts.map(function(p){return new T.Vector3(p[0],p[1],p[2]);}));
+    var m = new T.Mesh(new T.TubeGeometry(curve, 48, r, 10, false), new T.MeshStandardMaterial({color:color, roughness:0.6}));
+    root.add(m); return m;
+  }
+  var front = Z(P-1) + rad + 46, xt = {x:0, y:-h/2+4, z:front};
+  var xt60 = new T.Mesh(new T.BoxGeometry(16,8,12), new T.MeshStandardMaterial({color:0xf2c230, roughness:0.5}));
+  xt60.position.set(xt.x, xt.y, xt.z); root.add(xt60);
+  var xl = liLabel('XT60', '#f2c230', 0.8); xl.position.set(xt.x, xt.y-12, xt.z); root.add(xl);
+  var pn = nodePos[0], pp = nodePos[S];
+  tube([[pn.x,pn.y,pn.z],[pn.x,pn.y,pn.z+10],[xt.x-4,xt.y,xt.z-14],[xt.x-4,xt.y,xt.z-6]], 0x1f2329, 1.6);
+  tube([[pp.x,pp.y,pp.z],[pp.x,pp.y,pp.z+10],[xt.x+4,xt.y,xt.z-14],[xt.x+4,xt.y,xt.z-6]], 0xe5484d, 1.6);
+  var lm = liLabel('PACK −', '#EEF1F5', 0.8); lm.position.set(X(0)-rad-22, pn.y, 0); root.add(lm);
+  var lp = liLabel('PACK +', '#ff8a8f', 0.8); lp.position.set(X(S-1)+rad+22, pp.y, 0); root.add(lp);
+  var bal = new T.Group(); bal.visible = li3d.showBal; root.add(bal);
+  var jst = {x:0, y:h/2-4, z:front};
+  var jw = (S+1)*2.6+3;
+  var jm = new T.Mesh(new T.BoxGeometry(jw,5,6), new T.MeshStandardMaterial({color:0xf3f1e8, roughness:0.6})); jm.position.set(jst.x,jst.y,jst.z); bal.add(jm);
+  var jl = liLabel('Balance', '#EEF1F5', 0.8); jl.position.set(jst.x, jst.y+11, jst.z); bal.add(jl);
+  for (var k=0;k<=S;k++){
+    var n = nodePos[k], px = jst.x - jw/2 + 3 + k*2.6;
+    var col = BAL_COLORS[k%BAL_COLORS.length];
+    var m = tube([[n.x,n.y,n.z],[n.x,n.y+(n.y>0?4:-4),n.z+6],[px,jst.y,jst.z-16],[px,jst.y,jst.z-3]], col, 0.55);
+    root.remove(m); bal.add(m);
+    var nl = liLabel(String(k), col==='#1f2329'?'#A3ACB9':col, 0.55); nl.position.set(px, jst.y-7, jst.z+4); bal.add(nl);
+  }
+  li3d.bal = bal;
+  var span = Math.max(S*pitch+60, P*pitch+90, h+40);
+  li3d.dist = span*1.9;
+}
+
+function liView(rx, ry){ li3d.rx=rx; li3d.ry=ry; li3d.auto=false; li3d.zoom=1; }
+document.getElementById('li-reset').addEventListener('click', function(){ liView(0.45,-0.6); li3d.auto=true; });
+document.getElementById('li-top').addEventListener('click', function(){ liView(1.5,0); });
+document.getElementById('li-front').addEventListener('click', function(){ liView(0.05,0); });
+document.getElementById('li-baltoggle').addEventListener('click', function(e){
+  li3d.showBal = !li3d.showBal; e.currentTarget.setAttribute('aria-pressed', li3d.showBal?'true':'false');
+  if (li3d.bal) li3d.bal.visible = li3d.showBal;
+});
+renderLi();
+
+var LI_RULES = ['Use matched cells of the same model and batch. Check every cell is within 0.05 V of the others before you build.',
+  'Spot-weld pure nickel strip. Soldering straight onto cells heats them and can damage them.',
+  'Put insulator rings on every + end. The can around a cell is negative, so a scraped wrap can short.',
+  'Solder the main and balance leads to the nickel strips, not to the cells.',
+  'Wrap the finished pack with fish paper or kapton and heat shrink, with padding on the corners.',
+  'First charge: balance mode at 4.20 V per cell (LiPo or Li-ion setting, never LiHV), watched, in a fireproof place.'];
+(function(){ var u=document.getElementById('li-rules'); LI_RULES.forEach(function(r){ var li=el('li'); li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/></svg>'; li.appendChild(el('span',null,r)); u.appendChild(li); }); })();
+
+/* CLI Reader */
+var MODE_NAMES = {0:'Arm',1:'Angle',2:'Horizon',13:'Beeper',27:'Failsafe',28:'Air mode',35:'Turtle mode',36:'Prearm',46:'GPS Rescue'};
+var FN = {MSP:1, GPS:2, RX:64, BLACKBOX:128, ESC_SENSOR:1024, SMARTAUDIO:2048, TRAMP:8192, VTX_MSP:131072};
+var SYM_TAGS = {
+  smoke:[], noarm:['arming','rx'], beeping:['motors'], usb:[], rx:['rx'], sticks:['rx'], failsafe:['rx','failsafe'],
+  flips:['motors','board'], yawspin:['motors','board'], motor:['motors'], desync:['motors','power'], propwash:['tune','filters','motors'],
+  oscillate:['tune','filters'], hot:['tune','filters','motors'], drift:['board'], dropout:['failsafe','power','motors','rx'],
+  flighttime:['power','motors'], nogps:['gps'], rescue:['gps','failsafe','board'], novideo:['video'], video:['video','power'],
+  lines:['video'], osd:['video'], whoopfly:['motors','tune','board'], whooppower:['motors','power'], whoopreboot:['power'], crash:['lost']
+};
+var SAMPLE_DUMP = [
+  '# diff all',
+  '# version',
+  '# Betaflight / STM32F405 (S405) 4.5.1 Jul 20 2024 / 09:52:04 (77d01ba3b) MSP API: 1.46',
+  'board_name SPEEDYBEEF405V4',
+  'manufacturer_id SPBE',
+  '# feature',
+  'feature GPS',
+  '# serial',
+  'serial 1 2 115200 57600 0 115200',
+  'serial 2 64 115200 57600 0 115200',
+  'serial 3 64 115200 57600 0 115200',
+  '# aux',
+  'aux 0 1 0 1700 2100 0 0',
+  'aux 1 35 2 1700 2100 0 0',
+  '# master',
+  'set motor_pwm_protocol = DSHOT600',
+  'set dshot_bidir = OFF',
+  'set small_angle = 25',
+  'set failsafe_procedure = GPS-RESCUE',
+  'set gps_rescue_min_sats = 5',
+  'set serialrx_provider = CRSF',
+  'set dshot_idle_value = 250',
+  'set vbat_min_cell_voltage = 330',
+  'profile 0',
+  'set simplified_master_multiplier = 160',
+  'profile 0',
+  'rateprofile 0'
+].join('\n');
+
+function parseCli(text){
+  var r = { settings:{}, features:{}, ports:[], aux:[], map:null, fw:null, version:null, target:null, board:null, setCount:0, ctx:'global', activeP:'0', activeR:'0' };
+  var store = {};
+  text.split(/\r?\n/).forEach(function(raw){
+    var line = raw.trim(); if (!line) return;
+    var m;
+    if ((m = line.match(/^#\s*(Betaflight|INAV|EmuFlight|Quicksilver)\s*\/\s*(\S+)\s*\(([^)]*)\)\s*([\d.]+)/i))) { r.fw=m[1]; r.target=m[2]; r.version=m[4]; return; }
+    if (line.charAt(0)==='#') return;
+    if ((m = line.match(/^board_name\s+(\S+)/))) { r.board=m[1]; return; }
+    if ((m = line.match(/^feature\s+(-?)(\S+)/))) { r.features[m[2].toUpperCase()] = m[1]!=='-'; return; }
+    if ((m = line.match(/^serial\s+(\S+)\s+(\d+)/))) {
+      var id=m[1], name;
+      if (/^\d+$/.test(id)) { var n=parseInt(id,10); name = n===20 ? 'USB' : (n>=30 && n<40 ? 'SoftSerial '+(n-29) : 'UART'+(n+1)); }
+      else name = id.replace(/^UART/i,'UART');
+      r.ports = r.ports.filter(function(p){return p.name!==name;});
+      r.ports.push({name:name, mask:parseInt(m[2],10)}); return;
+    }
+    if ((m = line.match(/^aux\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/))) {
+      var a = {slot:+m[1], mode:+m[2], ch:+m[3], start:+m[4], end:+m[5]};
+      r.aux = r.aux.filter(function(x){return x.slot!==a.slot;});
+      if (a.end > a.start && !(a.start===900 && a.end===900)) r.aux.push(a);
+      return;
+    }
+    if ((m = line.match(/^map\s+(\S+)/))) { r.map=m[1]; return; }
+    if ((m = line.match(/^profile\s+(\d+)/))) { r.ctx='p'+m[1]; r.activeP=m[1]; return; }
+    if ((m = line.match(/^rateprofile\s+(\d+)/))) { r.ctx='r'+m[1]; r.activeR=m[1]; return; }
+    if ((m = line.match(/^set\s+(\S+)\s*=\s*(.*)$/))) {
+      r.setCount++;
+      var key=m[1].toLowerCase(), val=m[2].trim();
+      store[key] = store[key] || {};
+      store[key][r.ctx] = val;
+      return;
+    }
+  });
+  r.get = function(k){
+    var s = store[k]; if (!s) return undefined;
+    if (s['p'+r.activeP]!==undefined) return s['p'+r.activeP];
+    if (s['r'+r.activeR]!==undefined) return s['r'+r.activeR];
+    if (s.global!==undefined) return s.global;
+    for (var c in s) return s[c];
+  };
+  r.isDump = r.setCount > 250 || /^#\s*dump/m.test(text);
+  r.empty = !r.fw && !r.board && r.setCount===0 && !r.ports.length && !r.aux.length && !Object.keys(r.features).length;
+  return r;
+}
+
+function verNum(v){ if(!v) return null; var p=v.split('.').map(Number); return p[0]*10000+(p[1]||0)*100+(p[2]||0); }
+
+function analyzeCli(r){
+  var f = [], g = r.get;
+  function add(level, tags, title, detail, fix){ f.push({level:level, tags:tags, title:title, detail:detail, fix:fix||''}); }
+  var portsWith = function(bit){ return r.ports.filter(function(p){ return (p.mask & bit)===bit; }); };
+  var haveSerial = r.ports.length>0;
+  var num = function(k){ var v=g(k); return v===undefined ? null : parseFloat(v); };
+
+  if (r.fw && !/betaflight/i.test(r.fw)) add('info',['all'],'This looks like '+r.fw,'This reader is built for Betaflight. Some checks may not apply to '+r.fw+'.');
+  var vn = verNum(r.version);
+  if (vn && /betaflight/i.test(r.fw||'') && vn < 40300) add('check',['all','motors','filters'],'Old Betaflight version ('+r.version+')','Newer versions have better filtering and easier tuning. Back up with "diff all" before you update, then re-apply settings carefully.','Firmware Flasher tab');
+
+  /* Arming */
+  var arm = r.aux.filter(function(a){return a.mode===0;});
+  if (!arm.length) add('problem',['arming'],'No arm switch is set','There\'s no Arm mode on any switch, so the quad can\'t arm.','Modes tab: add an Arm range on a 2-position switch.');
+  arm.forEach(function(a){
+    if (a.start<=1000 && a.end>=2000) add('problem',['arming'],'Arm range covers the whole switch','Arm is set from '+a.start+' to '+a.end+' on AUX'+(a.ch+1)+', so it may arm as soon as the radio connects.','Modes tab: set Arm to only the "on" end of the switch, e.g. 1700–2100.');
+  });
+  var sa = num('small_angle');
+  if (sa!==null && sa < 20) add('check',['arming','board'],'Max arm angle is strict ('+sa+'°)','The quad won\'t arm if tilted more than this, for example on a slope.','set small_angle = 25');
+  if (sa!==null && sa >= 180) add('info',['arming'],'Arms at any angle','small_angle is '+sa+', so it will arm even upside down. Handy for some setups, but take care on the bench.');
+  if (g('runaway_takeoff_prevention')==='OFF') add('info',['arming','motors'],'Runaway takeoff prevention is off','This safety feature stops a quad that shoots off after arming, such as from wrong motor order.');
+
+  /* Receiver */
+  var rx = portsWith(FN.RX), spi = r.features.RX_SPI===true || g('rx_spi_protocol')!==undefined;
+  if (rx.length > 1) add('problem',['rx','arming'],'Serial RX is on more than one port',rx.map(function(p){return p.name;}).join(' and ')+' both have Serial RX. Only the port wired to your receiver should.','Ports tab: turn Serial RX off on every port but the receiver\'s.');
+  if (!rx.length && !spi && haveSerial) add(r.isDump?'problem':'check',['rx','arming'],'No receiver port found','No port has Serial RX turned on'+(r.isDump?'.':' in this paste. In a "diff" it could be the board default, so check the Ports tab.'),'Ports tab: turn on Serial RX for the UART your receiver is wired to.');
+  if (spi) add('info',['rx'],'Built-in receiver','This board uses an on-board receiver'+(g('rx_spi_protocol')?' ('+g('rx_spi_protocol')+')':'')+'. Bind it from the Receiver tab or with the bind button.');
+  var prov = g('serialrx_provider');
+  if (r.map && !/^AETR/i.test(r.map) && (/CRSF/i.test(prov||'') || spi)) add('check',['rx'],'Unusual channel map ('+r.map+')','ExpressLRS and Crossfire radios normally use AETR1234. A wrong map mixes up your sticks.','Receiver tab: Channel Map AETR1234');
+
+  /* Motors */
+  var proto = g('motor_pwm_protocol'), bidir = g('dshot_bidir');
+  if (proto && !/DSHOT/i.test(proto) && !/BRUSHED/i.test(proto)) add('check',['motors'],'Old motor protocol ('+proto+')','DShot is the modern standard and is needed for RPM filtering.','Motors tab: DShot300 or DShot600');
+  if (bidir==='OFF') add('check',['motors','filters','tune'],'RPM filtering is off','Bidirectional DShot is off, so RPM filtering can\'t run. It\'s one of the best fixes for prop wash, hot motors and noise, if your ESC firmware supports it.','set dshot_bidir = ON (only if your ESC supports it)');
+  var poles = num('motor_poles');
+  if (bidir==='ON' && poles!==null && poles!==14) add('info',['motors','filters'],'Motor pole count is '+poles,'Most 5" to 7" motors have 14 poles, and many small motors have 12. A wrong count makes RPM filtering miss.','Motors tab: count the magnets on the bell');
+  if (g('rpm_filter_harmonics')==='0') add('check',['filters','tune'],'RPM filter turned off','rpm_filter_harmonics is 0, so the RPM filter does nothing.','set rpm_filter_harmonics = 3');
+  var idle = num('dshot_idle_value');
+  if (idle!==null && idle < 300) add('check',['motors','power'],'Very low motor idle ('+(idle/100).toFixed(1)+'%)','Low idle can cause desyncs and wobble on throttle chops.','Motors tab: raise idle a little, or use dynamic idle');
+  if (bidir==='ON' && g('dyn_idle_min_rpm')==='0') add('info',['motors','tune'],'Dynamic idle is off','With RPM filtering on, dynamic idle can help with prop wash and desyncs.','PID Tuning tab: Dynamic Idle');
+  var lim = num('motor_output_limit');
+  if (lim!==null && lim < 100) add('info',['motors','power','flight'],'Motor output limited to '+lim+'%','Common when running higher voltage than the motors were made for. It also caps top speed.');
+  if (g('yaw_motors_reversed')==='ON') add('info',['motors','board'],'Props Out is set','Motor direction is reversed. Make sure the props match.');
+
+  /* Board */
+  ['align_board_roll','align_board_pitch','align_board_yaw'].forEach(function(k){ var v=num(k); if (v) add('info',['board'],'Board rotated: '+k.replace('align_board_','')+' '+v+'°','Check this matches how the FC is mounted. Tilt the quad and watch the 3D model.','Configuration tab: Board alignment'); });
+  if (g('acc_hardware')==='NONE') add('check',['board','gps'],'Accelerometer is off','Angle mode, Horizon mode and GPS Rescue need it.','Configuration tab: turn the accelerometer on');
+
+  /* GPS and failsafe */
+  var gpsOn = r.features.GPS===true, gpsPort = portsWith(FN.GPS);
+  if (gpsOn && !gpsPort.length && haveSerial) add('problem',['gps'],'GPS is on but no port is set for it','The GPS feature is enabled but no UART has GPS turned on.','Ports tab: set GPS on the UART it\'s wired to');
+  if (!gpsOn && gpsPort.length && r.features.GPS===false) add('check',['gps'],'GPS port set, but GPS feature is off','The GPS is wired and set on a port, but the feature is turned off.','Configuration tab: turn on GPS');
+  var fp = g('failsafe_procedure');
+  if (/GPS/i.test(fp||'') && r.features.GPS===false) add('problem',['gps','failsafe'],'Failsafe set to GPS Rescue without GPS','The failsafe procedure is GPS Rescue but GPS is off, so it can\'t work.','Failsafe tab: set GPS, or change the procedure');
+  var minSats = num('gps_rescue_min_sats');
+  if (minSats!==null && minSats < 7) add('check',['gps','failsafe'],'GPS Rescue allows few satellites ('+minSats+')','With so few satellites the home point can be off by a lot. Many pilots wait for 8 or more.','set gps_rescue_min_sats = 8');
+  var rescueSwitch = r.aux.some(function(a){return a.mode===46;});
+  if (rescueSwitch && r.features.GPS===false) add('check',['gps'],'GPS Rescue on a switch, but GPS is off','The switch won\'t do anything without GPS.');
+
+  /* Power */
+  var vmin = num('vbat_min_cell_voltage');
+  if (vmin!==null && vmin <= 310) add('info',['power'],'Low cell alarm at '+(vmin/100).toFixed(2)+' V','That\'s fine for Li-ion packs, but too low for LiPo.');
+  if (g('current_meter')==='NONE') add('info',['power'],'No current sensor','mAh used won\'t show in the OSD, so you\'ll have to go by voltage.');
+
+  /* Tune and filters */
+  var master = num('simplified_master_multiplier');
+  if (master!==null && master > 150) add('check',['tune','motors'],'Aggressive tune (master '+(master/100).toFixed(2)+'x)','High gains can cause hot motors and oscillation, especially on a noisy build.','PID Tuning: bring the master slider toward 1.0');
+  if (g('simplified_pids_mode')==='OFF') add('info',['tune'],'Tuning sliders are off','PIDs are set by hand, so slider advice won\'t apply directly.');
+  if (g('gyro_lpf1_static_hz')==='0' && g('gyro_lpf1_dyn_min_hz')==='0' && bidir!=='ON') add('check',['filters','tune'],'Gyro low-pass filter off without RPM filtering','Turning the main gyro filter off is only safe with a very clean build and RPM filtering.');
+  if (g('dyn_notch_count')==='0' && bidir!=='ON') add('check',['filters','tune'],'No notch or RPM filtering','The dynamic notch is off and RPM filtering isn\'t running, so motor noise may reach the PID loop.','set dyn_notch_count = 3');
+
+  /* Video and OSD */
+  if (r.features.OSD===false) add('check',['video'],'OSD feature is off','Nothing will show on screen.','Configuration tab: turn on OSD');
+  var dp = r.ports.filter(function(p){ return (p.mask & (FN.VTX_MSP|FN.MSP))===(FN.VTX_MSP|FN.MSP); });
+  var sa2 = portsWith(FN.SMARTAUDIO), tr = portsWith(FN.TRAMP);
+  if (dp.length) add('info',['video'],'Digital OSD on '+dp.map(function(p){return p.name;}).join(', '),'MSP DisplayPort is set up for a digital VTX.');
+  if (sa2.length) add('info',['video'],'SmartAudio VTX control on '+sa2[0].name,'Analog VTX channel and power can be changed from the OSD.');
+  if (tr.length) add('info',['video'],'Tramp VTX control on '+tr[0].name,'Analog VTX channel and power can be changed from the OSD.');
+
+  /* Lost quad */
+  if (!r.aux.some(function(a){return a.mode===13;})) add('check',['lost','crash'],'No beeper switch','A beeper switch (with DShot beacon) makes a crashed quad much easier to find.','Modes tab: add Beeper on a switch');
+  if (g('blackbox_device')==='NONE') add('info',['tune','filters'],'Blackbox logging is off','You won\'t have logs to diagnose tune or noise problems.');
+  return f;
+}
+
+function cliSummary(r){
+  var rows = [];
+  rows.push(['Firmware', r.fw ? r.fw+' '+(r.version||'') : 'Not in paste']);
+  rows.push(['Board', r.board || r.target || 'Not in paste']);
+  var rx = r.ports.filter(function(p){return (p.mask & FN.RX)===FN.RX;}).map(function(p){return p.name;});
+  var prov = r.get('serialrx_provider');
+  rows.push(['Receiver', (r.features.RX_SPI || r.get('rx_spi_protocol')) ? 'On-board '+(r.get('rx_spi_protocol')||'') : ((prov||'Serial')+(rx.length?' on '+rx.join(', '):''))]);
+  rows.push(['Motors', (r.get('motor_pwm_protocol')||'Default')+(r.get('dshot_bidir')?', bidir '+r.get('dshot_bidir'):'')]);
+  rows.push(['GPS', r.features.GPS===true ? 'On' : r.features.GPS===false ? 'Off' : 'Default']);
+  rows.push(['Failsafe', r.get('failsafe_procedure') || 'Default (drop)']);
+  var modes = r.aux.map(function(a){ return (MODE_NAMES[a.mode]||'Mode '+a.mode)+' (AUX'+(a.ch+1)+' '+a.start+'–'+a.end+')'; });
+  rows.push(['Switches', modes.length ? modes.join(', ') : 'None set']);
+  return rows;
+}
+
+function renderCli(){
+  var text = document.getElementById('cli-in').value;
+  var out = document.getElementById('cli-out');
+  out.innerHTML = '';
+  if (!text.trim()) { out.appendChild(el('p','msg','Paste a dump above, then tap Read it.')); return; }
+  var r = parseCli(text);
+  if (r.empty) { out.appendChild(el('p','msg','This doesn\'t look like a Betaflight CLI dump. In the CLI tab, type "diff all", press Enter, then copy everything it prints.')); return; }
+  var findings = analyzeCli(r);
+  var sym = document.getElementById('cli-sym').value;
+  var tags = SYM_TAGS[sym] || [];
+
+  var sum = el('div','card'); sum.appendChild(el('h2',null,'Your setup'));
+  sum.appendChild(el('div','sub', r.isDump ? 'Full dump: every setting is listed.' : 'Diff: only changed settings are listed. Anything missing is at its default.'));
+  var tb = el('div','kv');
+  cliSummary(r).forEach(function(x){ var row=el('div','kvrow'); row.appendChild(el('span','k',x[0])); row.appendChild(el('span','v2',x[1])); tb.appendChild(row); });
+  sum.appendChild(tb); out.appendChild(sum);
+
+  var counts = {problem:0, check:0, info:0}; findings.forEach(function(x){counts[x.level]++;});
+  out.appendChild(el('p','msg', counts.problem+' problem'+(counts.problem===1?'':'s')+', '+counts.check+' to check, '+counts.info+' good to know.'));
+
+  function section(title, list, intro){
+    if (!list.length) return;
+    var s = el('div','findings'); s.appendChild(el('h2',null,title));
+    if (intro) s.appendChild(el('p','msg',intro));
+    list.forEach(function(x){
+      var c = el('div','finding '+x.level);
+      var badge = el('span','badge', x.level==='problem'?'Problem':x.level==='check'?'Check':'Info');
+      var h = el('div','ftitle'); h.appendChild(badge); h.appendChild(document.createTextNode(' '+x.title));
+      c.appendChild(h); c.appendChild(el('div','sdetail',x.detail));
+      if (x.fix) c.appendChild(el('div','where',x.fix));
+      s.appendChild(c);
+    });
+    out.appendChild(s);
+  }
+  var order = {problem:0, check:1, info:2};
+  function sortL(a,b){ return order[a.level]-order[b.level]; }
+  if (tags.length){
+    var related = findings.filter(function(x){ return x.tags.some(function(t){ return tags.indexOf(t)!==-1; }); }).sort(sortL);
+    var symName = (SYMPTOMS.filter(function(s){return s.id===sym;})[0]||{}).label || '';
+    section('Related to "'+symName+'"', related, related.length ? 'These settings could play a part in your problem.' : '');
+    if (!related.length) out.appendChild(el('p','msg','Nothing in these settings stands out for "'+symName+'". It may be hardware. Work through its Quad Doctor checklist.'));
+    var rest = findings.filter(function(x){ return related.indexOf(x)===-1; });
+    section('Everything else', rest.sort(sortL));
+  } else {
+    section('Problems', findings.filter(function(x){return x.level==='problem';}));
+    section('Worth checking', findings.filter(function(x){return x.level==='check';}));
+    section('Good to know', findings.filter(function(x){return x.level==='info';}));
+  }
+  if (!findings.length) out.appendChild(el('p','msg','No common problems found in these settings.'));
+  out.appendChild(el('p','sub','These checks look for common setup mistakes. They can\'t see your hardware, so a clean result doesn\'t rule everything out.'));
+}
+
+(function(){
+  var sel = document.getElementById('cli-sym');
+  var o = el('option',null,'Just check everything'); o.value=''; sel.appendChild(o);
+  SYMPTOMS.forEach(function(s){ var op=el('option',null,s.label); op.value=s.id; sel.appendChild(op); });
+  sel.value = load('clisym','');
+  sel.addEventListener('change', function(){ save('clisym', sel.value); if (document.getElementById('cli-in').value.trim()) renderCli(); });
+  document.getElementById('cli-go').addEventListener('click', renderCli);
+  document.getElementById('cli-sample').addEventListener('click', function(){ document.getElementById('cli-in').value = SAMPLE_DUMP; renderCli(); var o=document.getElementById('cli-out'); o.insertBefore(el('p','sub','This is a made-up sample with mistakes added on purpose, to show what the reader finds.'), o.firstChild); });
+  document.getElementById('cli-clear').addEventListener('click', function(){ document.getElementById('cli-in').value=''; document.getElementById('cli-out').innerHTML=''; });
+  document.getElementById('cli-file').addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var fr = new FileReader(); fr.onload = function(){ document.getElementById('cli-in').value = String(fr.result); renderCli(); }; fr.readAsText(file);
+  });
+})();
+
+function openCliFor(symId){
+  document.getElementById('cli-sym').value = symId; save('clisym', symId);
+  showTab(4);
+  if (document.getElementById('cli-in').value.trim()) renderCli();
+  window.scrollTo(0,0);
+  document.getElementById('cli-in').focus({preventScroll:true});
+}
+document.getElementById('doc-cli').addEventListener('click', function(){ openCliFor(doc.sel); });
+</script>
+</body>
+</html>
