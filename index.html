@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KamiFPV: free tools for FPV pilots</title>
-<meta name="claude:search" content="Home page for KamiFPV, a free collection of web tools for FPV drone pilots. A dark, goggle-feed styled site with an animated quad and on-screen display in the hero, a filterable grid of tool cards, a 3D Li-ion pack builder spotlight and an about section. Similar to a product landing page or tool directory.">
+<meta name="claude:search" content="Home page for KamiFPV, a free collection of web tools for FPV drone pilots. A dark site with a photo of a real quad on a beach in the hero, a gallery of real builds, flight footage, a filterable grid of tool cards, a 3D Li-ion pack builder spotlight and an about section. Similar to a product landing page or tool directory.">
 <meta name="description" content="Free tools for FPV pilots by KamiFPV: troubleshooter, battery helper, motor calculator, 3D Li-ion pack builder and Betaflight CLI reader.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -43,53 +43,35 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
     </a>
     <nav class="links" aria-label="Main">
       <a class="hide" href="#tools">Tools</a>
+      <a class="hide" href="#videos">Footage</a>
       <a class="hide" href="#about">About</a>
+      <a class="hide" href="https://www.instagram.com/kamifpv/" target="_blank" rel="noopener">Instagram</a>
       <a class="btn go" href="toolbox.html">Open toolbox</a>
     </nav>
   </div>
 </header>
 
 <style>
-.hero{position:relative;overflow:hidden;min-height:min(88vh,780px);display:flex;align-items:center;background:#0b0f14;isolation:isolate}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
-.hero .fx{position:absolute;inset:0;z-index:-2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 60% 50%,transparent 45%,rgba(0,0,0,.65) 100%)}
-.hero .shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(8,10,14,.94) 0%,rgba(8,10,14,.72) 34%,rgba(8,10,14,.1) 62%,transparent 75%)}
-.hero .wrap{position:relative;width:100%;padding-top:96px;padding-bottom:96px}
-.hero .copy{max-width:560px}
-.hero h1{font-size:clamp(42px,6.2vw,74px);letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:56px;align-items:center;padding-top:56px;padding-bottom:72px}
+.hero h1{font-size:clamp(38px,5.6vw,68px);letter-spacing:-.02em}
 .hero h1 span{color:var(--lime)}
-.hero p{font-size:18px;color:#c9d0da;max-width:30em;margin:20px 0 28px;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.hero p{font-size:18px;color:var(--muted);max-width:30em;margin:20px 0 28px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
-.ctas .btn:not(.go){background:rgba(13,16,21,.6);backdrop-filter:blur(6px)}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:32px}
 .stats div{font-size:14px;color:var(--muted)}.stats strong{display:block;font-family:'JetBrains Mono',monospace;font-size:26px;color:var(--ink);font-weight:500}
-.osd{position:absolute;z-index:1;font:500 15px/1.35 'JetBrains Mono',monospace;color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;pointer-events:none;letter-spacing:.04em}
-.osd .l{color:var(--lime)}.osd .w{color:var(--orange)}
-.o-tl{top:22px;left:24px}.o-tr{top:22px;right:24px;text-align:right}.o-bl{bottom:22px;left:24px}.o-br{bottom:22px;right:24px;text-align:right}
-.o-bc{bottom:22px;left:62%;transform:translateX(-50%);text-align:center}
-.recdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4d4d;margin-right:6px;vertical-align:0;box-shadow:0 0 0 1px #000;animation:blink 1.2s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
-.harrow{display:inline-block;vertical-align:-3px;transition:transform .3s}
+.photo{position:relative;margin:0;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:#1a1f27}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 64%}
+.photo figcaption{position:absolute;left:14px;bottom:14px;background:rgba(13,16,21,.78);padding:7px 11px;border-radius:8px;font-size:13px;color:var(--ink)}
 @media(max-width:860px){
-  .hero{min-height:760px;align-items:flex-end}
-  .hero .shade{background:linear-gradient(0deg,rgba(8,10,14,.96) 0%,rgba(8,10,14,.82) 42%,rgba(8,10,14,.15) 68%,transparent 80%)}
-  .hero .wrap{padding-top:300px;padding-bottom:72px}
-  .osd{font-size:12px}.o-bl,.o-br,.o-bc{display:none}
-
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:20px;padding-bottom:56px}
+  .photo{order:-1;aspect-ratio:8/5}
+  .photo img{object-position:50% 50%}
+  .hero p{font-size:17px}
 }
-
 </style>
-<section class="hero" aria-label="FPV goggle view flying through race gates">
-  <canvas id="feed" aria-hidden="true"></canvas>
-  <div class="fx"></div>
-  <div class="shade"></div>
-  <div class="osd o-tl" aria-hidden="true">KAMIFPV<br><span class="l">LQ</span> <span id="o-lq">100</span>&nbsp;&nbsp;<span class="l">RSSI</span> <span id="o-rssi">-62</span></div>
-  <div class="osd o-tr" aria-hidden="true"><span class="recdot"></span>REC&nbsp;&nbsp;<span id="o-time">00:00</span><br>ACRO&nbsp;&nbsp;<span class="l">SAT</span> 14</div>
-  <div class="osd o-bl" aria-hidden="true"><span class="l" id="o-v">16.8</span>V&nbsp;&nbsp;<span id="o-a">22</span>A<br><span id="o-mah">0</span> mAh</div>
-  <div class="osd o-bc" aria-hidden="true"><svg class="harrow" id="o-home" width="16" height="16" viewBox="0 0 16 16"><path d="M8 1l6 13-6-4-6 4z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg> <span id="o-dist">182</span>m</div>
-  <div class="osd o-br" aria-hidden="true"><span id="o-spd">64</span> km/h<br><span class="l">ALT</span> <span id="o-alt">3.1</span>m</div>
+<section class="hero">
   <div class="wrap">
-    <div class="copy">
+    <div>
       <h1>Free tools for <span>FPV pilots</span></h1>
       <p>Fix a quad that won't fly, charge your packs right, check a motor combo, wire a Li-ion pack in 3D, read your Betaflight settings and track down a lost quad. All free, all in your browser.</p>
       <div class="ctas">
@@ -97,141 +79,20 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
         <a class="btn" href="#tools">See every tool</a>
       </div>
       <div class="stats">
-        <div><strong id="stat-tools">5</strong>tools live</div>
+        <div><strong id="stat-tools">6</strong>tools live</div>
         <div><strong>27</strong>problems covered</div>
         <div><strong>$0</strong>no sign-up</div>
       </div>
     </div>
+    <figure class="photo">
+      <picture>
+        <source media="(max-width: 860px)" srcset="img/hero-beach-wide.jpg">
+        <img src="img/hero-beach.jpg" width="1100" height="1465" alt="A FPV quad with red props on a white sand beach by turquoise water">
+      </picture>
+      <figcaption>Philippines trip</figcaption>
+    </figure>
   </div>
 </section>
-<script>
-{
-  const cv = document.getElementById('feed'), ctx = cv.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, dpr = 1, running = true, start = performance.now();
-  const SPEED = 15, CAMH = 1.4, SEG = 10, GATE_EVERY = 6;
-  const pathX = z => 4.5 * Math.sin(z * 0.022) + 2 * Math.sin(z * 0.051);
-  const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  function size() {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
-    W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  }
-  const ro = new ResizeObserver(size); ro.observe(cv); size();
-
-  function frame(now) {
-    const t = reduce ? 9.3 : (now - start) / 1000;
-    const camZ = t * SPEED, camX = pathX(camZ + 8);
-    const lat = pathX(camZ + 14) - 2 * pathX(camZ + 8) + pathX(camZ + 2);
-    const roll = Math.max(-0.5, Math.min(0.5, -lat * 1.6)) + Math.sin(t * 23) * 0.004;
-    const mobile = W < 860;
-    const cx = W * (mobile ? 0.5 : 0.62), cy = H * (mobile ? 0.36 : 0.5) + Math.sin(t * 1.3) * 6;
-    const f = Math.max(W, H) * 0.75;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.save();
-    ctx.translate(cx, cy); ctx.rotate(roll); ctx.translate(-cx, -cy);
-    const big = Math.hypot(W, H);
-    const sky = ctx.createLinearGradient(0, cy - big, 0, cy);
-    sky.addColorStop(0, '#0b1730'); sky.addColorStop(0.55, '#2a3560'); sky.addColorStop(0.85, '#b4604a'); sky.addColorStop(1, '#ffb070');
-    ctx.fillStyle = sky; ctx.fillRect(cx - big, cy - big, big * 2, big);
-    const sun = ctx.createRadialGradient(cx + W * 0.18, cy - 6, 0, cx + W * 0.18, cy - 6, H * 0.5);
-    sun.addColorStop(0, 'rgba(255,214,150,.9)'); sun.addColorStop(0.08, 'rgba(255,170,100,.5)'); sun.addColorStop(1, 'rgba(255,140,80,0)');
-    ctx.fillStyle = sun; ctx.fillRect(cx - big, cy - big, big * 2, big);
-    const gr = ctx.createLinearGradient(0, cy, 0, cy + big * 0.6);
-    gr.addColorStop(0, '#3b3a2a'); gr.addColorStop(0.05, '#1d2a14'); gr.addColorStop(1, '#0a1408');
-    ctx.fillStyle = gr; ctx.fillRect(cx - big, cy, big * 2, big);
-    const P = (x, y, z) => { const dz = z - camZ; return dz <= 0.3 ? null : { x: cx + f * (x - camX) / dz, y: cy + f * (CAMH - y) / dz, s: f / dz, dz }; };
-    ctx.fillStyle = 'rgba(184,241,58,0.085)';
-    const s0 = Math.floor(camZ / 4) * 4;
-    for (let z = s0; z < camZ + 120; z += 4) {
-      const a = P(0, 0, z + 2), b = P(0, 0, z + 4);
-      if (!a || !b) continue;
-      if ((z / 4) % 2 === 0) ctx.fillRect(cx - big, b.y, big * 2, a.y - b.y);
-    }
-    ctx.strokeStyle = 'rgba(255,190,120,0.10)'; ctx.lineWidth = 1;
-    for (let lx = -40; lx <= 40; lx += 8) {
-      const a = P(lx + camX * 0, 0, camZ + 0.6), b = P(lx, 0, camZ + 200);
-      if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-    }
-    const objs = [];
-    const first = Math.floor(camZ / SEG);
-    for (let i = first; i < first + 22; i++) {
-      const z0 = i * SEG;
-      for (let k = 0; k < 4; k++) {
-        const side = k % 2 ? 1 : -1, z = z0 + rnd(i * 7 + k) * SEG;
-        const x = pathX(z) + side * (7 + rnd(i * 13 + k) * 26);
-        objs.push({ type: 'tree', x, z, h: 5 + rnd(i * 3 + k) * 6 });
-      }
-      if (i % GATE_EVERY === 0 && i > 0) objs.push({ type: 'gate', x: pathX(z0), z: z0, c: (i / GATE_EVERY) % 2 ? '#B8F13A' : '#FF9F43' });
-    }
-    objs.sort((a, b) => b.z - a.z);
-    for (const o of objs) {
-      const dz = o.z - camZ; if (dz < 0.5 || dz > SEG * 21) continue;
-      const fog = Math.min(1, dz / (SEG * 20));
-      if (o.type === 'tree') {
-        const base = P(o.x, 0, o.z), top = P(o.x, o.h, o.z); if (!base) continue;
-        const w = base.s * o.h * 0.32;
-        ctx.fillStyle = `rgba(${Math.round(8 + fog * 90)},${Math.round(18 + fog * 50)},${Math.round(14 + fog * 50)},1)`;
-        ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.lineTo(base.x - w, base.y - base.s * 0.4); ctx.lineTo(base.x + w, base.y - base.s * 0.4); ctx.closePath(); ctx.fill();
-        ctx.fillRect(base.x - base.s * 0.12, base.y - base.s * 0.5, base.s * 0.24, base.s * 0.5);
-      } else {
-        const gw = 2.6, gh = 2.4;
-        const bl = P(o.x - gw, 0, o.z), br = P(o.x + gw, 0, o.z), tl = P(o.x - gw, gh, o.z), tr = P(o.x + gw, gh, o.z);
-        if (!bl) continue;
-        const lw = Math.max(1.5, bl.s * 0.22);
-        ctx.lineJoin = 'round'; ctx.globalAlpha = 1 - fog * 0.7;
-        ctx.strokeStyle = o.c; ctx.globalAlpha *= 0.25; ctx.lineWidth = lw * 3;
-        ctx.beginPath(); ctx.moveTo(bl.x, bl.y); ctx.lineTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y); ctx.lineTo(br.x, br.y); ctx.stroke();
-        ctx.globalAlpha = 1 - fog * 0.7; ctx.lineWidth = lw;
-        ctx.beginPath(); ctx.moveTo(bl.x, bl.y); ctx.lineTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y); ctx.lineTo(br.x, br.y); ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.translate(cx, cy); ctx.rotate(roll);
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.shadowColor = '#000'; ctx.shadowBlur = 3;
-    ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(-40, 0); ctx.moveTo(40, 0); ctx.lineTo(90, 0); ctx.stroke();
-    ctx.restore();
-    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.shadowColor = '#000'; ctx.shadowBlur = 3;
-    ctx.beginPath(); ctx.moveTo(cx - 14, cy); ctx.lineTo(cx - 5, cy); ctx.moveTo(cx + 5, cy); ctx.lineTo(cx + 14, cy); ctx.moveTo(cx, cy - 9); ctx.lineTo(cx, cy - 4); ctx.stroke();
-    ctx.restore();
-    if (!reduce && (t % 5.3) < 0.13) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      for (let k = 0; k < 14; k++) {
-        const y = Math.random() * H, h = 1 + Math.random() * 6;
-        ctx.fillStyle = `rgba(255,255,255,${0.05 + Math.random() * 0.2})`; ctx.fillRect(0, y, W, h);
-      }
-    }
-    osd(t, roll);
-    if (running && !reduce) requestAnimationFrame(frame);
-  }
-  const $ = id => document.getElementById(id);
-  let lastOsd = -1;
-  function osd(t, roll) {
-    if (Math.floor(t * 8) === lastOsd) return; lastOsd = Math.floor(t * 8);
-    const loop = t % 150;
-    const sag = Math.abs(roll) * 0.9;
-    $('o-v').textContent = (16.7 - loop * 0.012 - sag).toFixed(1);
-    $('o-a').textContent = Math.round(18 + Math.abs(roll) * 70 + Math.sin(t * 2) * 4);
-    $('o-mah').textContent = Math.round(loop * 9.5);
-    const s = Math.floor(t); $('o-time').textContent = String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-    $('o-spd').textContent = Math.round(SPEED * 3.6 * 1.15 + Math.sin(t * 0.7) * 6);
-    $('o-alt').textContent = (CAMH + 1.7 + Math.sin(t * 1.3) * 0.2).toFixed(1);
-    $('o-lq').textContent = Math.random() < 0.06 ? 98 : 100;
-    $('o-rssi').textContent = -60 - Math.round(Math.random() * 6);
-    $('o-dist').textContent = Math.round(120 + loop * 1.4);
-    $('o-home').style.transform = 'rotate(' + Math.round(150 + Math.sin(t * 0.35) * 40) + 'deg)';
-  }
-  const io = new IntersectionObserver(es => {
-    const vis = es[0].isIntersecting;
-    if (vis && !running) { running = true; if (!reduce) requestAnimationFrame(frame); }
-    else if (!vis) running = false;
-  });
-  io.observe(cv);
-  requestAnimationFrame(frame);
-}
-</script>
 
 <style>
 .tools{padding:72px 0;background:var(--bg2);border-top:1px solid var(--line)}
@@ -239,7 +100,7 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
 .head h2{font-size:clamp(32px,4vw,44px)}
 .head p{margin:8px 0 0;color:var(--muted)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);font:500 14px Inter,sans-serif;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .search{min-height:44px;width:220px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -253,6 +114,7 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
 .card .go2{margin-top:auto;font-weight:600;color:var(--lime);font-size:15px}
 .card.soon{border-style:dashed;cursor:default}.card.soon:hover{transform:none;border-color:var(--line)}
 .empty{color:var(--muted)}
+@media(max-width:620px){.head .filters{width:100%}#chips{flex:1 1 100%}.search{width:100%}}
 </style>
 <section class="tools" id="tools">
   <div class="wrap">
@@ -268,6 +130,10 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
     <p class="empty" id="none" hidden>No tools match. Try another word.</p>
   </div>
 </section>
+
+
+
+
 
 <style>
 .spot{padding:80px 0;background:linear-gradient(135deg,#101a0c,#0D1015 55%)}
@@ -329,8 +195,67 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
 </section>
 
 <style>
+.bench{padding:72px 0;border-top:1px solid var(--line)}
+.bench h2{font-size:clamp(30px,4vw,44px)}
+.bench .lead{color:var(--muted);margin:8px 0 24px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#1a1f27}
+.shots figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+@media(max-width:860px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+</style>
+<section class="bench" id="bench">
+  <div class="wrap">
+    <h2>Built and tested on real quads</h2>
+    <p class="lead">The tools come from real builds, from long range and freestyle to cinewhoops and tiny whoops.</p>
+    <div class="shots">
+      <figure><img src="img/longrange.jpg" alt="Long range quad with a tall antenna and gold motors" loading="lazy" width="900" height="900"><figcaption>Long range build</figcaption></figure>
+      <figure><img src="img/freestyle.jpg" alt="Freestyle quad with blue props and an Action 4 camera on top" loading="lazy" width="900" height="900"><figcaption>Freestyle build</figcaption></figure>
+      <figure><img src="img/whoops-car.jpg" alt="Two tiny whoops and a micro quad on the trunk of a red car, next to batteries and a charger" loading="lazy" width="900" height="650"><figcaption>Tiny whoops and a micro</figcaption></figure>
+      <figure><img src="img/cinewhoop.jpg" alt="Black ducted cinewhoop with a camera mount on a wooden desk" loading="lazy" width="900" height="756"><figcaption>Cinewhoop build</figcaption></figure>
+      <figure><img src="img/micro.jpg" alt="Small quad with grey props and a pink camera mount on a desk" loading="lazy" width="900" height="817"><figcaption>Micro build</figcaption></figure>
+      <figure><img src="img/freestyle-colors.jpg" alt="Freestyle quad with purple, teal, white and blue props and an Action 4 camera" loading="lazy" width="900" height="900"><figcaption>Freestyle build, mixed props</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+.watch{padding:72px 0;background:var(--bg2);border-top:1px solid var(--line)}
+.watch h2{font-size:clamp(30px,4vw,44px)}
+.watch .lead{color:var(--muted);margin:8px 0 24px}
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.vids figure{margin:0}
+.vids video{display:block;width:100%;height:auto;border-radius:16px;background:#000;aspect-ratio:16/9;object-fit:cover}
+.vids figcaption{margin-top:10px}
+.vids figcaption strong{display:block;font-size:17px}
+.vids figcaption span{font-size:14px;color:var(--muted)}
+@media(max-width:860px){.vids{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="watch" id="videos">
+  <div class="wrap">
+    <h2>Real flight footage</h2>
+    <p class="lead">Tap to play, with sound.</p>
+    <div class="vids">
+      <figure>
+        <video controls playsinline preload="none" poster="video/gtr-poster.jpg" width="1280" height="854">
+          <source src="video/gtr.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>GT-R chase</strong><span>Chasing a red GT-R through the pines. 47 seconds.</span></figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="video/night-poster.jpg" width="984" height="720">
+          <source src="video/night.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Night freestyle, raw DVR</strong><span>Analog goggle footage with the OSD on. 2.7 minutes.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
 .about{padding:72px 0;background:var(--bg2);border-top:1px solid var(--line)}
-.about .box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;padding:32px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.about .box{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:center;padding:32px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.wall{margin:0}.wall img{display:block;width:100%;height:auto;border-radius:14px}.wall figcaption{font-size:13px;color:var(--muted);margin-top:6px}
 .about h2{font-size:clamp(28px,3.6vw,40px)}
 .about p{color:var(--muted);margin:12px 0 0;max-width:46em}
 @media(max-width:620px){.about .box{grid-template-columns:1fr;padding:24px}}
@@ -338,10 +263,12 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
 <section class="about" id="about">
   <div class="wrap">
     <div class="box">
-      <svg width="96" height="96" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0D1015"/><g fill="none" stroke="#B8F13A" stroke-width="2" stroke-linecap="round"><path d="M10 10l12 12M22 10L10 22"/><circle cx="8.5" cy="8.5" r="3.6"/><circle cx="23.5" cy="8.5" r="3.6"/><circle cx="8.5" cy="23.5" r="3.6"/><circle cx="23.5" cy="23.5" r="3.6"/></g><rect x="13" y="13" width="6" height="6" rx="1.6" fill="#B8F13A"/></svg>
+      <figure class="wall"><img src="img/quad-wall.jpg" alt="A white wall covered in quads, from tiny whoops to long range builds" loading="lazy" width="1000" height="1210"><figcaption>The build wall</figcaption></figure>
       <div>
         <h2>About KamiFPV</h2>
-        <p>KamiFPV makes free tools for the FPV community: the stuff you wish you had when a build won't arm, a pack looks off or a new combo runs hot. Got an idea for a tool? Reach out and it might be next.</p>
+        <p>KamiFPV is a US FPV pilot who flies long range, freestyle and tiny whoops, and has been building custom quads for 3 years. These tools cover the problems that come up on every build: setup, batteries, tuning and finding a quad after a crash. They're free for everyone.</p>
+        <p>Have an idea for a tool? Send a message on Instagram.</p>
+        <p style="margin-top:18px"><a class="btn go" href="https://www.instagram.com/kamifpv/" target="_blank" rel="noopener">@kamifpv on Instagram</a></p>
       </div>
     </div>
   </div>
@@ -353,7 +280,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 <footer>
   <div class="wrap">
-    <span>© <span id="yr">2026</span> KamiFPV. Made by KamiFPV.</span>
+    <span>© <span id="yr">2026</span> KamiFPV. Made by KamiFPV · <a href="https://www.instagram.com/kamifpv/" target="_blank" rel="noopener" style="color:var(--lime)">Instagram @kamifpv</a></span>
     <span>General guidance for hobby use. Fly safe and follow your local rules.</span>
   </div>
 </footer>
