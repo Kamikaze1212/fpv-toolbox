@@ -118,6 +118,34 @@ details.bpsec summary::-webkit-details-marker{display:none}
 details.bpsec summary::after{content:"+";font-size:22px;color:var(--accent)}
 details.bpsec[open] summary::after{content:"−"}
 details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px}
+.bppick{display:flex;flex-direction:column;gap:8px;scroll-margin-top:96px}
+.bpban{border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px}
+.bpban.good{background:#1f2c12;color:#B8F13A;border:1px solid #3d5a1c}
+.bpban.warn{background:#2e2410;color:#FFB454;border:1px solid #5a4318}
+.bpban.bad{background:#321617;color:#FF7A7A;border:1px solid #5e2425}
+.bprow,.bpopt{display:flex;align-items:center;gap:12px;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.bprow:hover,.bpopt:hover{border-color:#47505d}
+.bpopt.cur{border-color:var(--accent)}
+.bptotal{cursor:default;justify-content:space-between;background:transparent;border-style:dashed}
+.bpthumb{flex:none;display:block;width:48px;height:48px;border-radius:10px;background:#0f1318;border:1px solid var(--line);padding:3px;box-sizing:border-box}
+.bpthumb.lg{width:60px;height:60px}
+.bpthumb.xl{width:96px;height:96px;padding:6px}
+.bpthumb svg{display:block;width:100%;height:100%}
+.bprow-mid{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.bprow-cat{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.bprow-name{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.bprow-key{font-size:13px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.bprow-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.bprow-g{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted)}
+.bpdot{width:12px;height:12px;border-radius:50%;background:#B8F13A}
+.bpdot.check{background:#FFB454}
+.bpdot.problem{background:#FF6B6B}
+.bpopt-why{font-size:13px;color:var(--text);margin-top:4px;line-height:1.35}
+.bpcur{font-size:12px;color:var(--accent);font-weight:700}
+.bpback{align-self:flex-start}
+.bph{font-size:20px;margin:4px 0 0}
+.bph3{font-size:16px;margin:10px 0 0}
+.bphead{display:flex;gap:14px;align-items:center}
 .bpcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bpcard{display:flex;flex-direction:column;align-items:center;gap:2px;width:auto;min-width:0;box-sizing:border-box;margin:0;padding:8px 6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:center}
 .bpcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:#1c2414}
@@ -422,12 +450,11 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
   <section class="view" id="view-bp" role="tabpanel" aria-labelledby="tab-bp" hidden>
     <div>
       <div class="kicker">BUILD PLANNER</div>
-      <h1>Plan your build in 3D</h1>
-      <p class="lead">Pick a frame, motors, props, stack, video and battery. See the quad come together, check that the parts fit, and get weight, power and flight time.</p>
+      <h1>Pick parts. See if they fit.</h1>
+      <p class="lead">Choose every part like a parts list. Each one is checked against the rest of your build: mounts, stack height, prop size, camera width, battery size and voltage. See it all in 3D.</p>
     </div>
-    <div>
-      <h2 id="bp-title" style="font-size:17px"></h2>
-    </div>
+    <div><div class="label">Start from a build</div><div class="wrapgrid" id="bp-tpl"></div></div>
+    <h2 id="bp-title" style="font-size:16px;margin:0"></h2>
     <div class="bpview" id="bp-3d" role="img" aria-label="3D model of the planned quad build"></div>
     <div class="sub" id="bp-status" aria-live="polite"></div>
     <div class="bpbtns">
@@ -441,65 +468,30 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <button class="pill" id="bp-spinbtn" aria-pressed="true">Props spin</button>
     </div>
     <div class="grid g3" id="bp-tiles"></div>
-    <details class="bpsec" open>
-      <summary>Frame</summary>
-      <div class="in">
-        <div><div class="label">Size (prop size)</div><div class="wrapgrid" id="bp-size"></div></div>
-        <div><div class="label">Layout</div><div class="wrapgrid" id="bp-style"></div></div>
-        <div><div class="label">Printed parts color</div><div class="wrapgrid" id="bp-tcol"></div></div>
-      </div>
+    <div><div class="label">How you'll fly it</div><div class="wrapgrid" id="bp-fly"></div></div>
+    <div class="bppick" id="bp-pick" aria-live="polite"></div>
+    <details class="bpsec">
+      <summary>All build checks</summary>
+      <div class="in"><div class="findings" id="bp-checks"></div></div>
     </details>
     <details class="bpsec">
-      <summary>Motors and props</summary>
+      <summary>Wiring diagrams</summary>
       <div class="in">
-        <div><label for="bp-motor" class="label" style="display:block">Motor size (stator)</label><select id="bp-motor"></select></div>
-        <div><div class="label">KV</div><div class="wrapgrid" id="bp-kv"></div></div>
-        <div><div class="label">Motor color</div><div class="wrapgrid" id="bp-mcol"></div></div>
-        <div><div class="label">Prop shape</div><div class="bpcards" id="bp-shape"></div></div>
-        <div><div class="label">Blades</div><div class="bpcards" id="bp-blades"></div></div>
-        <div><div class="label">Common pitches for this size</div><div class="wrapgrid" id="bp-pitchp"></div></div>
-        <div><label for="bp-pitch" class="label" style="display:block">Or type a pitch (inches)</label><input type="number" id="bp-pitch" inputmode="decimal" min="0.5" max="8" step="0.1"></div>
-        <div><div class="label">Prop color</div><div class="wrapgrid" id="bp-pcol"></div></div>
-      </div>
-    </details>
-    <details class="bpsec">
-      <summary>Electronics</summary>
-      <div class="in">
-        <div><div class="label">Stack size (mounting holes, mm)</div><div class="bpcards" id="bp-stack"></div></div>
-        <div><div class="label">ESC rating (per motor)</div><div class="wrapgrid" id="bp-esc"></div></div>
         <div class="bpdiag" id="bp-fcsvg"></div>
         <div class="bpdiag" id="bp-escsvg"></div>
         <p class="sub" style="margin:0">Pad names and spots differ between boards. Always check your board's manual before soldering.</p>
       </div>
     </details>
     <details class="bpsec">
-      <summary>Video and extras</summary>
+      <summary>Colors</summary>
       <div class="in">
-        <div><label for="bp-video" class="label" style="display:block">Video system</label><select id="bp-video"></select></div>
-        <div><label for="bp-tilt" class="label" style="display:block">Camera tilt: <span id="bp-tiltv"></span></label><input type="range" id="bp-tilt" min="0" max="50" step="1"></div>
-        <div><div class="label">GPS</div><div class="wrapgrid" id="bp-gps"></div></div>
-        <div><label for="bp-action" class="label" style="display:block">Action camera</label><select id="bp-action"></select></div>
+        <div><div class="label">Motors</div><div class="wrapgrid" id="bp-mcol"></div></div>
+        <div><div class="label">Props</div><div class="wrapgrid" id="bp-pcol"></div></div>
+        <div><div class="label">Printed parts</div><div class="wrapgrid" id="bp-tcol"></div></div>
       </div>
     </details>
-    <details class="bpsec">
-      <summary>Battery and flying</summary>
-      <div class="in">
-        <div><div class="label">Battery type</div><div class="wrapgrid" id="bp-chem"></div></div>
-        <div><div class="label">Cells</div><div class="grid g6" id="bp-cells"></div></div>
-        <div><label for="bp-pack" class="label" style="display:block">Capacity</label><select id="bp-pack"></select></div>
-        <div><div class="label">How you'll fly it</div><div class="wrapgrid" id="bp-fly"></div></div>
-      </div>
-    </details>
-    <div>
-      <h2 style="font-size:18px;margin-bottom:10px">Build checks</h2>
-      <div class="findings" id="bp-checks"></div>
-    </div>
-    <div class="card">
-      <h2 style="font-size:18px">Parts list</h2>
-      <div class="kv" id="bp-parts"></div>
-      <div class="row"><button class="btn primary" id="bp-copy">Copy parts list</button><button class="btn" id="bp-reset">Reset to recommended</button></div>
-    </div>
-    <p class="sub" style="margin:0">Weights, thrust and flight time are estimates from typical parts. Check your actual parts' specs before buying.</p>
+    <div class="row"><button class="btn primary" id="bp-copy">Copy parts list</button></div>
+    <p class="sub" style="margin:0">Parts are typical examples with typical specs. Weights, thrust and flight time are estimates. Check your actual parts' specs before buying.</p>
   </section>
 
   <p class="foot"><span class="credit">Made by <strong>KamiFPV</strong></span><br>General guidance for hobby use. Always follow your charger, battery and motor makers' instructions.</p>
@@ -1709,352 +1701,613 @@ var LF_TIPS = ['Keep your radio on. If the link comes back, the telemetry shows 
 (function(){ var u=document.getElementById('lf-tips'); LF_TIPS.forEach(function(r){ var li=el('li'); li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8F13A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5L20 7"/></svg>'; li.appendChild(el('span',null,r)); u.appendChild(li); }); })();
 
 
-/* Build Planner: prop shapes and part diagrams */
-var BP_SHAPES = {
-  standard: { label:'Standard', sub:'All-round freestyle', a:0.07, b:0.15, span:0.6, sweep:0.10, round:0.82, thr:1.00, amp:1.00, eff:1.00 },
-  bull:     { label:'Bullnose', sub:'More grip, more amps', a:0.09, b:0.15, span:0.45, sweep:0.04, round:0.94, thr:1.05, amp:1.10, eff:0.95 },
-  slim:     { label:'Long range', sub:'Slim and efficient', a:0.055, b:0.11, span:0.6, sweep:0.14, round:0.80, thr:0.92, amp:0.85, eff:1.08 }
-};
-var BP_PITCHES = { '2':[1.6,2.0,2.4], '2.5':[1.6,1.9,2.5], '3':[2.0,3.0,3.5], '3.5':[2.5,3.0,3.5], '5':[3.0,3.6,4.3,5.0], '6':[3.0,3.5,4.0], '7':[3.0,3.5,4.0], '10':[4.5,5.0,6.0] };
+/* Build Planner: parts database. Typical specs for each kind of part. */
+var BP_FRAMES = [
+  { id:'fw75', name:'75 mm whoop frame', cls:'Tiny whoop', style:'duct', wb:75, pr:[1.4,1.6], mount:['whoop'], stack:['26w'], camW:[14], so:13, batMax:[70,16,20], bat:'bottom', act:'none', gpsMount:false, g:5, t:1.2, eff:2.2, fly:1.3 },
+  { id:'f2tp', name:'2" toothpick frame', cls:'Toothpick', style:'x', wb:90, pr:[1.8,2], mount:['9'], stack:['20'], camW:[14,19], so:15, batMax:[60,25,25], bat:'top', act:'none', gpsMount:false, g:16, t:2, eff:3.0 },
+  { id:'f25cw', name:'2.5" cinewhoop frame', cls:'Cinewhoop', style:'duct', wb:115, pr:[2.5,2.5], mount:['9'], stack:['20','25.5'], camW:[14,19], so:20, batMax:[75,35,30], bat:'top', act:'small', gpsMount:false, g:42, t:2.5, eff:2.6 },
+  { id:'f3fs', name:'3" freestyle frame', cls:'3" freestyle', style:'x', wb:140, pr:[3,3], mount:['9','12'], stack:['20','25.5'], camW:[19], so:25, batMax:[80,35,35], bat:'top', act:'small', gpsMount:false, g:42, t:3, eff:3.4 },
+  { id:'f35cw', name:'3.5" cinewhoop frame', cls:'Cinewhoop', style:'duct', wb:160, pr:[3.5,3.5], mount:['12','16'], stack:['20','25.5','30.5'], camW:[19], so:25, batMax:[90,40,45], bat:'top', act:'small', gpsMount:true, g:82, t:3, eff:3.9 },
+  { id:'f5x', name:'5" freestyle frame, true X', cls:'5" freestyle', style:'x', wb:225, pr:[5,5.1], mount:['16'], stack:['20','30.5'], camW:[19], so:28, batMax:[110,45,50], bat:'top', act:'full', gpsMount:true, g:115, t:5, eff:5.0 },
+  { id:'f5dc', name:'5" deadcat frame', cls:'5" freestyle', style:'deadcat', wb:230, pr:[5,5.1], mount:['16'], stack:['20','30.5'], camW:[19], so:28, batMax:[110,45,50], bat:'top', act:'full', gpsMount:true, g:125, t:5, eff:5.0 },
+  { id:'f5r', name:'5" race frame, stretch X', cls:'5" racing', style:'stretch', wb:215, pr:[5,5.1], mount:['16'], stack:['20','30.5'], camW:[19], so:22, batMax:[100,40,45], bat:'top', act:'small', gpsMount:false, g:85, t:4, eff:5.0 },
+  { id:'f6', name:'6" freestyle frame', cls:'6" freestyle', style:'x', wb:265, pr:[6,6], mount:['16'], stack:['20','30.5'], camW:[19], so:28, batMax:[115,50,55], bat:'top', act:'full', gpsMount:true, g:135, t:5, eff:5.6 },
+  { id:'f7lr', name:'7" long range frame', cls:'Long range', style:'x', wb:315, pr:[7,7.5], mount:['16'], stack:['20','30.5'], camW:[19], so:30, batMax:[120,70,70], bat:'top', act:'full', gpsMount:true, g:160, t:5.5, eff:6.5 },
+  { id:'f10lr', name:'10" long range frame', cls:'Long range', style:'deadcat', wb:420, pr:[9,10], mount:['16','19'], stack:['30.5'], camW:[19], so:35, batMax:[160,90,80], bat:'top', act:'full', gpsMount:true, g:260, t:6, eff:8.0 }
+];
+var BP_MOTOR_PARTS = [
+  { id:'m0802', name:'0802 19000KV whoop motor', st:'0802', kv:19000, cells:[1,1], mount:'whoop', shaft:'1 mm', g:2.4, maxA:3, pr:[1.4,1.6] },
+  { id:'m1103', name:'1103 8000KV', st:'1103', kv:8000, cells:[2,3], mount:'9', shaft:'1.5 mm', g:4.5, maxA:8, pr:[1.8,2.2] },
+  { id:'m1404', name:'1404 4600KV', st:'1404', kv:4600, cells:[3,4], mount:'9', shaft:'1.5 mm', g:9, maxA:15, pr:[2.5,3] },
+  { id:'m1404b', name:'1404 3800KV', st:'1404', kv:3800, cells:[4,4], mount:'9', shaft:'1.5 mm', g:9, maxA:14, pr:[2.5,3] },
+  { id:'m1505', name:'1505 3600KV', st:'1505', kv:3600, cells:[3,4], mount:'12', shaft:'T-mount', g:12, maxA:20, pr:[3,3.5] },
+  { id:'m1505b', name:'1505 2800KV', st:'1505', kv:2800, cells:[6,6], mount:'12', shaft:'T-mount', g:12, maxA:18, pr:[3,3.5] },
+  { id:'m2004', name:'2004 3000KV', st:'2004', kv:3000, cells:[4,4], mount:'12', shaft:'M5', g:18, maxA:25, pr:[3.5,4] },
+  { id:'m2004b', name:'2004 1700KV', st:'2004', kv:1700, cells:[6,6], mount:'12', shaft:'M5', g:18, maxA:22, pr:[3.5,4] },
+  { id:'m2207', name:'2207 1950KV', st:'2207', kv:1950, cells:[6,6], mount:'16', shaft:'M5', g:33, maxA:40, pr:[5,5.1] },
+  { id:'m2207b', name:'2207 2450KV', st:'2207', kv:2450, cells:[4,4], mount:'16', shaft:'M5', g:33, maxA:45, pr:[5,5.1] },
+  { id:'m2306', name:'2306 1750KV', st:'2306', kv:1750, cells:[6,6], mount:'16', shaft:'M5', g:31, maxA:38, pr:[5,5.1] },
+  { id:'m2507', name:'2507 1500KV', st:'2507', kv:1500, cells:[6,6], mount:'16', shaft:'M5', g:40, maxA:40, pr:[6,6.5] },
+  { id:'m2806', name:'2806.5 1300KV', st:'2806.5', kv:1300, cells:[6,6], mount:'16', shaft:'M5', g:48, maxA:42, pr:[7,7.5] },
+  { id:'m2806b', name:'2806.5 1700KV', st:'2806.5', kv:1700, cells:[4,4], mount:'16', shaft:'M5', g:48, maxA:45, pr:[7,7.5] },
+  { id:'m3115', name:'3115 900KV', st:'3115', kv:900, cells:[6,6], mount:'19', shaft:'M5', g:76, maxA:50, pr:[9,10] }
+];
+var BP_PROP_PARTS = [
+  { id:'p40', name:'40 mm 4-blade whoop prop', d:1.6, pitch:1.3, blades:4, shape:'bull', fits:['1 mm'], g:0.4 },
+  { id:'p2', name:'2" 3-blade, 2 × 1.6', d:2, pitch:1.6, blades:3, shape:'standard', fits:['1.5 mm'], g:0.6 },
+  { id:'p25', name:'2.5" 4-blade cinewhoop prop', d:2.5, pitch:1.9, blades:4, shape:'bull', fits:['1.5 mm','T-mount'], g:1.2 },
+  { id:'p3', name:'3" 3-blade, 3 × 3', d:3, pitch:3, blades:3, shape:'standard', fits:['1.5 mm','T-mount','M5'], g:2.4 },
+  { id:'p35', name:'3.5" 3-blade, 3.5 × 2.5', d:3.5, pitch:2.5, blades:3, shape:'standard', fits:['T-mount','M5'], g:3.2 },
+  { id:'p5a', name:'5.1" 3-blade, 5.1 × 3.6', d:5.1, pitch:3.6, blades:3, shape:'standard', fits:['M5'], g:4.3 },
+  { id:'p5b', name:'5.1" 3-blade, 5.1 × 4.3', d:5.1, pitch:4.3, blades:3, shape:'standard', fits:['M5'], g:4.5 },
+  { id:'p5c', name:'5" 3-blade bullnose, 5 × 4.8', d:5, pitch:4.8, blades:3, shape:'bull', fits:['M5'], g:4.8 },
+  { id:'p5d', name:'5" 2-blade, 5 × 4', d:5, pitch:4, blades:2, shape:'slim', fits:['M5'], g:3.4 },
+  { id:'p6', name:'6" 3-blade, 6 × 3.5', d:6, pitch:3.5, blades:3, shape:'standard', fits:['M5'], g:6 },
+  { id:'p7', name:'7" 3-blade long range, 7 × 3.5', d:7, pitch:3.5, blades:3, shape:'slim', fits:['M5'], g:8 },
+  { id:'p75', name:'7.5" 2-blade, 7.5 × 3.8', d:7.5, pitch:3.8, blades:2, shape:'slim', fits:['M5'], g:7 },
+  { id:'p10', name:'10" 3-blade, 10 × 5', d:10, pitch:5, blades:3, shape:'slim', fits:['M5'], g:16 }
+];
+var BP_FC_PARTS = [
+  { id:'fcw', name:'Whoop AIO: FC + ESC + ELRS + analog VTX', pat:'26w', board:26, h:6, g:4.5, cells:[1,1], uarts:2, mcu:'F4', aio:{ esc:5, rx:true, vtx:true } },
+  { id:'fctp', name:'Toothpick AIO: FC + 12A ESC + ELRS', pat:'20', board:27, h:6, g:6, cells:[2,4], uarts:3, mcu:'F4', aio:{ esc:12, rx:true, vtx:false } },
+  { id:'fc20f4', name:'F4 flight controller, 20×20', pat:'20', board:27, h:5, g:4, cells:[2,6], uarts:4, mcu:'F4' },
+  { id:'fc20f7', name:'F7 flight controller, 20×20', pat:'20', board:27, h:5, g:5, cells:[2,6], uarts:5, mcu:'F7' },
+  { id:'fc25', name:'F7 flight controller, 25.5×25.5', pat:'25.5', board:32, h:5, g:6, cells:[3,6], uarts:5, mcu:'F7' },
+  { id:'fc30f4', name:'F4 flight controller, 30.5×30.5', pat:'30.5', board:36, h:6, g:7, cells:[3,6], uarts:5, mcu:'F4' },
+  { id:'fc30f7', name:'F7 flight controller, 30.5×30.5', pat:'30.5', board:36, h:6, g:8, cells:[3,8], uarts:6, mcu:'F7' }
+];
+var BP_ESC_PARTS = [
+  { id:'aio', name:'Built into the flight controller', builtin:true, g:0 },
+  { id:'e20', name:'20A 4-in-1 ESC, 20×20', pat:'20', board:27, h:5, g:6, amps:20, cells:[2,4] },
+  { id:'e35', name:'35A 4-in-1 ESC, 20×20', pat:'20', board:27, h:6, g:8, amps:35, cells:[3,6] },
+  { id:'e45s', name:'45A 4-in-1 ESC, 20×20', pat:'20', board:29, h:6, g:9, amps:45, cells:[3,6] },
+  { id:'e45', name:'45A 4-in-1 ESC, 25.5×25.5', pat:'25.5', board:32, h:6, g:12, amps:45, cells:[3,6] },
+  { id:'e55', name:'55A 4-in-1 ESC, 30.5×30.5', pat:'30.5', board:38, h:7, g:15, amps:55, cells:[3,6] },
+  { id:'e65', name:'65A 4-in-1 ESC, 30.5×30.5', pat:'30.5', board:42, h:8, g:20, amps:65, cells:[3,8] }
+];
+var BP_CAM_PARTS = [
+  { id:'c14a', name:'Analog nano camera, 14 mm', sys:'analog', w:14, g:3 },
+  { id:'c19a', name:'Analog micro camera, 19 mm', sys:'analog', w:19, g:6 },
+  { id:'c22a', name:'Analog full-size camera, 22 mm', sys:'analog', w:22, g:12 },
+  { id:'chd', name:'Digital HD camera, 19 mm', sys:'hd', w:19, g:8 },
+  { id:'chdl', name:'Digital HD lite camera, 14 mm', sys:'hdlite', w:14, g:4 }
+];
+var BP_VTX_PARTS = [
+  { id:'aio', name:'Analog VTX built into the AIO', builtin:true, sys:'analog', g:0, cells:[1,1] },
+  { id:'vtxan', name:'Analog nano VTX, 400 mW', sys:'analog', mnt:'free', h:4, g:2, cells:[1,6] },
+  { id:'vtxa', name:'Analog VTX 20×20, up to 1 W', sys:'analog', mnt:'20', h:5, g:5, cells:[2,6] },
+  { id:'vtxhdl', name:'Digital HD lite air unit', sys:'hdlite', mnt:'free', h:8, g:10, cells:[1,4] },
+  { id:'vtxhd', name:'Digital HD air unit', sys:'hd', mnt:'rear', h:12, g:28, cells:[2,6] }
+];
+var BP_RX_PARTS = [
+  { id:'aio', name:'ELRS built into the AIO', builtin:true, band:'2.4 GHz', g:0 },
+  { id:'rx24', name:'ELRS 2.4 GHz nano receiver', band:'2.4 GHz', g:1 },
+  { id:'rx24d', name:'ELRS 2.4 GHz diversity receiver', band:'2.4 GHz', g:2 },
+  { id:'rx900', name:'ELRS 900 MHz receiver', band:'900 MHz', g:2.5 }
+];
+var BP_GPS_PARTS = [
+  { id:'none', name:'No GPS', none:true, g:0 },
+  { id:'gps15', name:'M10 GPS, 15×15 mm', size:15, compass:false, g:5 },
+  { id:'gps20', name:'M10 GPS with compass, 20×20 mm', size:20, compass:true, g:10 }
+];
+var BP_BAT_PARTS = [
+  { id:'b1s300', name:'1S 300 mAh LiPo', chem:'lipo', cells:1, mah:300, dims:[55,12,9], g:8, maxA:10, conn:'BT2.0' },
+  { id:'b2s450', name:'2S 450 mAh LiPo', chem:'lipo', cells:2, mah:450, dims:[56,18,13], g:26, maxA:20, conn:'XT30' },
+  { id:'b4s650', name:'4S 650 mAh LiPo', chem:'lipo', cells:4, mah:650, dims:[58,30,22], g:80, maxA:45, conn:'XT30' },
+  { id:'b4s850', name:'4S 850 mAh LiPo', chem:'lipo', cells:4, mah:850, dims:[62,32,27], g:95, maxA:55, conn:'XT30' },
+  { id:'b6s1100', name:'6S 1100 mAh LiPo', chem:'lipo', cells:6, mah:1100, dims:[72,34,32], g:175, maxA:70, conn:'XT60' },
+  { id:'b6s1300', name:'6S 1300 mAh LiPo', chem:'lipo', cells:6, mah:1300, dims:[75,35,38], g:210, maxA:80, conn:'XT60' },
+  { id:'b6s1500', name:'6S 1500 mAh LiPo', chem:'lipo', cells:6, mah:1500, dims:[80,36,42], g:240, maxA:90, conn:'XT60' },
+  { id:'b6s2200', name:'6S 2200 mAh LiPo', chem:'lipo', cells:6, mah:2200, dims:[105,35,48], g:340, maxA:110, conn:'XT60' },
+  { id:'bli4s', name:'4S1P 18650 Li-ion, 3000 mAh', chem:'liion', cells:4, mah:3000, p:1, cell:'18650', dims:[67,37,37], g:200, maxA:25, conn:'XT30' },
+  { id:'bli6s', name:'6S1P 21700 Li-ion, 4500 mAh', chem:'liion', cells:6, mah:4500, p:1, cell:'21700', dims:[72,64,43], g:450, maxA:45, conn:'XT60' },
+  { id:'bli6s2p', name:'6S2P 21700 Li-ion, 9000 mAh', chem:'liion', cells:6, mah:9000, p:2, cell:'21700', dims:[72,86,64], g:900, maxA:90, conn:'XT60' }
+];
+var BP_ACT_PARTS = [
+  { id:'none', name:'No action camera', none:true, g:0 },
+  { id:'naked', name:'Naked action camera', cls:'small', dims:[40,30,26], g:30 },
+  { id:'thumb', name:'Thumb-size action camera', cls:'small', dims:[52,26,24], g:35 },
+  { id:'full', name:'Full-size action camera', cls:'full', dims:[71,50,34], g:155 }
+];
+var BP_CATS = [
+  { k:'frame', label:'Frame', list:BP_FRAMES },
+  { k:'motor', label:'Motors', qty:4, list:BP_MOTOR_PARTS },
+  { k:'prop', label:'Props', qty:4, list:BP_PROP_PARTS },
+  { k:'fc', label:'Flight controller', list:BP_FC_PARTS },
+  { k:'esc', label:'ESC', list:BP_ESC_PARTS },
+  { k:'cam', label:'FPV camera', list:BP_CAM_PARTS },
+  { k:'vtx', label:'Video transmitter', list:BP_VTX_PARTS },
+  { k:'rx', label:'Receiver', list:BP_RX_PARTS },
+  { k:'gps', label:'GPS', list:BP_GPS_PARTS },
+  { k:'bat', label:'Battery', list:BP_BAT_PARTS },
+  { k:'act', label:'Action camera', list:BP_ACT_PARTS }
+];
+var BP_TEMPLATES = [
+  { label:'Tiny whoop', p:{ frame:'fw75', motor:'m0802', prop:'p40', fc:'fcw', esc:'aio', cam:'c14a', vtx:'aio', rx:'aio', gps:'none', bat:'b1s300', act:'none' }, fly:'freestyle' },
+  { label:'2" toothpick', p:{ frame:'f2tp', motor:'m1103', prop:'p2', fc:'fctp', esc:'aio', cam:'c14a', vtx:'vtxan', rx:'aio', gps:'none', bat:'b2s450', act:'none' }, fly:'freestyle' },
+  { label:'2.5" cinewhoop', p:{ frame:'f25cw', motor:'m1404', prop:'p25', fc:'fc20f4', esc:'e35', cam:'chdl', vtx:'vtxhdl', rx:'rx24', gps:'none', bat:'b4s650', act:'none' }, fly:'freestyle' },
+  { label:'3" freestyle', p:{ frame:'f3fs', motor:'m1505', prop:'p3', fc:'fc20f4', esc:'e35', cam:'c19a', vtx:'vtxa', rx:'rx24', gps:'none', bat:'b4s650', act:'none' }, fly:'freestyle' },
+  { label:'3.5" cinewhoop', p:{ frame:'f35cw', motor:'m2004', prop:'p35', fc:'fc20f7', esc:'e45s', cam:'chd', vtx:'vtxhd', rx:'rx24', gps:'none', bat:'b4s850', act:'naked' }, fly:'freestyle' },
+  { label:'5" freestyle', p:{ frame:'f5x', motor:'m2207', prop:'p5b', fc:'fc30f7', esc:'e55', cam:'chd', vtx:'vtxhd', rx:'rx24', gps:'none', bat:'b6s1300', act:'naked' }, fly:'freestyle' },
+  { label:'5" race', p:{ frame:'f5r', motor:'m2207', prop:'p5c', fc:'fc30f4', esc:'e55', cam:'c19a', vtx:'vtxa', rx:'rx24', gps:'none', bat:'b6s1100', act:'none' }, fly:'freestyle' },
+  { label:'6" freestyle', p:{ frame:'f6', motor:'m2507', prop:'p6', fc:'fc30f7', esc:'e55', cam:'chd', vtx:'vtxhd', rx:'rx24', gps:'gps15', bat:'b6s1500', act:'naked' }, fly:'freestyle' },
+  { label:'7" long range', p:{ frame:'f7lr', motor:'m2806', prop:'p7', fc:'fc30f7', esc:'e55', cam:'chd', vtx:'vtxhd', rx:'rx900', gps:'gps20', bat:'bli6s', act:'naked' }, fly:'cruise' },
+  { label:'10" long range', p:{ frame:'f10lr', motor:'m3115', prop:'p10', fc:'fc30f7', esc:'e65', cam:'chd', vtx:'vtxhd', rx:'rx900', gps:'gps20', bat:'bli6s2p', act:'none' }, fly:'cruise' }
+];
 
-/* Chord as a fraction of the prop radius, u = 0 at hub, 1 at tip */
+/* Build Planner: compatibility, part picker and 3D */
+var BP_MOTORS = {
+  '0802':   { dia:8,  sh:2,   nom:{kv:19000, c:1, p:1.6, thr:38} },
+  '1103':   { dia:11, sh:3,   nom:{kv:8000, c:2, p:2,   thr:140} },
+  '1404':   { dia:14, sh:4,   nom:{kv:4600, c:4, p:3,   thr:420} },
+  '1505':   { dia:15, sh:5,   nom:{kv:3600, c:4, p:3,   thr:560} },
+  '2004':   { dia:20, sh:4,   nom:{kv:3000, c:4, p:3.5, thr:750} },
+  '2207':   { dia:22, sh:7,   nom:{kv:1950, c:6, p:5,   thr:1550} },
+  '2306':   { dia:23, sh:6,   nom:{kv:2450, c:4, p:5,   thr:1350} },
+  '2507':   { dia:25, sh:7,   nom:{kv:1800, c:6, p:6,   thr:1900} },
+  '2806.5': { dia:28, sh:6.5, nom:{kv:1300, c:6, p:7,   thr:2100} },
+  '3115':   { dia:31, sh:15,  nom:{kv:900,  c:6, p:10,  thr:3200} }
+};
+var BP_STYLES = { x:'True X', stretch:'Stretch X', deadcat:'Deadcat', duct:'Ducted' };
+var BP_COLORS = { black:'#22262d', red:'#d93a3a', blue:'#2f7de1', lime:'#b8f13a', orange:'#ff8a2a', purple:'#8b5cf6', clear:'#cfd8e3', gold:'#d4a93c', green:'#1f9e74' };
+var BP_SHAPES = {
+  standard: { label:'Standard', a:0.07, b:0.15, span:0.6, sweep:0.10, round:0.82, thr:1.00, amp:1.00, eff:1.00 },
+  bull:     { label:'Bullnose', a:0.09, b:0.15, span:0.45, sweep:0.04, round:0.94, thr:1.05, amp:1.10, eff:0.95 },
+  slim:     { label:'Slim', a:0.055, b:0.11, span:0.6, sweep:0.14, round:0.80, thr:0.92, amp:0.85, eff:1.08 }
+};
+var BP_ACT_RANK = { none:0, small:1, full:2 };
+
 function bpChord(u, shape){
-  var S = BP_SHAPES[shape] || BP_SHAPES.standard;
-  var c = S.a + S.b*Math.sin(Math.PI*(0.25 + S.span*u));
-  if (u > S.round){
-    var k = (u - S.round)/(1 - S.round);
-    var f = Math.sqrt(Math.max(0, 1 - k*k));
-    c *= shape==='bull' ? 0.55 + 0.45*f : f;
-  }
+  var S = BP_SHAPES[shape] || BP_SHAPES.standard, c = S.a + S.b*Math.sin(Math.PI*(0.25 + S.span*u));
+  if (u > S.round){ var k = (u - S.round)/(1 - S.round), f = Math.sqrt(Math.max(0, 1 - k*k)); c *= shape==='bull' ? 0.55 + 0.45*f : f; }
   return c;
 }
-function bpSweep(u, shape){ var S = BP_SHAPES[shape] || BP_SHAPES.standard; return S.sweep*u*u; }
+function bpSweep(u, shape){ return (BP_SHAPES[shape] || BP_SHAPES.standard).sweep*u*u; }
 function bpTwist(rmm, pitch){ return Math.min(0.95, Math.atan(pitch/(2*Math.PI*Math.max(0.1, rmm/25.4)))); }
 
-/* One lofted blade with an airfoil section and real pitch twist, lying along +X */
-function bpBladeGeo(T, R, hubR, pitch, shape, dir){
-  var N = 22, H = 9, ring = 2*H, pos = [], idx = [];
-  var L = [0, 0, -dir];
-  for (var i=0; i<=N; i++){
-    var u = i/N, r = hubR + (R - hubR)*u;
-    var c = Math.max(0.35, bpChord(u, shape)*R), th = bpTwist(r, pitch);
-    var tmax = Math.max(0.35, c*0.11)*(1 - 0.55*u), sw = bpSweep(u, shape)*R, cone = u*u*R*0.025;
-    var cs = Math.cos(th), sn = Math.sin(th);
-    for (var k=0; k<ring; k++){
-      var top = k < H, s = top ? k/(H-1) : (k-H)/(H-1);
-      var xp = top ? s : 1 - s;                  /* 0 at leading edge, 1 at trailing edge */
-      var xc = (0.5 - xp)*c;                       /* + toward leading edge */
-      var half = tmax*1.3*Math.sqrt(xp)*(1 - xp);
-      var camber = tmax*0.9*xp*(1 - xp);
-      var yt = camber + (top ? half : -half);
-      var along = xc*cs - yt*sn - sw;
-      var up = xc*sn + yt*cs + cone;
-      pos.push(r, up, along*L[2]);
-    }
-  }
-  for (var i2=0; i2<N; i2++) for (var k2=0; k2<ring; k2++){
-    var a = i2*ring + k2, b = i2*ring + (k2+1)%ring, c2 = a + ring, d = b + ring;
-    if (dir > 0) idx.push(a, c2, b, b, c2, d); else idx.push(a, b, c2, b, d, c2);
-  }
-  var tip = pos.length/3, last = N*ring, cx=0, cy=0, cz=0;
-  for (var k3=0; k3<ring; k3++){ cx += pos[(last+k3)*3]; cy += pos[(last+k3)*3+1]; cz += pos[(last+k3)*3+2]; }
-  pos.push(cx/ring, cy/ring, cz/ring);
-  for (var k4=0; k4<ring; k4++){ var p1 = last + k4, p2 = last + (k4+1)%ring; if (dir > 0) idx.push(p1, tip, p2); else idx.push(p1, p2, tip); }
-  var g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  return g;
+/* ---------- state ---------- */
+var bp = load('bp2', null);
+function bpFind(list, id){ for (var i=0; i<list.length; i++) if (list[i].id===id) return list[i]; return null; }
+function bpCat(k){ for (var i=0; i<BP_CATS.length; i++) if (BP_CATS[i].k===k) return BP_CATS[i]; }
+function bpTemplate(i){ var T = BP_TEMPLATES[i], p = {}; for (var k in T.p) p[k] = T.p[k]; return p; }
+if (!bp || !bp.parts){ bp = { parts:bpTemplate(5), flying:'freestyle', mcol:'black', pcol:'red', tcol:'lime' }; }
+BP_CATS.forEach(function(c){ if (!bpFind(c.list, bp.parts[c.k])) bp.parts[c.k] = c.list[0].id; });
+var bpUI = { mode:'list', cat:null, cand:null, fitOnly:false };
+var bp3 = { started:false, ready:false, spin:true, props:true, labels:false, explode:0, exTarget:0, focus:null };
+
+function bpGet(parts){
+  var D = {}; BP_CATS.forEach(function(c){ D[c.k] = bpFind(c.list, parts[c.k]) || c.list[0]; });
+  var fc = D.fc, aio = fc.aio || {};
+  D.escX = D.esc.builtin ? { amps: aio.esc || 0, cells: fc.cells, pat: fc.pat, board:0, h:0, g:0, builtin:true } : D.esc;
+  D.cells = D.bat.cells;
+  D.stackPat = fc.pat;
+  D.board = Math.max(fc.board, D.escX.board || 0);
+  D.vtxInStack = !D.vtx.builtin && D.vtx.mnt==='20' && fc.pat==='20';
+  return D;
 }
 
-/* Top-view prop drawing, used on the picker cards */
+/* ---------- calculations and checks ---------- */
+function bpEval(parts){
+  var D = bpGet(parts), F = D.frame, Mp = D.motor, Pp = D.prop, M = BP_MOTORS[Mp.st], SH = BP_SHAPES[Pp.shape] || BP_SHAPES.standard;
+  var C = [], cells = D.cells;
+  function add(level, cats, title, text){ C.push({ level:level, cats:cats, title:title, text:text }); }
+  var styleK = 1, frameG = F.g;
+  var motorsG = Mp.g*4, propG = Pp.g*4, fcG = D.fc.g, escG = D.escX.g;
+  var elecG = D.cam.g + D.vtx.g + D.rx.g + D.gps.g + D.act.g;
+  var hardware = Math.round((frameG + motorsG + fcG + escG + elecG)*0.05 + (F.wb < 100 ? 1 : 6));
+  var dry = frameG + motorsG + propG + fcG + escG + elecG + hardware, auw = dry + D.bat.g;
+  var vScale = (Mp.kv*cells)/(M.nom.kv*M.nom.c);
+  var thrScale = Math.max(0.2, Math.min(1.8, vScale*vScale)) * Math.max(0.4, Math.min(1.6, Math.pow(Pp.d/M.nom.p, 2))) * (Pp.blades===2 ? 0.85 : Pp.blades===4 ? 1.08 : 1) * SH.thr;
+  var thrust = M.nom.thr*thrScale, twr = thrust*4/auw;
+  var estA = Mp.maxA * Math.max(0.3, Math.min(2, Math.pow(thrScale, 1.5))) * SH.amp, peakA = estA*4;
+  var wh = cells*(D.bat.chem==='lipo' ? 3.7 : 3.6)*D.bat.mah/1000, usable = wh*(D.bat.chem==='lipo' ? 0.8 : 0.85);
+  var mult = bp.flying==='cruise' ? 1.3 : (F.fly || 2.2);
+  var minutes = usable/(auw/(F.eff*SH.eff)*mult)*60;
+  var mach = Mp.kv*cells*3.7*0.85*Math.PI*Pp.d*0.0254/60/343;
+
+  /* frame and motors */
+  if (F.mount.indexOf(Mp.mount)===-1) add('problem', ['frame','motor'], 'Motors won\'t bolt to this frame', 'The frame takes '+F.mount.map(bpMountTxt).join(' or ')+' motor holes. These motors use '+bpMountTxt(Mp.mount)+'.');
+  else add('ok', ['frame','motor'], 'Motors bolt on', bpMountTxt(Mp.mount)+' motor holes match the frame.');
+  /* props */
+  if (Pp.d > F.pr[1]) add('problem', ['frame','prop'], 'Props are too big for this frame', Pp.d+'" props are bigger than the frame\'s '+F.pr[1]+'" limit. They will hit '+(F.style==='duct'?'the ducts':'each other or the frame')+'.');
+  else if (Pp.d < F.pr[0] - 0.3) add('check', ['frame','prop'], 'Props are small for this frame', 'The frame is made for '+F.pr[0]+'" props. Smaller props fit but give up thrust.');
+  else add('ok', ['frame','prop'], 'Props fit the frame', Pp.d+'" props suit a frame made for '+F.pr.join('–').replace(/^(.*)–\1$/,'$1')+'" props.');
+  if (Pp.fits.indexOf(Mp.shaft)===-1) add('problem', ['motor','prop'], 'Prop hub doesn\'t fit the motor shaft', 'These props fit '+Pp.fits.join(' or ')+' shafts. The motors have a '+Mp.shaft+' shaft.');
+  else add('ok', ['motor','prop'], 'Props fit the motor shaft', Mp.shaft+' shaft matches the prop hub.');
+  if (Pp.d < Mp.pr[0] - 0.05 || Pp.d > Mp.pr[1] + 0.05) add('check', ['motor','prop'], 'Motor isn\'t sized for these props', Mp.st+' motors are made for '+Mp.pr.join('–').replace(/^(.*)–\1$/,'$1')+'" props. Expect poor efficiency or hot motors.');
+  if (Pp.d >= 2 && mach > 0.78) add('problem', ['motor','prop','bat'], 'Prop tips too fast, motors will run hot', 'This KV on '+cells+'S spins '+Pp.d+'" props close to the speed of sound at the tips. Use lower KV, fewer cells or smaller props.');
+  /* stack */
+  if (F.stack.indexOf(D.fc.pat)===-1) add('problem', ['frame','fc'], 'Flight controller won\'t mount in this frame', 'The frame takes '+F.stack.map(bpPatTxt).join(' or ')+' stacks. This board is '+bpPatTxt(D.fc.pat)+'.');
+  else add('ok', ['frame','fc'], 'Flight controller mounts', bpPatTxt(D.fc.pat)+' fits the frame.');
+  if (D.esc.builtin){
+    if (!(D.fc.aio && D.fc.aio.esc)) add('problem', ['fc','esc'], 'No ESC', 'This flight controller has no built-in ESC. Pick a 4-in-1 ESC.');
+  } else {
+    if (D.fc.aio && D.fc.aio.esc) add('check', ['fc','esc'], 'Two ESCs', 'The AIO already has an ESC built in, so this ESC isn\'t needed.');
+    else if (D.esc.pat !== D.fc.pat) add('problem', ['fc','esc'], 'ESC and flight controller don\'t stack', 'The ESC is '+bpPatTxt(D.esc.pat)+' but the flight controller is '+bpPatTxt(D.fc.pat)+'.');
+    else add('ok', ['fc','esc'], 'ESC stacks with the flight controller', 'Both are '+bpPatTxt(D.fc.pat)+'.');
+  }
+  var boards = [D.fc.h], stackH;
+  if (!D.esc.builtin && !(D.fc.aio && D.fc.aio.esc)) boards.push(D.esc.h);
+  if (D.vtxInStack) boards.push(D.vtx.h);
+  stackH = boards.reduce(function(a,b){ return a+b; }, 0) + boards.length*2.5 + 1;
+  if (stackH > F.so) add('problem', ['frame','fc','esc','vtx'], 'Stack is too tall for the frame', 'The stack needs about '+Math.round(stackH)+' mm, but the frame has '+F.so+' mm between plates.');
+  else add('ok', ['frame','fc','esc','vtx'], 'Stack height fits', 'About '+Math.round(stackH)+' mm of the frame\'s '+F.so+' mm.');
+  if (!D.esc.builtin || (D.fc.aio && D.fc.aio.esc)){
+    var amps = D.escX.amps;
+    if (estA > amps) add('problem', ['esc','motor','prop','bat'], 'ESC is too small', 'Each motor can pull about '+Math.round(estA)+' A at full throttle, more than the '+amps+' A ESC.');
+    else if (estA > amps*0.85) add('check', ['esc','motor','prop','bat'], 'ESC has little headroom', 'About '+Math.round(estA)+' A per motor at full throttle, close to '+amps+' A.');
+    else add('ok', ['esc','motor','prop','bat'], 'ESC can handle the motors', 'About '+Math.round(estA)+' A per motor at full throttle, within '+amps+' A.');
+  }
+  /* voltage */
+  if (cells > Mp.cells[1]) add('problem', ['bat','motor'], 'Too many cells for these motors', Mp.kv+'KV motors are made for '+bpCellsTxt(Mp.cells)+'. On '+cells+'S they can overheat or burn out.');
+  else if (cells < Mp.cells[0]) add('check', ['bat','motor'], 'Low voltage for these motors', Mp.kv+'KV motors are made for '+bpCellsTxt(Mp.cells)+'. On '+cells+'S the build will feel weak.');
+  else add('ok', ['bat','motor'], 'Battery suits the motors', cells+'S matches '+Mp.kv+'KV.');
+  var escCells = D.escX.cells || [1,8];
+  if (cells < escCells[0] || cells > escCells[1]) add('problem', ['bat','esc','fc'], 'Battery voltage is wrong for the ESC', 'The '+(D.esc.builtin?'AIO':'ESC')+' takes '+bpCellsTxt(escCells)+'. This battery is '+cells+'S.');
+  if (!D.esc.builtin && (cells < D.fc.cells[0] || cells > D.fc.cells[1])) add('problem', ['bat','fc'], 'Battery voltage is wrong for the flight controller', 'It takes '+bpCellsTxt(D.fc.cells)+'. This battery is '+cells+'S.');
+  if (!D.vtx.builtin && (cells < D.vtx.cells[0] || cells > D.vtx.cells[1])) add('problem', ['bat','vtx'], 'Battery voltage is wrong for the video transmitter', 'It takes '+bpCellsTxt(D.vtx.cells)+'. This battery is '+cells+'S.');
+  /* camera and video */
+  if (D.cam.w > Math.max.apply(null, F.camW)) add('problem', ['frame','cam'], 'Camera is too wide for the frame', 'The camera is '+D.cam.w+' mm wide. The frame\'s camera mount is '+F.camW.join(' or ')+' mm.');
+  else if (F.camW.indexOf(D.cam.w)===-1) add('check', ['frame','cam'], 'Camera needs adapter plates', 'A '+D.cam.w+' mm camera in a '+F.camW.join(' or ')+' mm mount needs side adapters.');
+  else add('ok', ['frame','cam'], 'Camera fits the mount', D.cam.w+' mm camera matches the frame.');
+  if (D.cam.w > F.so + 2) add('problem', ['frame','cam'], 'Camera is too tall for the frame', 'The camera is '+D.cam.w+' mm tall, but there\'s only '+F.so+' mm between plates.');
+  if (D.vtx.builtin && !(D.fc.aio && D.fc.aio.vtx)) add('problem', ['fc','vtx'], 'No video transmitter', 'This flight controller has no built-in VTX. Pick one.');
+  if (D.cam.sys !== D.vtx.sys) add('problem', ['cam','vtx'], 'Camera and video transmitter don\'t match', 'A '+bpSysTxt(D.cam.sys)+' camera needs a '+bpSysTxt(D.cam.sys)+' transmitter. This one is '+bpSysTxt(D.vtx.sys)+'.');
+  else add('ok', ['cam','vtx'], 'Camera and video transmitter match', 'Both are '+bpSysTxt(D.cam.sys)+'.');
+  if (!D.vtx.builtin){
+    if (D.vtx.mnt==='20' && F.stack.indexOf('20')===-1) add('check', ['frame','vtx'], 'No 20×20 spot for the VTX', 'This frame has no 20×20 holes. You\'ll need an adapter or a printed mount.');
+    if (D.vtx.mnt==='rear' && D.vtx.h + 2 > F.so) add('problem', ['frame','vtx'], 'Air unit is too tall for the frame', 'It needs about '+(D.vtx.h+2)+' mm, but the frame has '+F.so+' mm between plates.');
+  }
+  if (D.rx.builtin && !(D.fc.aio && D.fc.aio.rx)) add('problem', ['fc','rx'], 'No receiver', 'This flight controller has no built-in receiver. Pick one.');
+  var uartNeed = (D.rx.builtin ? 0 : 1) + (D.vtx.builtin ? 0 : 1) + (D.gps.none ? 0 : 1);
+  if (uartNeed > D.fc.uarts) add('problem', ['fc','rx','vtx','gps'], 'Not enough UARTs', 'You need '+uartNeed+' UARTs (receiver, video, GPS) but the board has '+D.fc.uarts+'.');
+  else if (uartNeed) add('ok', ['fc','rx','vtx','gps'], 'Enough UARTs', uartNeed+' of '+D.fc.uarts+' UARTs used.');
+  if (D.rx.band==='2.4 GHz' && F.cls==='Long range') add('check', ['rx','frame'], 'Consider 900 MHz for long range', '2.4 GHz works, but 900 MHz gets through trees and distance better.');
+  if (!D.gps.none && !F.gpsMount) add('check', ['gps','frame'], 'No GPS mount on this frame', 'You\'ll need a printed mount to hold the GPS away from the video antenna.');
+  /* battery */
+  var bd = D.bat.dims, bm = F.batMax;
+  if (F.bat==='bottom'){
+    if (bd[0] > bm[0] || bd[1] > bm[1] || bd[2] > bm[2]) add('problem', ['bat','frame'], 'Battery won\'t fit the battery bay', bd.join('×')+' mm pack, bay is '+bm.join('×')+' mm.');
+    else add('ok', ['bat','frame'], 'Battery fits the bay', bd.join('×')+' mm pack in a '+bm.join('×')+' mm bay.');
+  } else {
+    if (bd[1] > bm[1] + 6) add('problem', ['bat','frame'], 'Battery is too wide for the frame', 'The pack is '+bd[1]+' mm wide. The top plate takes about '+bm[1]+' mm.');
+    else if (bd[0] > bm[0] + 15) add('problem', ['bat','frame'], 'Battery is too long for the frame', 'The pack is '+bd[0]+' mm long. The top plate is about '+bm[0]+' mm.');
+    else if (bd[0] > bm[0]) add('check', ['bat','frame'], 'Battery hangs over the plate', 'The '+bd[0]+' mm pack overhangs the '+bm[0]+' mm top plate a little.');
+    else add('ok', ['bat','frame'], 'Battery fits the top plate', bd[0]+'×'+bd[1]+' mm pack on a '+bm[0]+'×'+bm[1]+' mm space.');
+  }
+  var burstA = D.bat.maxA*(D.bat.chem==='lipo' ? 2 : 1);
+  if (burstA < peakA*0.35) add('problem', ['bat'], 'Battery can\'t supply enough current', 'Full throttle pulls about '+Math.round(peakA)+' A. This pack is good for about '+burstA+' A in bursts.');
+  else if (burstA < peakA*0.6 && bp.flying==='freestyle') add('check', ['bat'], 'Battery will sag on punch-outs', 'Full throttle pulls about '+Math.round(peakA)+' A. This pack is good for about '+burstA+' A in bursts. Fine for cruising.');
+  /* action camera */
+  if (!D.act.none){
+    if (BP_ACT_RANK[D.act.cls] > BP_ACT_RANK[F.act]) add('problem', ['act','frame'], F.act==='none' ? 'No action camera mount' : 'Action camera is too big for this frame', F.act==='none' ? 'This frame isn\'t made to carry an action camera.' : 'This frame can carry a naked or small action camera, not a full-size one.');
+    else add('ok', ['act','frame'], 'Action camera mounts', 'Sits on a printed mount at the front of the top plate.');
+  }
+  /* power */
+  if (twr < 1.8) add('problem', ['motor','prop','bat','act','frame'], 'Too heavy to fly well', 'Thrust to weight is about '+twr.toFixed(1)+':1. Lighten the build or use more powerful motors.');
+  else if (twr < 3) add('check', ['motor','prop','bat','act','frame'], 'Gentle flyer', 'About '+twr.toFixed(1)+':1 thrust to weight. Fine for cruising, slow for freestyle.');
+  else if (twr > 15) add('check', ['motor','prop','bat'], 'Very punchy', 'About '+twr.toFixed(1)+':1 thrust to weight. Great for racing, touchy to fly smooth.');
+  else add('ok', ['motor','prop','bat','act','frame'], 'Good power', 'About '+twr.toFixed(1)+':1 thrust to weight.');
+  var order = { problem:0, check:1, ok:2 };
+  C.sort(function(a,b){ return order[a.level] - order[b.level]; });
+  return { D:D, checks:C, auw:Math.round(auw), dry:Math.round(dry), thrust:thrust, twr:twr, minutes:minutes, estA:estA, peakA:peakA, wh:wh, stackH:stackH, hardware:hardware };
+}
+function bpMountTxt(m){ return m==='whoop' ? 'whoop-motor' : m+'×'+m+' mm'; }
+function bpPatTxt(p){ return p==='26w' ? '26×26 whoop' : p+'×'+p+' mm'; }
+function bpCellsTxt(c){ return c[0]===c[1] ? c[0]+'S' : c[0]+'–'+c[1]+'S'; }
+function bpSysTxt(s){ return s==='hd' ? 'digital HD' : s==='hdlite' ? 'digital HD lite' : 'analog'; }
+function bpWorst(checks, cat){
+  var w = 'ok', why = null;
+  checks.forEach(function(c){
+    if (c.cats.indexOf(cat)===-1) return;
+    if (c.level==='problem' && w!=='problem'){ w = 'problem'; why = c; }
+    else if (c.level==='check' && w==='ok'){ w = 'check'; why = c; }
+  });
+  return { level:w, why:why };
+}
+function bpWith(cat, id){
+  var p = {}; for (var k in bp.parts) p[k] = bp.parts[k]; p[cat] = id;
+  if (cat==='fc'){
+    var fc = bpFind(BP_FC_PARTS, id), aio = fc.aio || {};
+    if (aio.esc) p.esc = 'aio'; else if (p.esc==='aio') p.esc = (bpFind(BP_ESC_PARTS, bpPickFit('esc', p)) || {}).id || 'e35';
+    if (aio.rx) p.rx = 'aio'; else if (p.rx==='aio') p.rx = 'rx24';
+    if (aio.vtx) p.vtx = 'aio'; else if (p.vtx==='aio') p.vtx = 'vtxan';
+  }
+  return p;
+}
+function bpPickFit(cat, base){
+  var list = bpCat(cat).list, best = null;
+  list.forEach(function(it){ if (best || it.builtin) return; var p = {}; for (var k in base) p[k] = base[k]; p[cat] = it.id; if (bpWorst(bpEval(p).checks, cat).level==='ok') best = it.id; });
+  return best || list[1].id;
+}
+
+/* ---------- specs and pictures ---------- */
+function bpSpecs(cat, it){
+  if (it.builtin) return [['Type','Built into the AIO flight controller']];
+  if (it.none) return [['Type','Not included']];
+  switch (cat){
+    case 'frame': return [['Class',it.cls],['Layout',BP_STYLES[it.style]],['Wheelbase',it.wb+' mm'],['Props',it.pr[0]===it.pr[1]?it.pr[0]+'"':it.pr.join('–')+'"'],['Motor mount',it.mount.map(bpMountTxt).join(', ')],['Stack mounts',it.stack.map(bpPatTxt).join(', ')],['Camera mount',it.camW.join(' or ')+' mm'],['Space between plates',it.so+' mm'],['Battery space',it.batMax[0]+'×'+it.batMax[1]+' mm'+(it.bat==='bottom'?' bay':' top plate')],['Action camera',it.act==='none'?'No':it.act==='small'?'Naked or small':'Up to full size'],['GPS mount',it.gpsMount?'Yes':'No'],['Weight',it.g+' g']];
+    case 'motor': return [['Stator',it.st],['KV',it.kv+'KV'],['Battery',bpCellsTxt(it.cells)],['Mount',bpMountTxt(it.mount)],['Shaft',it.shaft],['Props',it.pr[0]===it.pr[1]?it.pr[0]+'"':it.pr.join('–')+'"'],['Max current',it.maxA+' A'],['Weight',it.g+' g each']];
+    case 'prop': return [['Size',it.d+'"'],['Pitch',it.pitch+'"'],['Blades',it.blades],['Shape',BP_SHAPES[it.shape].label],['Fits shafts',it.fits.join(', ')],['Weight',it.g+' g each']];
+    case 'fc': return [['Mount',bpPatTxt(it.pat)],['Board size',it.board+' mm'],['Height',it.h+' mm'],['Processor',it.mcu],['UARTs',it.uarts],['Power',bpCellsTxt(it.cells)],['Built in',it.aio?[it.aio.esc?it.aio.esc+'A ESC':null,it.aio.rx?'ELRS':null,it.aio.vtx?'analog VTX':null].filter(Boolean).join(', '):'Nothing extra'],['Weight',it.g+' g']];
+    case 'esc': return [['Mount',bpPatTxt(it.pat)],['Current',it.amps+' A per motor'],['Battery',bpCellsTxt(it.cells)],['Board size',it.board+' mm'],['Height',it.h+' mm'],['Weight',it.g+' g']];
+    case 'cam': return [['System',bpSysTxt(it.sys)],['Width',it.w+' mm'],['Weight',it.g+' g']];
+    case 'vtx': return [['System',bpSysTxt(it.sys)],['Mount',it.mnt==='20'?'20×20 mm':it.mnt==='rear'?'Rear of frame':'Anywhere (tape or strap)'],['Power',bpCellsTxt(it.cells)],['Height',it.h+' mm'],['Weight',it.g+' g']];
+    case 'rx': return [['Band',it.band],['Connection','1 UART'],['Weight',it.g+' g']];
+    case 'gps': return [['Size',it.size+'×'+it.size+' mm'],['Compass',it.compass?'Yes':'No'],['Connection','1 UART'],['Weight',it.g+' g']];
+    case 'bat': return [['Type',it.chem==='lipo'?'LiPo':'Li-ion ('+it.cell+' cells)'],['Voltage',it.cells+'S, '+(it.cells*(it.chem==='lipo'?3.7:3.6)).toFixed(1)+' V'],['Capacity',it.mah+' mAh'],['Energy',(it.cells*(it.chem==='lipo'?3.7:3.6)*it.mah/1000).toFixed(1)+' Wh'],['Size',it.dims.join('×')+' mm'],['Max current','about '+it.maxA+' A'],['Connector',it.conn],['Weight',it.g+' g']];
+    case 'act': return [['Size',it.dims.join('×')+' mm'],['Class',it.cls==='full'?'Full size':'Small'],['Weight',it.g+' g']];
+  }
+  return [];
+}
+function bpKey(cat, it){
+  if (it.builtin) return 'Part of the AIO';
+  if (it.none) return 'Not included';
+  switch (cat){
+    case 'frame': return it.wb+' mm · '+BP_STYLES[it.style]+' · '+it.pr[1]+'" props';
+    case 'motor': return bpCellsTxt(it.cells)+' · '+it.shaft+' shaft · '+bpMountTxt(it.mount);
+    case 'prop': return it.blades+'-blade · '+BP_SHAPES[it.shape].label+' · '+it.fits.join('/');
+    case 'fc': return bpPatTxt(it.pat)+' · '+it.uarts+' UARTs';
+    case 'esc': return bpPatTxt(it.pat)+' · '+bpCellsTxt(it.cells);
+    case 'cam': return bpSysTxt(it.sys)+' · '+it.w+' mm';
+    case 'vtx': return bpSysTxt(it.sys)+' · '+bpCellsTxt(it.cells);
+    case 'rx': return it.band;
+    case 'gps': return it.compass ? 'With compass' : 'GPS only';
+    case 'bat': return it.dims.join('×')+' mm · '+it.conn;
+    case 'act': return it.dims.join('×')+' mm';
+  }
+  return '';
+}
+function bpSvg(inner, vb){ return '<svg viewBox="'+(vb||'-30 -30 60 60')+'" width="100%" height="100%" aria-hidden="true">'+inner+'</svg>'; }
+function bpThumb(cat, it){
+  var L = '#B8F13A', G = '#59606b', out = '';
+  if (it.builtin) return bpSvg('<rect x="-17" y="-17" width="34" height="34" rx="4" fill="#151a21" stroke="'+G+'"/><rect x="-7" y="-7" width="14" height="14" rx="2" fill="#2b2f36"/><path d="M-3 0h6M0-3v6" stroke="'+L+'" stroke-width="2"/>');
+  if (it.none) return bpSvg('<circle r="16" fill="none" stroke="'+G+'" stroke-width="2" stroke-dasharray="4 3"/><path d="M-8 8L8-8" stroke="'+G+'" stroke-width="2"/>');
+  switch (cat){
+    case 'frame':
+      var s = 20/Math.max(it.wb*0.36, 1), h = it.wb/(2*Math.SQRT2)*s*1.15, pts = it.style==='stretch' ? [[-.86,1.16],[.86,1.16],[-.86,-1.16],[.86,-1.16]] : it.style==='deadcat' ? [[-1.22,-.78],[1.22,-.78],[-.82,1.12],[.82,1.12]] : [[-1,-1],[1,-1],[-1,1],[1,1]];
+      var pr = it.pr[1]*25.4/2*s*0.55;
+      pts.forEach(function(p){ out += '<line x1="0" y1="0" x2="'+p[0]*h+'" y2="'+p[1]*h+'" stroke="#8c94a1" stroke-width="4.5" stroke-linecap="round"/>'; });
+      pts.forEach(function(p){ out += it.style==='duct' ? '<circle cx="'+p[0]*h+'" cy="'+p[1]*h+'" r="'+Math.min(12,pr)+'" fill="none" stroke="#8c94a1" stroke-width="2.5"/>' : '<circle cx="'+p[0]*h+'" cy="'+p[1]*h+'" r="3.4" fill="'+L+'"/>'; });
+      out += '<rect x="-6" y="-9" width="12" height="18" rx="2" fill="#3a404a" stroke="#8c94a1"/>';
+      return bpSvg(out);
+    case 'motor':
+      var r = 9 + BP_MOTORS[it.st].dia*0.42;
+      out += '<circle r="'+r+'" fill="'+BP_COLORS[bp.mcol]+'" stroke="#8c94a1" stroke-width="1.5"/><circle r="'+(r*0.62)+'" fill="#1a1d22"/>';
+      for (var i=0; i<6; i++){ var a = i*Math.PI/3; out += '<rect x="'+(Math.cos(a)*r*0.8-2)+'" y="'+(Math.sin(a)*r*0.8-2)+'" width="4" height="4" fill="#c77b3a"/>'; }
+      out += '<circle r="3" fill="#b8bec8"/>';
+      return bpSvg(out);
+    case 'prop': return bpPropSVG(it.blades, it.shape, BP_COLORS[bp.pcol], it.pitch);
+    case 'fc': case 'esc': return bpStackSVG(parseFloat(it.pat), cat==='esc');
+    case 'cam':
+      var w = it.w*1.2; out += '<rect x="'+(-w/2)+'" y="'+(-w/2)+'" width="'+w+'" height="'+w+'" rx="3" fill="#2a2e35" stroke="#8c94a1"/><circle r="'+(w*0.3)+'" fill="#0d0f12" stroke="#59606b" stroke-width="2"/><circle r="'+(w*0.15)+'" fill="#2a4b8f"/>';
+      if (it.sys!=='analog') out += '<text x="0" y="'+(w/2+10)+'" text-anchor="middle" font-size="9" font-weight="700" fill="'+L+'" font-family="Inter, sans-serif">HD</text>';
+      return bpSvg(out);
+    case 'vtx':
+      if (it.sys!=='analog'){ out += '<rect x="-18" y="-12" width="36" height="24" rx="3" fill="#3a3f47" stroke="#8c94a1"/>'; for (var f=0; f<6; f++) out += '<rect x="'+(-15+f*6)+'" y="-10" width="2.5" height="20" fill="#8c94a1"/>'; out += '<line x1="12" y1="-12" x2="22" y2="-26" stroke="#8c94a1" stroke-width="2.5"/>'; }
+      else { out += '<rect x="-14" y="-10" width="28" height="20" rx="2" fill="#151a21" stroke="#8c94a1"/><rect x="-5" y="-5" width="10" height="10" fill="#2b2f36"/><line x1="10" y1="-10" x2="10" y2="-24" stroke="#8c94a1" stroke-width="2"/><circle cx="10" cy="-26" r="4" fill="#d93a3a"/>'; }
+      return bpSvg(out);
+    case 'rx':
+      out += '<rect x="-7" y="-4" width="14" height="10" rx="2" fill="#151a21" stroke="#8c94a1"/>';
+      out += it.band==='900 MHz' ? '<line x1="0" y1="-4" x2="0" y2="-26" stroke="#8c94a1" stroke-width="2"/><line x1="0" y1="6" x2="0" y2="26" stroke="#8c94a1" stroke-width="2"/>' : '<path d="M0 -4V-14M-14 -14H14" stroke="#8c94a1" stroke-width="2" fill="none"/>' + (it.id==='rx24d' ? '<path d="M0 6V16M-14 16H14" stroke="#8c94a1" stroke-width="2" fill="none"/>' : '');
+      return bpSvg(out);
+    case 'gps':
+      var gs = it.size*1.1; out += '<rect x="'+(-gs/2)+'" y="'+(-gs/2)+'" width="'+gs+'" height="'+gs+'" rx="3" fill="#2c3138" stroke="#8c94a1"/><rect x="'+(-gs*0.36)+'" y="'+(-gs*0.36)+'" width="'+(gs*0.72)+'" height="'+(gs*0.72)+'" fill="#c9a227"/>';
+      return bpSvg(out);
+    case 'bat':
+      var bl = Math.min(54, it.dims[0]*0.42), bh = Math.min(40, Math.max(8, it.dims[2]*0.45));
+      if (it.chem==='liion'){ var n = Math.min(6, it.cells), cw = Math.min(10, 50/n); for (var c=0; c<n; c++) out += '<rect x="'+(-n*cw/2 + c*cw)+'" y="-14" width="'+(cw-1)+'" height="28" rx="3" fill="#2f6fd6"/>'; }
+      else out += '<rect x="'+(-bl/2)+'" y="'+(-bh/2)+'" width="'+bl+'" height="'+bh+'" rx="3" fill="#272b33" stroke="#8c94a1"/><rect x="'+(-bl/2)+'" y="'+(-bh*0.2)+'" width="'+bl+'" height="'+(bh*0.4)+'" fill="'+L+'"/>';
+      out += '<text x="0" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#EEF1F5" font-family="Inter, sans-serif">'+it.cells+'S</text>';
+      return bpSvg(out);
+    case 'act':
+      var aw = it.dims[0]*0.6, ah = it.dims[1]*0.6; out += '<rect x="'+(-aw/2)+'" y="'+(-ah/2)+'" width="'+aw+'" height="'+ah+'" rx="4" fill="#2c3036" stroke="#8c94a1"/><circle cx="'+(aw*0.18)+'" r="'+(ah*0.28)+'" fill="#111" stroke="#59606b" stroke-width="2"/>';
+      return bpSvg(out);
+  }
+  return bpSvg('');
+}
 function bpPropSVG(blades, shape, color, pitch){
   var R = 52, hub = 8, out = '';
   for (var b=0; b<blades; b++){
     var ang = b*2*Math.PI/blades - Math.PI/2, ca = Math.cos(ang), sa = Math.sin(ang), le = [], te = [];
     for (var i=0; i<=24; i++){
-      var u = i/24, r = hub + (R - hub)*u, rr = 63.5*(r/R);
-      var c = bpChord(u, shape)*R*Math.cos(bpTwist(rr, pitch)), sw = bpSweep(u, shape)*R;
+      var u = i/24, r = hub + (R - hub)*u, c = bpChord(u, shape)*R*Math.cos(bpTwist(63.5*(r/R), pitch)), sw = bpSweep(u, shape)*R;
       var y1 = -c/2 + sw, y2 = c/2 + sw;
       le.push([r*ca - y1*sa, r*sa + y1*ca]); te.push([r*ca - y2*sa, r*sa + y2*ca]);
     }
-    var pts = le.concat(te.reverse()).map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ');
-    out += '<polygon points="'+pts+'" fill="'+color+'" fill-opacity="0.85" stroke="#EEF1F5" stroke-opacity="0.35" stroke-width="0.8" stroke-linejoin="round"/>';
+    out += '<polygon points="'+le.concat(te.reverse()).map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')+'" fill="'+color+'" fill-opacity="0.9" stroke="#EEF1F5" stroke-opacity="0.35" stroke-width="0.8" stroke-linejoin="round"/>';
   }
   out += '<circle r="'+(hub+2)+'" fill="'+color+'" stroke="#EEF1F5" stroke-opacity="0.4"/><circle r="3" fill="#0D1015"/>';
-  return '<svg viewBox="-60 -60 120 120" width="100%" height="100%" aria-hidden="true">'+out+'</svg>';
+  return bpSvg(out, '-60 -60 120 120');
 }
-function bpStackSVG(size){
-  var k = 2.3, side = (size + 6)*k, h = size/2*k, out = '';
-  out += '<rect x="'+(-side/2)+'" y="'+(-side/2)+'" width="'+side+'" height="'+side+'" rx="6" fill="#151a21" stroke="#4a525e"/>';
+function bpStackSVG(size, esc){
+  var k = 2.1, side = (size + 6)*k, h = size/2*k, out = '<rect x="'+(-side/2)+'" y="'+(-side/2)+'" width="'+side+'" height="'+side+'" rx="6" fill="#151a21" stroke="#4a525e"/>';
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ out += '<circle cx="'+q[0]*h+'" cy="'+q[1]*h+'" r="3.6" fill="#0D1015" stroke="#B8F13A" stroke-width="1.5"/>'; });
-  out += '<rect x="-9" y="-9" width="18" height="18" rx="2" fill="#2b2f36"/>';
-  out += '<line x1="'+(-h)+'" y1="'+(h+10)+'" x2="'+h+'" y2="'+(h+10)+'" stroke="#9AA3AF" stroke-width="1"/>';
-  out += '<text x="0" y="'+(h+22)+'" text-anchor="middle" font-size="11" fill="#9AA3AF" font-family="JetBrains Mono, monospace">'+size+' mm</text>';
-  return '<svg viewBox="-60 -54 120 116" width="100%" height="100%" aria-hidden="true">'+out+'</svg>';
-}
-function bpCards(id, items, cur, onPick){
-  var g = document.getElementById(id); g.innerHTML = '';
-  items.forEach(function(it){
-    var b = el('button', 'bpcard'); b.setAttribute('aria-pressed', String(it.v)===String(cur) ? 'true' : 'false');
-    var pic = el('span', 'bpcard-pic'); pic.innerHTML = it.svg; b.appendChild(pic);
-    b.appendChild(el('span', 'bpcard-t', it.label));
-    if (it.sub) b.appendChild(el('span', 'bpcard-s', it.sub));
-    b.addEventListener('click', function(){ onPick(it.v); });
-    g.appendChild(b);
-  });
+  if (esc){ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ for (var f=0; f<3; f++) out += '<rect x="'+(q[0]*h*0.55-6+f*4.4)+'" y="'+(q[1]*h*0.55-3)+'" width="3.4" height="6" fill="#2b2f36"/>'; }); out += '<rect x="-10" y="'+(side/2-10)+'" width="8" height="6" fill="#d93a3a"/><rect x="2" y="'+(side/2-10)+'" width="8" height="6" fill="#59606b"/>'; }
+  else out += '<rect x="-9" y="-9" width="18" height="18" rx="2" fill="#2b2f36"/>';
+  out += '<text x="0" y="'+(side/2+14)+'" text-anchor="middle" font-size="11" fill="#9AA3AF" font-family="JetBrains Mono, monospace">'+(size===26?'26 whoop':size+' mm')+'</text>';
+  return bpSvg(out, '-60 -56 120 122');
 }
 
-/* Flight controller and ESC diagrams */
-function bpSvgText(x, y, t, opt){
-  opt = opt || {};
-  return '<text x="'+x+'" y="'+y+'" font-size="'+(opt.size||13)+'" font-weight="'+(opt.w||500)+'" fill="'+(opt.fill||'#EEF1F5')+'" text-anchor="'+(opt.anchor||'start')+'" font-family="'+(opt.mono?'JetBrains Mono, monospace':'Inter, sans-serif')+'">'+t+'</text>';
-}
+/* ---------- wiring diagrams ---------- */
+function bpSvgText(x, y, t, o){ o = o || {}; return '<text x="'+x+'" y="'+y+'" font-size="'+(o.size||13)+'" font-weight="'+(o.w||500)+'" fill="'+(o.fill||'#EEF1F5')+'" text-anchor="'+(o.anchor||'start')+'" font-family="'+(o.mono?'JetBrains Mono, monospace':'Inter, sans-serif')+'">'+t+'</text>'; }
 function bpPads(x, y, names, vertical, on){
   var out = '';
-  names.forEach(function(n, i){
-    var px = vertical ? x : x + i*24, py = vertical ? y + i*20 : y;
-    out += '<rect x="'+px+'" y="'+py+'" width="20" height="15" rx="3" fill="'+(on?'#d4a93c':'#6b5d35')+'"/>';
-    out += bpSvgText(px+10, py+11, n, {size:8.5, w:700, fill:'#1a1408', anchor:'middle', mono:true});
-  });
+  names.forEach(function(n, i){ var px = vertical ? x : x + i*24, py = vertical ? y + i*20 : y; out += '<rect x="'+px+'" y="'+py+'" width="20" height="15" rx="3" fill="'+(on?'#d4a93c':'#6b5d35')+'"/>' + bpSvgText(px+10, py+11, n, {size:8.5, w:700, fill:'#1a1408', anchor:'middle', mono:true}); });
   return out;
 }
 function bpCallout(pts, title, sub, on, up){
-  var col = on ? '#B8F13A' : '#5b6270', out = '', last = pts[pts.length-1];
-  out += '<polyline points="'+pts.map(function(p){ return p[0]+','+p[1]; }).join(' ')+'" stroke="'+col+'" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="'+(on?'0':'4 3')+'"/>';
-  out += '<circle cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="3" fill="'+col+'"/>';
+  var col = on ? '#B8F13A' : '#5b6270', last = pts[pts.length-1], out = '<polyline points="'+pts.map(function(p){ return p[0]+','+p[1]; }).join(' ')+'" stroke="'+col+'" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="'+(on?'0':'4 3')+'"/><circle cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="3" fill="'+col+'"/>';
   var ty = up ? last[1] - (sub ? 22 : 8) : last[1] + 16;
   out += bpSvgText(last[0], ty, title, {size:12.5, w:700, fill: on ? '#EEF1F5' : '#7d8593', anchor:'middle'});
   if (sub) out += bpSvgText(last[0], ty + 15, sub, {size:11, fill:'#9AA3AF', anchor:'middle'});
   return out;
 }
 function bpBoard(cx, cy, s){
-  var x0 = cx - s/2, y0 = cy - s/2, out = '<rect x="'+x0+'" y="'+y0+'" width="'+s+'" height="'+s+'" rx="12" fill="#131820" stroke="#4a525e" stroke-width="1.5"/>';
-  out += '<path d="M'+cx+' '+(y0+12)+' l-7 10 h14 z" fill="#B8F13A"/>';
+  var x0 = cx - s/2, y0 = cy - s/2, out = '<rect x="'+x0+'" y="'+y0+'" width="'+s+'" height="'+s+'" rx="12" fill="#131820" stroke="#4a525e" stroke-width="1.5"/><path d="M'+cx+' '+(y0+12)+' l-7 10 h14 z" fill="#B8F13A"/>';
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ var hx = cx + q[0]*(s/2-14), hy = cy + q[1]*(s/2-14); out += '<circle cx="'+hx+'" cy="'+hy+'" r="8" fill="'+BP_COLORS[bp.tcol]+'"/><circle cx="'+hx+'" cy="'+hy+'" r="3.5" fill="#0D1015"/>'; });
   return out;
 }
-function bpFcSVG(){
-  var dig = BP_VIDEO[bp.video].digital, cx = 180, cy = 200, s = 150, x0 = cx - s/2, y0 = cy - s/2, out = '';
-  out += bpSvgText(180, 22, 'Flight controller · '+bp.stack+'×'+bp.stack+' mm', {size:14, w:700, anchor:'middle'});
+function bpFcSVG(D){
+  var dig = D.vtx.sys!=='analog', aio = D.fc.aio || {}, cx = 180, cy = 200, s = 150, x0 = cx - s/2, y0 = cy - s/2, out = '';
+  out += bpSvgText(180, 22, (D.fc.aio ? 'AIO board' : 'Flight controller')+' · '+bpPatTxt(D.fc.pat), {size:14, w:700, anchor:'middle'});
   out += bpSvgText(180, 40, 'Top of the stack. Arrow points to the front.', {size:11, fill:'#9AA3AF', anchor:'middle'});
   out += bpBoard(cx, cy, s);
-  out += '<rect x="'+(cx-22)+'" y="'+(cy-16)+'" width="44" height="44" rx="4" fill="#2b2f36" stroke="#59606b"/>' + bpSvgText(cx, cy+10, 'MCU', {size:11, w:700, anchor:'middle', fill:'#c7cdd6', mono:true});
-  out += '<rect x="'+(cx+28)+'" y="'+(cy-24)+'" width="16" height="16" rx="2" fill="#2b2f36" stroke="#59606b"/>';
-  out += '<rect x="'+(x0-6)+'" y="'+(cy-11)+'" width="16" height="22" rx="3" fill="#8f98a5"/>';
-  out += '<circle cx="'+(cx-34)+'" cy="'+(cy-4)+'" r="5" fill="#ddd"/>';
+  out += '<rect x="'+(cx-22)+'" y="'+(cy-16)+'" width="44" height="44" rx="4" fill="#2b2f36" stroke="#59606b"/>' + bpSvgText(cx, cy+10, D.fc.mcu, {size:11, w:700, anchor:'middle', fill:'#c7cdd6', mono:true});
+  out += '<rect x="'+(cx+28)+'" y="'+(cy-24)+'" width="16" height="16" rx="2" fill="#2b2f36" stroke="#59606b"/><rect x="'+(x0-6)+'" y="'+(cy-11)+'" width="16" height="22" rx="3" fill="#8f98a5"/><circle cx="'+(cx-34)+'" cy="'+(cy-4)+'" r="5" fill="#ddd"/>';
   out += '<rect x="'+(cx-20)+'" y="'+(y0+s-18)+'" width="40" height="11" rx="2" fill="#e8e3d0"/>';
-  out += bpPads(cx-46, y0+28, ['5V','G','R2','T2'], false, true);
-  out += bpPads(x0+s-28, dig ? cy-30 : cy-6, dig ? ['9V','G','T1','R1'] : ['T1','R1'], true, true);
+  out += bpPads(cx-46, y0+28, ['5V','G','R2','T2'], false, !aio.rx);
+  out += bpPads(x0+s-28, dig ? cy-30 : cy-6, dig ? ['9V','G','T1','R1'] : ['T1','R1'], true, !aio.vtx);
   out += bpPads(x0+8, cy+20, ['CAM','VTX'], true, !dig);
   out += bpPads(x0+32, y0+s-40, ['BZ','LED'], false, true);
-  out += bpPads(cx+24, y0+s-40, ['T4','R4'], false, bp.gps);
+  out += bpPads(cx+24, y0+s-40, ['T4','R4'], false, !D.gps.none);
   out += bpCallout([[60, cy], [x0-6, cy], [60, cy], [60, 106]], 'USB-C', 'Betaflight', true, true);
-  out += bpCallout([[cx+10, y0+28], [cx+10, 106]], 'Receiver', 'ELRS on UART2', true, true);
-  out += bpCallout([[x0+s-8, cy+2], [300, cy+2], [300, 106]], dig ? 'Digital air unit' : 'VTX control', dig ? '9V, G, UART1' : 'SmartAudio, T1', true, true);
+  out += bpCallout([[cx+10, y0+28], [cx+10, 106]], 'Receiver', aio.rx ? 'Built in' : 'ELRS on UART2', !aio.rx, true);
+  out += bpCallout([[x0+s-8, cy+2], [300, cy+2], [300, 106]], dig ? 'Digital air unit' : 'VTX control', aio.vtx ? 'Built in' : dig ? '9V, G, UART1' : 'SmartAudio, T1', !aio.vtx, true);
   out += bpCallout([[x0+18, cy+40], [60, cy+40], [60, 300]], dig ? 'CAM / VTX' : 'Camera + VTX', dig ? 'Not used' : 'Video in and out', !dig, false);
   out += bpCallout([[x0+44, y0+s-25], [x0+44, 288], [cx-6, 288], [cx-6, 300]], 'Buzzer, LED', 'Optional', true, false);
-  out += bpCallout([[cx+36, y0+s-25], [cx+36, 284], [300, 284], [300, 300]], 'GPS', bp.gps ? 'UART4' : 'Not in this build', bp.gps, false);
+  out += bpCallout([[cx+36, y0+s-25], [cx+36, 284], [300, 284], [300, 300]], 'GPS', D.gps.none ? 'Not in this build' : 'UART4', !D.gps.none, false);
   return '<svg viewBox="0 0 360 346" width="100%" role="img" aria-label="Flight controller diagram">'+out+'</svg>';
 }
-function bpEscSVG(){
+function bpEscSVG(D){
   var cx = 180, cy = 196, s = 150, x0 = cx - s/2, y0 = cy - s/2, out = '';
-  out += bpSvgText(180, 22, bp.esc+' A 4-in-1 ESC · '+bp.stack+'×'+bp.stack+' mm', {size:14, w:700, anchor:'middle'});
+  out += bpSvgText(180, 22, D.escX.amps+' A '+(D.esc.builtin ? 'ESC (in the AIO)' : '4-in-1 ESC')+' · '+bpPatTxt(D.escX.pat), {size:14, w:700, anchor:'middle'});
   out += bpSvgText(180, 40, 'Bottom of the stack. Betaflight motor order.', {size:11, fill:'#9AA3AF', anchor:'middle'});
   out += bpBoard(cx, cy, s);
-  var motors = [ {t:'Motor 4', p:'front left', q:[-1,-1]}, {t:'Motor 2', p:'front right', q:[1,-1]}, {t:'Motor 3', p:'rear left', q:[-1,1]}, {t:'Motor 1', p:'rear right', q:[1,1]} ];
-  motors.forEach(function(m){
+  [{t:'Motor 4',p:'front left',q:[-1,-1]},{t:'Motor 2',p:'front right',q:[1,-1]},{t:'Motor 3',p:'rear left',q:[-1,1]},{t:'Motor 1',p:'rear right',q:[1,1]}].forEach(function(m){
     var px = cx + m.q[0]*(s/2-38), py = cy + m.q[1]*(s/2-38);
-    for (var f=0; f<6; f++) out += '<rect x="'+(px - 13 + (f%3)*9)+'" y="'+(py - 9 + Math.floor(f/3)*10)+'" width="7" height="8" rx="1" fill="#24282f" stroke="#3b414b"/>';
-    var padX = m.q[0] < 0 ? x0 + 5 : x0 + s - 17, padY = cy + m.q[1]*(s/2-48) - 21;
-    for (var p=0; p<3; p++) out += '<rect x="'+padX+'" y="'+(padY + p*15)+'" width="12" height="12" rx="2" fill="#d4a93c"/>';
-    var lx = m.q[0] < 0 ? 52 : 308, ly = m.q[1] < 0 ? 106 : 296, my = padY + 21;
-    out += bpCallout([[padX + (m.q[0] < 0 ? 0 : 12), my], [lx, my], [lx, ly]], m.t, m.p, true, m.q[1] < 0);
+    for (var f=0; f<6; f++) out += '<rect x="'+(px-13+(f%3)*9)+'" y="'+(py-9+Math.floor(f/3)*10)+'" width="7" height="8" rx="1" fill="#24282f" stroke="#3b414b"/>';
+    var padX = m.q[0] < 0 ? x0+5 : x0+s-17, padY = cy + m.q[1]*(s/2-48) - 21;
+    for (var p=0; p<3; p++) out += '<rect x="'+padX+'" y="'+(padY+p*15)+'" width="12" height="12" rx="2" fill="#d4a93c"/>';
+    out += bpCallout([[padX + (m.q[0] < 0 ? 0 : 12), padY+21], [m.q[0] < 0 ? 52 : 308, padY+21], [m.q[0] < 0 ? 52 : 308, m.q[1] < 0 ? 106 : 296]], m.t, m.p, true, m.q[1] < 0);
   });
   out += '<rect x="'+(cx-13)+'" y="'+(cy-13)+'" width="26" height="26" rx="3" fill="#2b2f36" stroke="#59606b"/>' + bpSvgText(cx, cy+4, 'ESC', {size:9, w:700, anchor:'middle', fill:'#c7cdd6', mono:true});
-  out += '<rect x="'+(cx-20)+'" y="'+(y0+28)+'" width="40" height="11" rx="2" fill="#e8e3d0"/>';
-  out += '<rect x="'+(cx+20)+'" y="'+(cy+18)+'" width="18" height="10" rx="1" fill="#8f98a5"/>';
+  out += '<rect x="'+(cx-20)+'" y="'+(y0+28)+'" width="40" height="11" rx="2" fill="#e8e3d0"/><rect x="'+(cx+20)+'" y="'+(cy+18)+'" width="18" height="10" rx="1" fill="#8f98a5"/>';
   out += '<rect x="'+(cx-34)+'" y="'+(y0+s-28)+'" width="30" height="20" rx="3" fill="#d93a3a"/>' + bpSvgText(cx-19, y0+s-13, '+', {size:14, w:800, anchor:'middle', fill:'#fff'});
   out += '<rect x="'+(cx+4)+'" y="'+(y0+s-28)+'" width="30" height="20" rx="3" fill="#2a2e35" stroke="#59606b"/>' + bpSvgText(cx+19, y0+s-13, '−', {size:14, w:800, anchor:'middle', fill:'#fff'});
   out += '<rect x="'+(cx-9)+'" y="'+(y0+s+4)+'" width="18" height="26" rx="9" fill="#2b6cb0"/>';
-  out += bpCallout([[cx, y0+34], [cx, 106]], '8-pin plug', 'To flight controller', true, true);
-  out += bpSvgText(cx, y0+s+46, 'Battery pads', {size:12.5, w:700, anchor:'middle'}) + bpSvgText(cx, y0+s+61, 'Add a low-ESR capacitor', {size:11, fill:'#9AA3AF', anchor:'middle'});
-  return '<svg viewBox="0 0 360 342" width="100%" role="img" aria-label="4-in-1 ESC diagram">'+out+'</svg>';
-}
-/* 3D Build Planner */
-var BP_SIZES = {
-  '2':   { label:'2"',   wb:90,  t:2,   so:12, frameG:16,  eff:3.0, styles:['x','stretch'], mounts:[9],     stacks:[20],         def:{style:'x', motor:'1103', kv:8000, blades:3, pitch:1.6, stack:20, esc:20, video:'nano', tilt:20, chem:'lipo', cells:2, pack:'450'} },
-  '2.5': { label:'2.5"', wb:115, t:2.5, so:14, frameG:38,  eff:2.6, styles:['duct','x'],    mounts:[9],     stacks:[20,25.5],    def:{style:'duct', motor:'1404', kv:4600, blades:4, pitch:1.9, stack:20, esc:35, video:'digital', tilt:10, chem:'lipo', cells:4, pack:'650'} },
-  '3':   { label:'3"',   wb:140, t:3,   so:16, frameG:42,  eff:3.4, styles:['x','stretch','duct'], mounts:[9,12], stacks:[20,25.5], def:{style:'x', motor:'1505', kv:3600, blades:3, pitch:3.0, stack:20, esc:35, video:'micro', tilt:25, chem:'lipo', cells:4, pack:'650'} },
-  '3.5': { label:'3.5"', wb:160, t:4,   so:18, frameG:60,  eff:3.9, styles:['x','stretch','duct'], mounts:[12,16], stacks:[20,25.5,30.5], def:{style:'x', motor:'2004', kv:3000, blades:3, pitch:3.0, stack:25.5, esc:45, video:'micro', tilt:25, chem:'lipo', cells:4, pack:'850'} },
-  '5':   { label:'5"',   wb:225, t:5,   so:22, frameG:110, eff:5.0, styles:['x','stretch','deadcat'], mounts:[16], stacks:[20,30.5], def:{style:'x', motor:'2207', kv:1950, blades:3, pitch:4.3, stack:30.5, esc:55, video:'micro', tilt:30, chem:'lipo', cells:6, pack:'1300'} },
-  '6':   { label:'6"',   wb:265, t:5,   so:24, frameG:130, eff:5.6, styles:['x','stretch','deadcat'], mounts:[16], stacks:[20,30.5], def:{style:'x', motor:'2507', kv:1500, blades:3, pitch:3.5, stack:30.5, esc:55, video:'digital', tilt:20, chem:'lipo', cells:6, pack:'1500'} },
-  '7':   { label:'7"',   wb:315, t:5.5, so:25, frameG:160, eff:6.5, styles:['x','deadcat','stretch'], mounts:[16], stacks:[20,30.5], def:{style:'x', motor:'2806.5', kv:1300, blades:3, pitch:3.5, stack:30.5, esc:55, video:'digital', tilt:15, chem:'liion', cells:6, pack:'21700x1'} },
-  '10':  { label:'10"',  wb:420, t:6,   so:28, frameG:260, eff:8.0, styles:['x','deadcat'], mounts:[16], stacks:[30.5], def:{style:'x', motor:'3115', kv:900, blades:3, pitch:5.0, stack:30.5, esc:65, video:'digital', tilt:10, chem:'liion', cells:6, pack:'21700x2'} }
-};
-var BP_STYLES = { x:'True X', stretch:'Stretch X', deadcat:'Deadcat', duct:'Ducted (cinewhoop)' };
-var BP_MOTORS = {
-  '1103':   { dia:11, sh:3,   kvs:[8000,10000,11000], g:4.5, props:[2,2.5],  amps:8,  mount:9,  nom:{kv:8000, c:2, p:2,   thr:140} },
-  '1404':   { dia:14, sh:4,   kvs:[3800,4600],        g:9,   props:[2.5,3.5], amps:15, mount:9,  nom:{kv:4600, c:4, p:3,   thr:420} },
-  '1505':   { dia:15, sh:5,   kvs:[2800,3600],        g:12,  props:[3,3.5],  amps:20, mount:12, nom:{kv:3600, c:4, p:3,   thr:560} },
-  '2004':   { dia:20, sh:4,   kvs:[1700,3000],        g:18,  props:[3.5,4],  amps:25, mount:12, nom:{kv:3000, c:4, p:3.5, thr:750} },
-  '2207':   { dia:22, sh:7,   kvs:[1750,1950,2450],   g:33,  props:[5,5.1],  amps:40, mount:16, nom:{kv:1950, c:6, p:5,   thr:1550} },
-  '2306':   { dia:23, sh:6,   kvs:[1750,2450],        g:31,  props:[5,5.1],  amps:38, mount:16, nom:{kv:2450, c:4, p:5,   thr:1350} },
-  '2507':   { dia:25, sh:7,   kvs:[1500,1800],        g:40,  props:[6,6],    amps:40, mount:16, nom:{kv:1800, c:6, p:6,   thr:1900} },
-  '2806.5': { dia:28, sh:6.5, kvs:[1300],             g:48,  props:[7,7],    amps:42, mount:16, nom:{kv:1300, c:6, p:7,   thr:2100} },
-  '3115':   { dia:31, sh:15,  kvs:[900],              g:76,  props:[9,10],   amps:50, mount:16, nom:{kv:900,  c:6, p:10,  thr:3200} }
-};
-var BP_VIDEO = {
-  nano:    { label:'Analog, nano camera', w:14, g:8,  digital:false },
-  micro:   { label:'Analog, micro camera', w:19, g:10, digital:false },
-  full:    { label:'Analog, full-size camera', w:22, g:14, digital:false },
-  digital: { label:'Digital HD system', w:20, g:30, digital:true }
-};
-var BP_ACTION = { none:{label:'None', g:0}, naked:{label:'Naked action camera', g:30}, small:{label:'Small thumb camera', g:35}, full:{label:'Full action camera', g:150} };
-var BP_LIPO = ['300','450','550','650','850','1100','1300','1500','1800','2200'];
-var BP_LIION = { '18650x1':{label:'18650, 1 per cell group (3000 mAh)', mah:3000, cell:'18650', p:1, a:30}, '21700x1':{label:'21700, 1 per cell group (4500 mAh)', mah:4500, cell:'21700', p:1, a:45}, '18650x2':{label:'18650, 2 per cell group (6000 mAh)', mah:6000, cell:'18650', p:2, a:30}, '21700x2':{label:'21700, 2 per cell group (9000 mAh)', mah:9000, cell:'21700', p:2, a:45} };
-var BP_COLORS = { black:'#22262d', red:'#d93a3a', blue:'#2f7de1', lime:'#b8f13a', orange:'#ff8a2a', purple:'#8b5cf6', clear:'#cfd8e3', gold:'#d4a93c', green:'#1f9e74' };
-
-var bp = load('bp', null);
-function bpDefaults(size){
-  var d = BP_SIZES[size].def;
-  return { size:size, style:d.style, motor:d.motor, kv:d.kv, blades:d.blades, pitch:d.pitch, stack:d.stack, esc:d.esc, video:d.video, tilt:d.tilt,
-    gps: size==='7'||size==='10', action: size==='5'||size==='6' ? 'naked' : 'none', chem:d.chem, cells:d.cells, pack:d.pack,
-    flying: (size==='7'||size==='10') ? 'cruise' : 'freestyle', pshape: (size==='7'||size==='10') ? 'slim' : 'standard', mcol: bp ? bp.mcol : 'black', pcol: bp ? bp.pcol : 'red', tcol: bp ? bp.tcol : 'lime' };
-}
-if (!bp || !BP_SIZES[bp.size]) bp = bpDefaults('5');
-var bp3 = { started:false, ready:false, spin:true, props:true, labels:false, explode:0, exTarget:0 };
-
-function bpCalc(){
-  var S = BP_SIZES[bp.size], M = BP_MOTORS[bp.motor], V = BP_VIDEO[bp.video], A = BP_ACTION[bp.action];
-  var prop = parseFloat(bp.size), checks = [];
-  var styleK = bp.style==='duct' ? 1.35 : bp.style==='deadcat' ? 1.05 : 1;
-  var frameG = Math.round(S.frameG * styleK);
-  var motorsG = M.g * 4;
-  var propG = (prop<=2 ? 1 : prop<=2.5 ? 1.6 : prop<=3 ? 2.4 : prop<=3.5 ? 3 : prop<=5 ? 4.5 : prop<=6 ? 6 : prop<=7 ? 8 : 15) * (bp.blades===2 ? 0.8 : bp.blades===4 ? 1.2 : 1) * 4;
-  var stackG = bp.stack===20 ? 10 : bp.stack===25.5 ? 14 : 22;
-  var batG, wh, packMaxA = null, batLabel;
-  if (bp.chem==='lipo'){ var mah = parseInt(bp.pack,10); wh = bp.cells*3.7*mah/1000; batG = Math.round(wh/0.14); batLabel = bp.cells+'S '+mah+' mAh LiPo'; }
-  else { var L = BP_LIION[bp.pack] || BP_LIION['21700x1']; wh = bp.cells*3.6*L.mah/1000; batG = Math.round(bp.cells*L.p*(L.cell==='21700'?70:47)*1.08); packMaxA = L.a*L.p; batLabel = bp.cells+'S'+L.p+'P Li-ion, '+L.cell+' cells ('+L.mah+' mAh)'; }
-  var dry = frameG + motorsG + propG + stackG + V.g + 1 + (bp.gps?8:0) + A.g;
-  var hardware = Math.round(dry*0.05 + 6);
-  dry += hardware;
-  var auw = dry + batG;
-  var vScale = (bp.kv*bp.cells)/(M.nom.kv*M.nom.c);
-  var thrScale = Math.max(0.3, Math.min(1.8, vScale*vScale)) * Math.max(0.4, Math.min(1.6, Math.pow(prop/M.nom.p, 2))) * (bp.blades===2?0.85:bp.blades===4?1.08:1);
-  var SH = BP_SHAPES[bp.pshape] || BP_SHAPES.standard;
-  thrScale *= SH.thr;
-  var thrust = M.nom.thr * thrScale, twr = thrust*4/auw;
-  var estA = M.amps * Math.max(0.4, Math.min(2, Math.pow(thrScale, 1.5))) * SH.amp;
-  var hoverW = auw / (S.eff*SH.eff), mult = bp.flying==='cruise' ? 1.3 : 2.2;
-  var usable = wh * (bp.chem==='lipo' ? 0.8 : 0.85);
-  var minutes = usable / (hoverW*mult) * 60;
-  var mach = bp.kv*bp.cells*3.7*0.85*Math.PI*prop*0.0254/60/343;
-
-  function add(level, title, text){ checks.push({level:level, title:title, text:text}); }
-  if (S.mounts.indexOf(M.mount)===-1) add('problem','Motor mount may not fit','Most '+S.label+' frames use '+S.mounts.map(function(m){return m+'×'+m;}).join(' or ')+' mm motor holes, but '+bp.motor+' motors usually use '+M.mount+'×'+M.mount+' mm.');
-  else add('ok','Motor mount fits',bp.motor+' motors use '+M.mount+'×'+M.mount+' mm holes, standard for '+S.label+' frames.');
-  if (S.stacks.indexOf(bp.stack)===-1) add('problem','Stack size may not fit','Most '+S.label+' frames take '+S.stacks.map(function(m){return m+'×'+m;}).join(' or ')+' mm stacks.');
-  else add('ok','Stack fits',bp.stack+'×'+bp.stack+' mm stack is a common fit for '+S.label+' frames.');
-  if (prop < M.props[0] || prop > M.props[1]) add('check','Motor and prop size don\'t match',bp.motor+' motors are usually paired with '+M.props[0]+(M.props[1]!==M.props[0]?'–'+M.props[1]:'')+'" props. Expect poor efficiency or hot motors.');
-  else add('ok','Motor suits the props',bp.motor+' motors are a common choice for '+S.label+' props.');
-  if (estA > bp.esc) add('problem','ESC may be too small','Motors could pull about '+Math.round(estA)+' A each at full throttle, more than the '+bp.esc+' A ESC.');
-  else if (estA > bp.esc*0.85) add('check','ESC has little headroom','About '+Math.round(estA)+' A per motor at full throttle, close to the '+bp.esc+' A rating.');
-  else add('ok','ESC has headroom','About '+Math.round(estA)+' A per motor at full throttle, within the '+bp.esc+' A rating.');
-  if (prop >= 2 && mach > 0.78) add('problem','Motors will run hot','High KV for '+bp.cells+'S on '+S.label+' props. Try a lower KV or fewer cells.');
-  if (bp.cells>=4 && bp.kv>8000) add('problem','KV is far too high for '+bp.cells+'S','This KV is meant for 1S–2S and can burn out on '+bp.cells+'S.');
-  if (twr < 1.8) add('problem','Too heavy to fly well','Thrust-to-weight of about '+twr.toFixed(1)+':1 is too low. Lighten the build or use bigger motors.');
-  else if (twr < 3) add('check','Gentle flyer','About '+twr.toFixed(1)+':1 thrust-to-weight: fine for cruising and long range, but slow for freestyle.');
-  else if (twr > 12) add('check','Very punchy','About '+twr.toFixed(1)+':1 thrust-to-weight: great for racing, but touchy to fly smooth.');
-  else add('ok','Good power','About '+twr.toFixed(1)+':1 thrust-to-weight, a solid range for '+(bp.flying==='cruise'?'cruising':'freestyle')+'.');
-  if (packMaxA && bp.flying==='freestyle' && estA*4*0.6 > packMaxA) add('check','Li-ion can\'t feed hard flying','This pack can supply about '+packMaxA+' A, but freestyle punch-outs could pull '+Math.round(estA*4*0.6)+' A or more. Li-ion suits cruising.');
-  if (bp.chem==='lipo' && bp.size>=7 && bp.flying==='cruise') add('check','Consider Li-ion','For long range cruising on '+S.label+', a Li-ion pack roughly doubles flight time.');
-  if (V.digital && prop <= 2) add('check','Digital video is heavy for this size','A digital system adds about '+V.g+' g, a lot for a '+S.label+' build.');
-  if (V.w > 19 && prop <= 3 && bp.style!=='duct') add('check','Camera may be wide for this frame','Many '+S.label+' frames fit 14–19 mm cameras.');
-  if (A.g >= 150 && prop < 5) add('problem','Action camera too heavy','A full-size action camera is too heavy for a '+S.label+' build.');
-  if (bp.style==='duct' && prop > 3.5) add('problem','Ducts are for small quads','Ducted frames are made for 2.5"–3.5" props.');
-  if (bp.style==='deadcat' && prop < 5) add('check','Deadcat is usually for 5" and up','Deadcat layouts keep big props out of the camera view.');
-  if (bp.cells===1 && bp.kv < 8000) add('check','Low KV for 1S','1S builds usually need very high KV motors.');
-  var order = {problem:0, check:1, ok:2};
-  checks.sort(function(a,b){ return order[a.level]-order[b.level]; });
-  var parts = [
-    ['Frame', S.label+' '+BP_STYLES[bp.style]+' frame', frameG],
-    ['Motors ×4', bp.motor+' '+bp.kv+'KV', motorsG],
-    ['Props ×4', S.label+' '+SH.label.toLowerCase()+', '+bp.pitch+'" pitch, '+bp.blades+'-blade', Math.round(propG)],
-    ['Stack', bp.stack+'×'+bp.stack+' mm flight controller + '+bp.esc+' A 4-in-1 ESC', stackG],
-    ['Video', V.label, V.g],
-    ['Receiver', 'ExpressLRS receiver', 1]
-  ];
-  if (bp.gps) parts.push(['GPS', 'Small GPS module', 8]);
-  if (A.g) parts.push(['Action camera', A.label, A.g]);
-  parts.push(['Hardware', 'Screws, standoffs, wires, straps, XT60', hardware]);
-  parts.push(['Battery', batLabel, batG]);
-  return { auw:Math.round(auw), dry:Math.round(dry), batG:batG, thrust:thrust, twr:twr, minutes:minutes, checks:checks, parts:parts, estA:estA, wh:wh };
+  out += bpCallout([[cx, y0+34], [cx, 106]], D.esc.builtin ? 'Same board' : '8-pin plug', D.esc.builtin ? 'ESC and FC are one' : 'To flight controller', true, true);
+  out += bpSvgText(cx, y0+s+46, 'Battery pads ('+D.bat.conn+')', {size:12.5, w:700, anchor:'middle'}) + bpSvgText(cx, y0+s+61, 'Add a low-ESR capacitor', {size:11, fill:'#9AA3AF', anchor:'middle'});
+  return '<svg viewBox="0 0 360 342" width="100%" role="img" aria-label="ESC diagram">'+out+'</svg>';
 }
 
+/* ---------- UI ---------- */
+function bpBadge(level){
+  var b = el('span', 'badge', level==='ok' ? 'Fits' : level==='check' ? 'Check' : 'Won\'t fit');
+  b.style.background = level==='ok' ? '#2a3a1a' : level==='check' ? '#FFB454' : '#FF6B6B'; b.style.color = level==='ok' ? '#B8F13A' : '#14161a';
+  return b;
+}
+function bpFmtMin(m){ return m < 10 ? m.toFixed(1) : String(Math.round(m)); }
+function bpTiles(box, R){
+  box.innerHTML = '';
+  [['All-up weight', R.auw+' g', R.dry+' g without battery'], ['Thrust to weight', R.twr.toFixed(1)+' : 1', '≈'+Math.round(R.thrust)+' g per motor'], ['Flight time', '≈'+bpFmtMin(R.minutes)+' min', bp.flying==='cruise'?'steady cruising':'freestyle flying']].forEach(function(x){
+    var d = el('div','tile'); d.appendChild(el('div','sub',x[0])); d.appendChild(el('div','v',x[1])); d.appendChild(el('div','s',x[2])); box.appendChild(d);
+  });
+}
+function bpCheckList(box, checks){
+  box.innerHTML = '';
+  checks.forEach(function(c){
+    var d = el('div', 'finding '+(c.level==='ok' ? 'info' : c.level)), h = el('div','ftitle');
+    h.appendChild(bpBadge(c.level==='ok' ? 'ok' : c.level)); h.lastChild.textContent = c.level==='ok' ? 'OK' : c.level==='check' ? 'Check' : 'Problem';
+    h.appendChild(document.createTextNode(' '+c.title)); d.appendChild(h); d.appendChild(el('div','sdetail',c.text)); box.appendChild(d);
+  });
+}
+function bpGo(mode, cat, cand){
+  bpUI.mode = mode; bpUI.cat = cat || null; bpUI.cand = cand || null;
+  bp3.focus = mode==='list' ? null : cat;
+  bpRender();
+  var box = document.getElementById('bp-pick'), top = box.getBoundingClientRect().top;
+  if (top < 0 || top > window.innerHeight*0.6) box.scrollIntoView({ block:'start' });
+}
+function bpRenderList(box, R){
+  var probs = R.checks.filter(function(c){ return c.level==='problem'; }).length, chk = R.checks.filter(function(c){ return c.level==='check'; }).length;
+  var ban = el('div', 'bpban '+(probs ? 'bad' : chk ? 'warn' : 'good'), probs ? probs+' compatibility problem'+(probs>1?'s':'')+' found' : chk ? 'Compatible, '+chk+' thing'+(chk>1?'s':'')+' to check' : 'Compatible: no problems found');
+  box.appendChild(ban);
+  BP_CATS.forEach(function(c){
+    var it = R.D[c.k], st = bpWorst(R.checks, c.k), row = el('button', 'bprow');
+    var th = el('span', 'bpthumb'); th.innerHTML = bpThumb(c.k, it); row.appendChild(th);
+    var mid = el('span', 'bprow-mid'); mid.appendChild(el('span', 'bprow-cat', c.label + (c.qty ? ' ×'+c.qty : ''))); mid.appendChild(el('span', 'bprow-name', it.name)); mid.appendChild(el('span', 'bprow-key', bpKey(c.k, it)));
+    row.appendChild(mid);
+    var right = el('span', 'bprow-r');
+    right.appendChild(el('span', 'bprow-g', it.g ? Math.round(it.g*(c.qty||1)*10)/10+' g' : '—'));
+    var dot = el('span', 'bpdot '+st.level); dot.setAttribute('aria-label', st.level==='ok' ? 'Fits' : st.level==='check' ? 'Check' : 'Problem'); right.appendChild(dot);
+    row.appendChild(right);
+    row.addEventListener('click', function(){ bpGo('pick', c.k); });
+    box.appendChild(row);
+  });
+  var tot = el('div', 'bprow bptotal'); tot.appendChild(el('span', 'bprow-cat', 'Hardware, wires, straps')); tot.appendChild(el('span', 'bprow-g', R.hardware+' g')); box.appendChild(tot);
+  var tot2 = el('div', 'bprow bptotal'); tot2.appendChild(el('span', 'bprow-name', 'All-up weight')); tot2.appendChild(el('span', 'bprow-g', R.auw+' g')); box.appendChild(tot2);
+}
+function bpRenderPick(box, R){
+  var c = bpCat(bpUI.cat), back = el('button', 'btn bpback', '← Your build');
+  back.addEventListener('click', function(){ bpGo('list'); }); box.appendChild(back);
+  box.appendChild(el('h2', 'bph', 'Choose '+(c.k==='act' ? 'an action camera' : c.k==='esc' ? 'an ESC' : c.k==='fc' ? 'a flight controller' : c.k==='rx' ? 'a receiver' : c.k==='vtx' ? 'a video transmitter' : c.k==='cam' ? 'an FPV camera' : c.k==='gps' ? 'a GPS' : c.k==='bat' ? 'a battery' : c.k==='frame' ? 'a frame' : c.label.toLowerCase())));
+  box.appendChild(el('p', 'sub', 'Each part is checked against the rest of your build.'));
+  var tg = el('button', 'pill', 'Only show parts that fit'); tg.setAttribute('aria-pressed', bpUI.fitOnly ? 'true' : 'false'); tg.style.alignSelf = 'flex-start';
+  tg.addEventListener('click', function(){ bpUI.fitOnly = !bpUI.fitOnly; bpRender(); }); box.appendChild(tg);
+  var shown = 0;
+  c.list.forEach(function(it){
+    var Rc = bpEval(bpWith(c.k, it.id)), st = bpWorst(Rc.checks, c.k), cur = bp.parts[c.k]===it.id;
+    if (bpUI.fitOnly && st.level==='problem' && !cur) return;
+    shown++;
+    var b = el('button', 'bpopt'+(cur ? ' cur' : ''));
+    var th = el('span', 'bpthumb lg'); th.innerHTML = bpThumb(c.k, it); b.appendChild(th);
+    var mid = el('span', 'bprow-mid'); mid.appendChild(el('span', 'bprow-name', it.name)); mid.appendChild(el('span', 'bprow-key', bpKey(c.k, it)));
+    var line = el('span', 'bpopt-why'); line.appendChild(bpBadge(st.level));
+    line.appendChild(document.createTextNode(' '+(st.why ? st.why.title : cur ? 'In your build' : 'Works with your build')));
+    mid.appendChild(line);
+    b.appendChild(mid);
+    var right = el('span', 'bprow-r'); right.appendChild(el('span', 'bprow-g', it.g ? it.g+' g' : '—')); b.appendChild(right);
+    b.addEventListener('click', function(){ bpGo('detail', c.k, it.id); });
+    box.appendChild(b);
+  });
+  if (!shown) box.appendChild(el('p', 'sub', 'No parts in this list fit your current build. Turn off the filter to see them all.'));
+}
+function bpRenderDetail(box, R){
+  var c = bpCat(bpUI.cat), it = bpFind(c.list, bpUI.cand), p2 = bpWith(c.k, it.id), R2 = bpEval(p2), st = bpWorst(R2.checks, c.k), cur = bp.parts[c.k]===it.id;
+  var back = el('button', 'btn bpback', '← All '+c.label.toLowerCase().replace(/^esc$/,'ESCs').replace(/^gps$/,'GPS units'));
+  back.addEventListener('click', function(){ bpGo('pick', c.k); }); box.appendChild(back);
+  var head = el('div', 'bphead'), th = el('span', 'bpthumb xl'); th.innerHTML = bpThumb(c.k, it); head.appendChild(th);
+  var ht = el('div'); ht.appendChild(el('div', 'bprow-cat', c.label)); ht.appendChild(el('h2', 'bph', it.name)); var bl = el('div', 'bpopt-why'); bl.appendChild(bpBadge(st.level)); bl.appendChild(document.createTextNode(st.level==='ok' ? ' Fits your build' : st.level==='check' ? ' Fits, with things to check' : ' Won\'t fit your build as it is')); ht.appendChild(bl); head.appendChild(ht);
+  box.appendChild(head);
+  box.appendChild(el('p', 'sub', 'Shown in the 3D view above, highlighted in your build.'));
+  var sp = el('div', 'kv'); bpSpecs(c.k, it).forEach(function(r){ var row = el('div','kvrow'); row.appendChild(el('span','k',r[0])); row.appendChild(el('span','v2',String(r[1]))); sp.appendChild(row); }); box.appendChild(sp);
+  box.appendChild(el('h3', 'bph3', 'With this part'));
+  var tl = el('div', 'grid g3'); bpTiles(tl, R2);
+  [[R2.auw - R.auw, ' g'], [R2.twr - R.twr, ''], [R2.minutes - R.minutes, ' min']].forEach(function(d, i){ if (Math.abs(d[0]) < 0.05) return; tl.children[i].querySelector('.s').textContent = (d[0] > 0 ? '+' : '−')+(i===0 ? Math.round(Math.abs(d[0])) : Math.abs(d[0]).toFixed(1))+d[1]+' vs now'; });
+  box.appendChild(tl);
+  box.appendChild(el('h3', 'bph3', 'How it fits with your other parts'));
+  var fl = el('div', 'findings'); bpCheckList(fl, R2.checks.filter(function(x){ return x.cats.indexOf(c.k)!==-1; })); box.appendChild(fl);
+  var row = el('div', 'row'), use = el('button', 'btn primary', cur ? 'Already in your build' : 'Use this part');
+  if (cur) use.disabled = true;
+  use.addEventListener('click', function(){ bp.parts = p2; bpGo('list'); });
+  var cancel = el('button', 'btn', 'Back to list'); cancel.addEventListener('click', function(){ bpGo('pick', c.k); });
+  row.appendChild(use); row.appendChild(cancel); box.appendChild(row);
+}
+function bpRender(){
+  save('bp2', bp);
+  var R = bpEval(bp.parts), D = R.D;
+  bpPills('bp-tpl', BP_TEMPLATES.map(function(t, i){ return { v:i, label:t.label }; }), -1, function(i){ bp.parts = bpTemplate(i); bp.flying = BP_TEMPLATES[i].fly; bpGo('list'); });
+  bpPills('bp-fly', [{v:'freestyle',label:'Freestyle'},{v:'cruise',label:'Cruising / long range'}], bp.flying, function(v){ bp.flying = v; bpRender(); });
+  bpPills('bp-mcol', ['black','red','blue','purple','gold','green'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.mcol, function(v){ bp.mcol = v; bpRender(); });
+  bpPills('bp-pcol', ['red','blue','clear','orange','purple','lime'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.pcol, function(v){ bp.pcol = v; bpRender(); });
+  bpPills('bp-tcol', ['lime','red','orange','black','blue'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.tcol, function(v){ bp.tcol = v; bpRender(); });
+  document.getElementById('bp-title').textContent = D.frame.name+' · '+D.motor.name+' · '+D.cells+'S';
+  bpTiles(document.getElementById('bp-tiles'), R);
+  var box = document.getElementById('bp-pick'); box.innerHTML = '';
+  if (bpUI.mode==='pick') bpRenderPick(box, R); else if (bpUI.mode==='detail') bpRenderDetail(box, R); else bpRenderList(box, R);
+  bpCheckList(document.getElementById('bp-checks'), R.checks);
+  document.getElementById('bp-fcsvg').innerHTML = bpFcSVG(D);
+  document.getElementById('bp-escsvg').innerHTML = bpEscSVG(D);
+  if (bp3.ready) bpBuild(bpUI.mode==='detail' ? bpWith(bpUI.cat, bpUI.cand) : bp.parts);
+}
 function bpPills(id, items, cur, onPick){
   var g = document.getElementById(id); g.innerHTML = '';
   items.forEach(function(it){
     var b = el('button','pill',it.label); b.setAttribute('aria-pressed', String(it.v)===String(cur) ? 'true' : 'false');
     if (it.sw){ b.style.borderColor = it.sw; b.style.boxShadow = 'inset 0 -4px 0 '+it.sw; }
-    b.addEventListener('click', function(){ onPick(it.v); });
-    g.appendChild(b);
+    b.addEventListener('click', function(){ onPick(it.v); }); g.appendChild(b);
   });
-}
-function bpSelect(id, items, cur){
-  var s = document.getElementById(id); s.innerHTML = '';
-  items.forEach(function(it){ var o = el('option', null, it.label); o.value = it.v; if (String(it.v)===String(cur)) o.selected = true; s.appendChild(o); });
-}
-function bpSet(k, v){ bp[k] = v; bpRender(); }
-
-function bpRender(){
-  save('bp', bp);
-  var S = BP_SIZES[bp.size];
-  bpPills('bp-size', Object.keys(BP_SIZES).map(function(k){ return {v:k, label:BP_SIZES[k].label}; }), bp.size, function(v){ bp = bpDefaults(v); bpRender(); });
-  if (S.styles.indexOf(bp.style)===-1) bp.style = S.styles[0];
-  bpPills('bp-style', S.styles.map(function(k){ return {v:k, label:BP_STYLES[k]}; }), bp.style, function(v){ bpSet('style', v); });
-  bpSelect('bp-motor', Object.keys(BP_MOTORS).map(function(k){ return {v:k, label:k+' ('+BP_MOTORS[k].props[0]+(BP_MOTORS[k].props[1]!==BP_MOTORS[k].props[0]?'–'+BP_MOTORS[k].props[1]:'')+'" props)'}; }), bp.motor);
-  var M = BP_MOTORS[bp.motor]; if (M.kvs.indexOf(bp.kv)===-1) bp.kv = M.kvs[0];
-  bpPills('bp-kv', M.kvs.map(function(k){ return {v:k, label:k+'KV'}; }), bp.kv, function(v){ bpSet('kv', +v); });
-  if (!BP_SHAPES[bp.pshape]) bp.pshape = 'standard';
-  var pc = BP_COLORS[bp.pcol];
-  bpCards('bp-shape', Object.keys(BP_SHAPES).map(function(k){ return {v:k, label:BP_SHAPES[k].label, sub:BP_SHAPES[k].sub, svg:bpPropSVG(2, k, pc, bp.pitch)}; }), bp.pshape, function(v){ bpSet('pshape', v); });
-  bpCards('bp-blades', [2,3,4].map(function(n){ return {v:n, label:n+'-blade', sub:n===2?'Fast, efficient':n===3?'Balanced grip':'Most grip', svg:bpPropSVG(n, bp.pshape, pc, bp.pitch)}; }), bp.blades, function(v){ bpSet('blades', +v); });
-  bpPills('bp-pitchp', (BP_PITCHES[bp.size]||[]).map(function(n){ return {v:n, label:n.toFixed(1)+'"'}; }), bp.pitch, function(v){ bpSet('pitch', +v); });
-  document.getElementById('bp-pitch').value = bp.pitch;
-  bpPills('bp-mcol', ['black','red','blue','purple','gold','green'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.mcol, function(v){ bpSet('mcol', v); });
-  bpPills('bp-pcol', ['red','blue','clear','orange','purple','lime'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.pcol, function(v){ bpSet('pcol', v); });
-  bpPills('bp-tcol', ['lime','red','orange','black','blue'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.tcol, function(v){ bpSet('tcol', v); });
-  bpCards('bp-stack', [20,25.5,30.5].map(function(n){ return {v:n, label:n+'×'+n, sub:n===20?'Whoops to 3.5"':n===25.5?'Mid size':'5" and up', svg:bpStackSVG(n)}; }), bp.stack, function(v){ bpSet('stack', +v); });
-  bpPills('bp-esc', [20,35,45,55,65].map(function(n){ return {v:n, label:n+' A'}; }), bp.esc, function(v){ bpSet('esc', +v); });
-  bpSelect('bp-video', Object.keys(BP_VIDEO).map(function(k){ return {v:k, label:BP_VIDEO[k].label}; }), bp.video);
-  document.getElementById('bp-tilt').value = bp.tilt; document.getElementById('bp-tiltv').textContent = bp.tilt+'°';
-  bpPills('bp-gps', [{v:'no',label:'No GPS'},{v:'yes',label:'GPS'}], bp.gps?'yes':'no', function(v){ bpSet('gps', v==='yes'); });
-  bpSelect('bp-action', Object.keys(BP_ACTION).map(function(k){ return {v:k, label:BP_ACTION[k].label}; }), bp.action);
-  bpPills('bp-chem', [{v:'lipo',label:'LiPo'},{v:'liion',label:'Li-ion'}], bp.chem, function(v){ bp.chem = v; bp.pack = v==='lipo' ? '1300' : '21700x1'; bpRender(); });
-  bpPills('bp-cells', [1,2,3,4,5,6].map(function(n){ return {v:n, label:n+'S'}; }), bp.cells, function(v){ bpSet('cells', +v); });
-  if (bp.chem==='lipo'){ if (BP_LIPO.indexOf(String(bp.pack))===-1) bp.pack='1300'; bpSelect('bp-pack', BP_LIPO.map(function(m){ return {v:m, label:m+' mAh'}; }), bp.pack); }
-  else { if (!BP_LIION[bp.pack]) bp.pack='21700x1'; bpSelect('bp-pack', Object.keys(BP_LIION).map(function(k){ return {v:k, label:BP_LIION[k].label}; }), bp.pack); }
-  bpPills('bp-fly', [{v:'freestyle',label:'Freestyle'},{v:'cruise',label:'Cruising / long range'}], bp.flying, function(v){ bpSet('flying', v); });
-
-  document.getElementById('bp-fcsvg').innerHTML = bpFcSVG();
-  document.getElementById('bp-escsvg').innerHTML = bpEscSVG();
-  var r = bpCalc();
-  document.getElementById('bp-title').textContent = S.label+' '+BP_STYLES[bp.style]+' · '+bp.motor+' '+bp.kv+'KV · '+bp.cells+'S';
-  var t = document.getElementById('bp-tiles'); t.innerHTML = '';
-  [['All-up weight', r.auw+' g', r.dry+' g without battery'],
-   ['Thrust to weight', r.twr.toFixed(1)+' : 1', '≈'+Math.round(r.thrust)+' g per motor'],
-   ['Flight time', '≈'+(r.minutes<10?r.minutes.toFixed(1):Math.round(r.minutes))+' min', bp.flying==='cruise'?'steady cruising':'freestyle flying']].forEach(function(x){
-    var d = el('div','tile'); d.appendChild(el('div','sub',x[0])); d.appendChild(el('div','v',x[1])); d.appendChild(el('div','s',x[2])); t.appendChild(d);
-  });
-  var ch = document.getElementById('bp-checks'); ch.innerHTML = '';
-  r.checks.forEach(function(c){
-    var d = el('div','finding '+(c.level==='ok'?'info':c.level));
-    var h = el('div','ftitle'); var b = el('span','badge', c.level==='ok'?'OK':c.level==='check'?'Check':'Problem'); if (c.level==='ok'){ b.style.background='#2a3a1a'; b.style.color='#B8F13A'; }
-    h.appendChild(b); h.appendChild(document.createTextNode(' '+c.title)); d.appendChild(h); d.appendChild(el('div','sdetail',c.text)); ch.appendChild(d);
-  });
-  var pl = document.getElementById('bp-parts'); pl.innerHTML = '';
-  r.parts.forEach(function(p){ var row = el('div','kvrow'); row.appendChild(el('span','k',p[0])); row.appendChild(el('span','v2',p[1])); var w = el('span',null,p[2]+' g'); w.style.cssText='flex:none;font-family:JetBrains Mono,monospace;color:var(--muted)'; row.appendChild(w); pl.appendChild(row); });
-  var tot = el('div','kvrow'); tot.appendChild(el('span','k','Total')); tot.appendChild(el('span','v2','All-up weight, ready to fly')); var tw = el('span',null,r.auw+' g'); tw.style.cssText='flex:none;font-family:JetBrains Mono,monospace;font-weight:600'; tot.appendChild(tw); pl.appendChild(tot);
-  if (bp3.ready) bpBuild();
 }
 
 /* ---------- 3D ---------- */
@@ -2062,28 +2315,27 @@ function bpStart(){
   if (bp3.started) return; bp3.started = true;
   var st = document.getElementById('bp-status'); st.textContent = 'Loading 3D view…';
   import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(function(T){
-    bp3.T = T; bpSetup(); bp3.ready = true; bpBuild(); st.textContent = 'Drag to spin. Pinch or scroll to zoom.';
-  }).catch(function(){ st.textContent = 'The 3D view couldn\'t load here. The checks and parts list below still work.'; });
+    bp3.T = T; bpSetup(); bp3.ready = true; bpRender(); st.textContent = 'Drag to spin. Pinch or scroll to zoom.';
+  }).catch(function(){ st.textContent = 'The 3D view couldn\'t load here. The part picker and checks still work.'; });
 }
 function bpCarbon(T){
   var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
   g.fillStyle = '#2a2e35'; g.fillRect(0,0,64,64);
-  for (var y=0;y<8;y++) for (var x=0;x<8;x++){ var on=(x+y)%2===0; var gr=g.createLinearGradient(x*8,y*8,x*8+8,y*8+8); gr.addColorStop(0,on?'#3f444d':'#2a2e35'); gr.addColorStop(1,on?'#2d3138':'#40454e'); g.fillStyle=gr; g.fillRect(x*8,y*8,8,8); }
+  for (var y=0;y<8;y++) for (var x=0;x<8;x++){ var on=(x+y)%2===0, gr=g.createLinearGradient(x*8,y*8,x*8+8,y*8+8); gr.addColorStop(0,on?'#3f444d':'#2a2e35'); gr.addColorStop(1,on?'#2d3138':'#40454e'); g.fillStyle=gr; g.fillRect(x*8,y*8,8,8); }
   var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(6,6); t.colorSpace = T.SRGBColorSpace; return t;
 }
 function bpSetup(){
-  var T = bp3.T, box = document.getElementById('bp-3d');
-  var r = new T.WebGLRenderer({antialias:true, alpha:true}); r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
-  r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.5;
+  var T = bp3.T, box = document.getElementById('bp-3d'), r = new T.WebGLRenderer({antialias:true, alpha:true});
+  r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2)); r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.5;
   box.appendChild(r.domElement);
   var scene = new T.Scene(), cam = new T.PerspectiveCamera(35, 1, 1, 20000);
-  scene.add(new T.HemisphereLight(0xe6eeff, 0x3a3025, 1.6));
-  scene.add(new T.AmbientLight(0xffffff, 0.35));
-  var d1 = new T.DirectionalLight(0xffffff, 2.4); d1.position.set(300, 500, 400); scene.add(d1);
-  var d2 = new T.DirectionalLight(0xb8f13a, 0.5); d2.position.set(-400, 200, -300); scene.add(d2);
+  scene.add(new T.HemisphereLight(0xe6eeff, 0x3a3025, 1.6)); scene.add(new T.AmbientLight(0xffffff, 0.35));
+  var d1 = new T.DirectionalLight(0xffffff, 2.4); d1.position.set(300,500,400); scene.add(d1);
+  var d2 = new T.DirectionalLight(0xb8f13a, 0.5); d2.position.set(-400,200,-300); scene.add(d2);
   var root = new T.Group(); scene.add(root);
-  bp3.r=r; bp3.scene=scene; bp3.cam=cam; bp3.root=root; bp3.rx=0.55; bp3.ry=-0.7; bp3.zoom=1; bp3.auto=true;
+  bp3.r=r; bp3.scene=scene; bp3.cam=cam; bp3.root=root; bp3.rx=0.55; bp3.ry=-0.7; bp3.zoom=1; bp3.auto=true; bp3.dist=600;
   bp3.carbon = bpCarbon(T);
+  bp3.ghost = new T.MeshStandardMaterial({color:0x6b7380, transparent:true, opacity:0.08, depthWrite:false, roughness:1});
   function size(){ var w=box.clientWidth, h=box.clientHeight; r.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); }
   new ResizeObserver(size).observe(box); size();
   var pts = {}, pinch = null; r.domElement.style.touchAction='none';
@@ -2092,21 +2344,20 @@ function bpSetup(){
     if (!pts[e.pointerId]) return; var ids = Object.keys(pts);
     if (ids.length===1){ bp3.ry += (e.clientX-pts[e.pointerId].x)*0.01; bp3.rx += (e.clientY-pts[e.pointerId].y)*0.01; bp3.rx = Math.max(-1.5, Math.min(1.5, bp3.rx)); }
     pts[e.pointerId]={x:e.clientX,y:e.clientY};
-    if (ids.length===2){ var a=pts[ids[0]], b=pts[ids[1]], d=Math.hypot(a.x-b.x,a.y-b.y); if (pinch) bp3.zoom=Math.max(0.35,Math.min(3,bp3.zoom*pinch/d)); pinch=d; }
+    if (ids.length===2){ var a=pts[ids[0]], b=pts[ids[1]], d=Math.hypot(a.x-b.x,a.y-b.y); if (pinch) bp3.zoom=Math.max(0.3,Math.min(3,bp3.zoom*pinch/d)); pinch=d; }
   });
   function up(e){ delete pts[e.pointerId]; pinch=null; }
   r.domElement.addEventListener('pointerup', up); r.domElement.addEventListener('pointercancel', up);
-  r.domElement.addEventListener('wheel', function(e){ e.preventDefault(); bp3.zoom=Math.max(0.35,Math.min(3,bp3.zoom*(e.deltaY>0?1.1:0.9))); }, {passive:false});
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var last = performance.now();
+  r.domElement.addEventListener('wheel', function(e){ e.preventDefault(); bp3.zoom=Math.max(0.3,Math.min(3,bp3.zoom*(e.deltaY>0?1.1:0.9))); }, {passive:false});
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, last = performance.now();
   function loop(now){
     requestAnimationFrame(loop);
     var dt = Math.min(0.05, (now-last)/1000); last = now;
     if (document.getElementById('view-bp').hidden) return;
     if (bp3.auto && !reduce) bp3.ry += 0.0035;
-    bp3.explode += (bp3.exTarget - bp3.explode) * Math.min(1, dt*6);
-    if (bp3.parts) bp3.parts.forEach(function(p){ p.obj.position.y = p.y0 + p.ey*bp3.explode; p.obj.position.z = p.z0 + (p.ez||0)*bp3.explode; });
-    if (bp3.spin && !reduce && bp3.propObjs) bp3.propObjs.forEach(function(o){ o.rotation.y += o.userData.dir * dt * 22; });
+    bp3.explode += (bp3.exTarget - bp3.explode)*Math.min(1, dt*6);
+    if (bp3.parts) bp3.parts.forEach(function(p){ p.obj.position.y = p.ey*bp3.explode; p.obj.position.z = (p.ez||0)*bp3.explode; });
+    if (bp3.spin && !reduce && bp3.propObjs) bp3.propObjs.forEach(function(o){ o.rotation.y += o.userData.dir*dt*22; });
     root.rotation.set(bp3.rx, bp3.ry, 0);
     cam.position.set(0, 0, bp3.dist*bp3.zoom*(1 + 0.35*bp3.explode)); cam.lookAt(0,0,0);
     r.render(scene, cam);
@@ -2117,205 +2368,212 @@ function bpLabel(text){
   var T = bp3.T, c = document.createElement('canvas'); c.width = 512; c.height = 96; var x = c.getContext('2d');
   x.font = '700 44px Inter, sans-serif'; var w = Math.min(500, x.measureText(text).width + 36);
   x.fillStyle = 'rgba(13,16,21,0.88)'; x.strokeStyle = '#B8F13A'; x.lineWidth = 3;
-  x.beginPath(); x.roundRect ? x.roundRect((512-w)/2, 14, w, 64, 14) : x.rect((512-w)/2, 14, w, 64); x.fill(); x.stroke();
+  x.beginPath(); if (x.roundRect) x.roundRect((512-w)/2, 14, w, 64, 14); else x.rect((512-w)/2, 14, w, 64); x.fill(); x.stroke();
   x.fillStyle = '#EEF1F5'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 47);
   var s = new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c), depthTest:false, transparent:true})); s.renderOrder = 20;
   return s;
 }
-
-function bpBuild(){
-  var T = bp3.T, root = bp3.root, S = BP_SIZES[bp.size], M = BP_MOTORS[bp.motor], V = BP_VIDEO[bp.video];
-  root.traverse(function(o){ if (o.geometry) o.geometry.dispose(); if (o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ if (m.map && m.map!==bp3.carbon) m.map.dispose(); m.dispose(); }); } });
+function bpBladeGeo(T, R, hubR, pitch, shape, dir){
+  var N = 22, H = 9, ring = 2*H, pos = [], idx = [];
+  for (var i=0; i<=N; i++){
+    var u = i/N, r = hubR + (R - hubR)*u, c = Math.max(0.35, bpChord(u, shape)*R), th = bpTwist(r, pitch);
+    var tmax = Math.max(0.35, c*0.11)*(1 - 0.55*u), sw = bpSweep(u, shape)*R, cone = u*u*R*0.025, cs = Math.cos(th), sn = Math.sin(th);
+    for (var k=0; k<ring; k++){
+      var top = k < H, s = top ? k/(H-1) : (k-H)/(H-1), xp = top ? s : 1 - s, xc = (0.5 - xp)*c;
+      var half = tmax*1.3*Math.sqrt(xp)*(1 - xp), yt = tmax*0.9*xp*(1 - xp) + (top ? half : -half);
+      pos.push(r, xc*sn + yt*cs + cone, (xc*cs - yt*sn - sw)*(-dir));
+    }
+  }
+  for (var i2=0; i2<N; i2++) for (var k2=0; k2<ring; k2++){ var a = i2*ring+k2, b = i2*ring+(k2+1)%ring, c2 = a+ring, d = b+ring; if (dir > 0) idx.push(a,c2,b,b,c2,d); else idx.push(a,b,c2,b,d,c2); }
+  var tip = pos.length/3, last = N*ring, cx=0, cy=0, cz=0;
+  for (var k3=0; k3<ring; k3++){ cx += pos[(last+k3)*3]; cy += pos[(last+k3)*3+1]; cz += pos[(last+k3)*3+2]; }
+  pos.push(cx/ring, cy/ring, cz/ring);
+  for (var k4=0; k4<ring; k4++){ var p1 = last+k4, p2 = last+(k4+1)%ring; if (dir > 0) idx.push(p1,tip,p2); else idx.push(p1,p2,tip); }
+  var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+function bpBuild(parts){
+  var T = bp3.T, root = bp3.root, R0 = bpEval(parts), D = R0.D, F = D.frame, Mp = D.motor, M = BP_MOTORS[Mp.st], Pp = D.prop;
+  root.traverse(function(o){ if (o.geometry) o.geometry.dispose(); if (o.material && o.material!==bp3.ghost){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ if (m.map && m.map!==bp3.carbon) m.map.dispose(); m.dispose(); }); } });
   while (root.children.length) root.remove(root.children[0]);
-  var prop = parseFloat(bp.size), R = prop*25.4/2, wb = S.wb, t = S.t, half = wb/(2*Math.SQRT2);
+  var R = Pp.d*25.4/2, wb = F.wb, t = F.t, half = wb/(2*Math.SQRT2), whoop = F.mount[0]==='whoop';
   var carbon = new T.MeshStandardMaterial({map:bp3.carbon, roughness:0.45, metalness:0.2});
-  var alu = new T.MeshStandardMaterial({color:0xb8bec8, metalness:0.85, roughness:0.3});
-  var dark = new T.MeshStandardMaterial({color:0x1a1d22, roughness:0.6, metalness:0.3});
-  var mcol = new T.MeshStandardMaterial({color:BP_COLORS[bp.mcol], metalness:0.75, roughness:0.3});
-  var tpu = new T.MeshStandardMaterial({color:BP_COLORS[bp.tcol], roughness:0.75});
-  var pcb = new T.MeshStandardMaterial({color:0x111418, roughness:0.5, metalness:0.2});
-  var chip = new T.MeshStandardMaterial({color:0x2b2f36, roughness:0.4});
+  var alu = new T.MeshStandardMaterial({color:0xb8bec8, metalness:0.85, roughness:0.3}), dark = new T.MeshStandardMaterial({color:0x1a1d22, roughness:0.6, metalness:0.3});
+  var mcol = new T.MeshStandardMaterial({color:BP_COLORS[bp.mcol], metalness:0.75, roughness:0.3}), tpu = new T.MeshStandardMaterial({color:BP_COLORS[bp.tcol], roughness:0.75});
+  var pcb = new T.MeshStandardMaterial({color:0x111418, roughness:0.5, metalness:0.2}), chip = new T.MeshStandardMaterial({color:0x2b2f36, roughness:0.4});
   var copper = new T.MeshStandardMaterial({color:0xc77b3a, metalness:0.7, roughness:0.35});
   var propMat = new T.MeshStandardMaterial({color:BP_COLORS[bp.pcol], transparent: bp.pcol==='clear', opacity: bp.pcol==='clear'?0.5:1, roughness:0.32, metalness:0.05, side:T.DoubleSide});
   bp3.parts = []; bp3.propObjs = [];
-  function grp(ey, ez){ var g = new T.Group(); root.add(g); bp3.parts.push({obj:g, y0:0, z0:0, ey:ey, ez:ez||0}); return g; }
-  function mesh(geo, mat, g, x, y, z){ var m = new T.Mesh(geo, mat); m.position.set(x||0, y||0, z||0); (g||root).add(m); return m; }
-
-  /* Motor positions (x = right, z = forward) */
-  var mp;
-  if (bp.style==='stretch') mp = [[-half*0.86, half*1.16],[half*0.86, half*1.16],[-half*0.86,-half*1.16],[half*0.86,-half*1.16]];
-  else if (bp.style==='deadcat') mp = [[-half*1.22, half*0.78],[half*1.22, half*0.78],[-half*0.82,-half*1.12],[half*0.82,-half*1.12]];
-  else mp = [[-half, half],[half, half],[-half,-half],[half,-half]];
+  function grp(cat, ey, ez){ var g = new T.Group(); g.userData.cat = cat; root.add(g); bp3.parts.push({obj:g, ey:ey, ez:ez||0}); return g; }
+  function mesh(geo, mat, g, x, y, z){ var m = new T.Mesh(geo, mat); m.position.set(x||0, y||0, z||0); g.add(m); return m; }
+  var mp = F.style==='stretch' ? [[-half*0.86, half*1.16],[half*0.86, half*1.16],[-half*0.86,-half*1.16],[half*0.86,-half*1.16]]
+    : F.style==='deadcat' ? [[-half*1.22, half*0.78],[half*1.22, half*0.78],[-half*0.82,-half*1.12],[half*0.82,-half*1.12]]
+    : [[-half, half],[half, half],[-half,-half],[half,-half]];
   var dirs = [-1, 1, 1, -1];
 
-  /* Frame */
-  var frame = grp(0);
-  var bodyW = bp.stack + 16, bodyL = Math.min(wb*0.6, Math.max(bp.stack*1.7 + 14, wb*0.4, V.w*1.6 + 18));
-  var bot = mesh(new T.BoxGeometry(bodyW, t, bodyL), carbon, frame, 0, t/2, 0);
-  var armW = Math.max(6, Math.min(15, wb*0.048));
+  /* frame */
+  var frame = grp('frame', 0);
+  var bodyW = D.board + 12, bodyL = Math.max(D.board*1.7 + 14, wb*0.42, D.cam.w*1.6 + 20);
+  if (whoop) bodyL = D.board + 8;
+  mesh(new T.BoxGeometry(bodyW, t, bodyL), carbon, frame, 0, t/2, 0);
+  var armW = Math.max(whoop ? 3 : 6, Math.min(15, wb*0.048));
   mp.forEach(function(p){
     var len = Math.hypot(p[0], p[1]) - 2, ang = Math.atan2(p[0], p[1]);
     var arm = mesh(new T.BoxGeometry(armW, t, len), carbon, frame, p[0]/2, t/2, p[1]/2); arm.rotation.y = ang;
-    mesh(new T.CylinderGeometry(M.dia/2+3.5, M.dia/2+3.5, t, 32), carbon, frame, p[0], t/2, p[1]);
-    var guard = mesh(new T.BoxGeometry(armW*0.9, 1.2, M.dia*0.6), tpu, frame, p[0]*1.02, 0.6 - 0.6, p[1]*1.02); guard.rotation.y = ang; guard.position.y = -0.6;
+    mesh(new T.CylinderGeometry(M.dia/2+3, M.dia/2+3, t, 32), carbon, frame, p[0], t/2, p[1]);
   });
-  if (bp.style==='duct'){
+  if (F.style==='duct'){
     mp.forEach(function(p){
-      var h = Math.max(10, R*0.45);
-      mesh(new T.CylinderGeometry(R+3, R+3, h, 48, 1, true), new T.MeshStandardMaterial({color:0x1d2126, roughness:0.7, side:T.DoubleSide}), frame, p[0], t + h/2 - 1, p[1]);
-      var lip = mesh(new T.TorusGeometry(R+3.6, 1.6, 8, 48), new T.MeshStandardMaterial({color:0x2a2f36, roughness:0.6}), frame, p[0], t + h - 1, p[1]); lip.rotation.x = Math.PI/2;
+      var h = Math.max(whoop ? 8 : 10, R*0.45);
+      mesh(new T.CylinderGeometry(R+2.5, R+2.5, h, 48, 1, true), new T.MeshStandardMaterial({color:0x1d2126, roughness:0.7, side:T.DoubleSide}), frame, p[0], t + h/2 - 1, p[1]);
+      var lip = mesh(new T.TorusGeometry(R+3, 1.4, 8, 48), new T.MeshStandardMaterial({color:0x2a2f36, roughness:0.6}), frame, p[0], t + h - 1, p[1]); lip.rotation.x = Math.PI/2;
     });
   }
+  var soH = F.so, topY = t + soH, topT = Math.max(1.2, t*0.5), plateL = whoop ? bodyL : Math.max(bodyL*0.92, F.batMax[0]*0.85), plateZ = -bodyL*0.04;
+  var topG = grp('frame', R*1.2 + 40);
+  if (!whoop){
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ mesh(new T.CylinderGeometry(2, 2, soH, 12), alu, frame, q[0]*(bodyW/2-3), t + soH/2, q[1]*(bodyL/2-4)); });
+    mesh(new T.BoxGeometry(bodyW, topT, plateL), carbon, topG, 0, topY + topT/2, plateZ);
+  }
+  var topFront = plateZ + plateL/2, deck = topY + topT;
 
-  /* Standoffs and top plate */
-  var soH = S.so, topY = t + soH;
-  var top = grp(4.2*R/3 + 40);
-  var so = bp.stack/2 + 5;
-  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ mesh(new T.CylinderGeometry(2, 2, soH, 12), alu, frame, q[0]*(bodyW/2-3), t + soH/2, q[1]*(bodyL/2-4)); });
-  mesh(new T.BoxGeometry(bodyW, Math.max(1.5, t*0.5), bodyL*0.92), carbon, top, 0, topY + Math.max(1.5,t*0.5)/2, -bodyL*0.04);
+  /* stack: ESC then FC, with VTX on top if it shares the stack */
+  var escG = grp('esc', R*0.4 + 18), fcG = grp('fc', R*0.6 + 30);
+  var y = t + 2.5, board = D.board + 4;
+  function pcbBoard(g, size, yy, h, kind){
+    mesh(new T.BoxGeometry(size, 1.6, size), pcb, g, 0, yy, -2);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ mesh(new T.CylinderGeometry(1.8,1.8,2.4,10), tpu, g, q[0]*(size/2-3), yy, -2 + q[1]*(size/2-3)); });
+    if (kind==='esc'){ for (var k=0;k<8;k++) mesh(new T.BoxGeometry(size*0.13, 1.2, size*0.11), chip, g, (k%4-1.5)*size*0.2, yy+1.4, -2 + (k<4?-1:1)*size*0.22); }
+    else { mesh(new T.BoxGeometry(size*0.3, 1.4, size*0.3), chip, g, 0, yy+1.5, -2); mesh(new T.BoxGeometry(size*0.14, 1.2, size*0.14), chip, g, size*0.25, yy+1.4, -2-size*0.2); }
+  }
+  if (!D.esc.builtin){ pcbBoard(escG, (D.esc.board||D.board)+2, y, D.esc.h, 'esc'); y += D.esc.h + 2.5; }
+  pcbBoard(fcG, D.fc.board + 2, y, D.fc.h, 'fc'); var fcY = y; y += D.fc.h + 2.5;
+  if (!whoop){
+    var cap = mesh(new T.CylinderGeometry(4, 4, 13, 16), new T.MeshStandardMaterial({color:0x2b6cb0, roughness:0.5}), escG, -bodyW*0.25, t + 5, -bodyL/2 + 2); cap.rotation.x = Math.PI/2;
+    var leadL = Math.max(30, wb*0.16);
+    [[-2.2, 0xd93a3a],[2.2, 0x1a1a1a]].forEach(function(w){ var c = mesh(new T.CylinderGeometry(1.4,1.4,leadL,8), new T.MeshStandardMaterial({color:w[1], roughness:0.6}), escG, w[0], t + 4, -bodyL/2 - leadL/2 + 4); c.rotation.x = Math.PI/2; });
+    mesh(new T.BoxGeometry(D.bat.conn==='XT30' ? 11 : 16, D.bat.conn==='XT30' ? 6 : 8, 16), new T.MeshStandardMaterial({color:0xf2c230, roughness:0.5}), escG, 0, t + 4, -bodyL/2 - leadL + 2);
+  }
 
-  /* Stack: FC on top of ESC */
-  var stack = grp(R*0.5 + 20);
-  var sp = bp.stack + 6;
-  var escY = t + 3, fcY = t + 3 + Math.min(soH*0.45, 10);
-  [escY, fcY].forEach(function(y, i){
-    mesh(new T.BoxGeometry(sp, 1.6, sp), pcb, stack, 0, y, -2);
-    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ mesh(new T.CylinderGeometry(1.8, 1.8, 2.4, 10), new T.MeshStandardMaterial({color:BP_COLORS[bp.tcol]}), stack, q[0]*bp.stack/2, y, -2 + q[1]*bp.stack/2); });
-    if (i===0){ for (var k=0;k<8;k++) mesh(new T.BoxGeometry(sp*0.13, 1.2, sp*0.11), chip, stack, (k%4-1.5)*sp*0.2, y+1.4, -2 + (k<4?-1:1)*sp*0.22);
-      mesh(new T.BoxGeometry(sp*0.25, 1.4, sp*0.25), chip, stack, 0, y+1.5, -2); }
-    else { mesh(new T.BoxGeometry(sp*0.3, 1.4, sp*0.3), chip, stack, 0, y+1.5, -2); mesh(new T.BoxGeometry(sp*0.14, 1.2, sp*0.14), chip, stack, sp*0.25, y+1.4, -2 - sp*0.2);
-      mesh(new T.BoxGeometry(sp*0.1, 2, sp*0.05), new T.MeshStandardMaterial({color:0xdddddd}), stack, -sp*0.3, y+1.8, -2 + sp*0.35); }
-  });
-  /* Capacitor and battery lead */
-  var cap = mesh(new T.CylinderGeometry(4, 4, 13, 16), new T.MeshStandardMaterial({color:0x2b6cb0, roughness:0.5}), stack, -bodyW*0.25, escY + 3, -bodyL/2 + 4); cap.rotation.x = Math.PI/2;
-  var leadL = Math.max(30, wb*0.18);
-  [[-2.2, 0xd93a3a],[2.2, 0x1a1a1a]].forEach(function(w){ var c = mesh(new T.CylinderGeometry(1.4,1.4,leadL,8), new T.MeshStandardMaterial({color:w[1], roughness:0.6}), stack, w[0], topY + 4, -bodyL/2 - leadL/2 + 6); c.rotation.x = Math.PI/2; });
-  mesh(new T.BoxGeometry(16, 8, 16), new T.MeshStandardMaterial({color:0xf2c230, roughness:0.5}), stack, 0, topY + 4, -bodyL/2 - leadL + 2);
-
-  /* Camera with uptilt, in a printed mount */
-  var camG = grp(R*0.3 + 25, R*0.3 + 20);
-  var cw = V.w, cy = t + Math.max(cw/2 + 1, soH/2);
-  var camPivot = new T.Group(); camPivot.position.set(0, cy, bodyL/2 - cw*0.45); camG.add(camPivot);
-  camPivot.rotation.x = -bp.tilt*Math.PI/180;
-  mesh(new T.BoxGeometry(cw, cw, cw*0.95), dark, camPivot, 0, 0, 0);
+  /* FPV camera, between the plates at the front */
+  var camG = grp('cam', R*0.3 + 25, R*0.3 + 20), cw = D.cam.w, cy = t + Math.max(cw/2 + 1, Math.min(soH/2, cw/2 + 4));
+  var camPivot = new T.Group(); camPivot.position.set(0, cy, bodyL/2 - cw*0.4); camG.add(camPivot); camPivot.rotation.x = -(whoop ? 15 : 25)*Math.PI/180;
+  mesh(new T.BoxGeometry(cw, cw, cw*0.95), dark, camPivot);
   var lens = mesh(new T.CylinderGeometry(cw*0.34, cw*0.38, cw*0.55, 24), new T.MeshStandardMaterial({color:0x0d0f12, roughness:0.3}), camPivot, 0, 0, cw*0.7); lens.rotation.x = Math.PI/2;
-  var glass = mesh(new T.CircleGeometry(cw*0.26, 24), new T.MeshStandardMaterial({color:0x2a4b8f, metalness:0.9, roughness:0.05}), camPivot, 0, 0, cw*0.98);
-  [-1,1].forEach(function(sx){ mesh(new T.BoxGeometry(2.5, cw*1.3, cw*1.1), tpu, camG, sx*(cw/2+1.6), cy, bodyL/2 - cw*0.45); });
+  mesh(new T.CircleGeometry(cw*0.26, 24), new T.MeshStandardMaterial({color:0x2a4b8f, metalness:0.9, roughness:0.05}), camPivot, 0, 0, cw*0.98);
+  [-1,1].forEach(function(sx){ mesh(new T.BoxGeometry(2.5, cw*1.2, cw), tpu, camG, sx*(Math.max(cw, F.camW[0])/2 + 1.4), cy, bodyL/2 - cw*0.4); });
 
-  /* Video transmitter and antenna */
-  var vtx = grp(R*0.4 + 35);
-  if (V.digital){
-    mesh(new T.BoxGeometry(bp.stack*0.9, 9, bp.stack*0.9), new T.MeshStandardMaterial({color:0x3a3f47, metalness:0.6, roughness:0.35}), vtx, 0, topY + 6, -bodyL*0.08);
-    for (var f=0; f<6; f++) mesh(new T.BoxGeometry(bp.stack*0.8, 2, 1), alu, vtx, 0, topY + 11, -bodyL*0.08 - bp.stack*0.3 + f*bp.stack*0.12);
-    [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(1.6,1.6,38,10), dark, vtx, sx*(bodyW/2 - 2), topY + 18, -bodyL/2 + 2); a.rotation.z = sx*0.5; a.rotation.x = -0.35; });
-  } else {
-    mesh(new T.BoxGeometry(20, 3, 20), pcb, vtx, 0, fcY + 6, -bodyL*0.2);
-    var mast = mesh(new T.CylinderGeometry(1.4,1.4,34,10), dark, vtx, 0, topY + 15, -bodyL/2 - 2); mast.rotation.x = -0.45;
-    var capTip = mesh(new T.CylinderGeometry(6,6,10,20), new T.MeshStandardMaterial({color:0xd93a3a, roughness:0.4}), vtx, 0, topY + 30, -bodyL/2 - 10); capTip.rotation.x = -0.45;
-  }
-  /* Receiver antennas in a T on the back */
-  var rx = grp(R*0.4 + 30);
-  [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(0.9,0.9,30,8), new T.MeshStandardMaterial({color:0x2a2f36}), rx, sx*(bodyW/2 + 10), t + 2, -bodyL/2 + 3); a.rotation.z = Math.PI/2; a.rotation.y = sx*0.25; });
-  /* GPS */
-  if (bp.gps){
-    var gps = grp(R*0.5 + 45); bp3.gpsG = gps;
-    mesh(new T.BoxGeometry(18, 5, 18), new T.MeshStandardMaterial({color:0x2c3138, roughness:0.5}), gps, 0, topY + 14, -bodyL/2 + 10);
-    mesh(new T.BoxGeometry(14, 1, 14), new T.MeshStandardMaterial({color:0xc9a227, metalness:0.6, roughness:0.4}), gps, 0, topY + 17, -bodyL/2 + 10);
-    mesh(new T.CylinderGeometry(1.2, 1.2, 10, 8), tpu, gps, 0, topY + 7, -bodyL/2 + 10);
-  }
-
-  /* Battery on top, with strap */
-  var batG = grp(R*0.8 + 70);
-  var cellsN = bp.cells, batW, batH, batL;
-  if (bp.chem==='lipo'){
-    var mah = parseInt(bp.pack,10), vol = (cellsN*3.7*mah/1000/0.14)/2.0*1000;
-    batW = Math.max(12, Math.min(bodyW*1.1, Math.cbrt(vol)*0.95)); batH = Math.max(6, cellsN*Math.max(3.5, Math.sqrt(mah)/7)); batL = Math.max(20, vol/(batW*batH));
-    var pack = mesh(new T.BoxGeometry(batW, batH, batL), new T.MeshStandardMaterial({color:0x272b33, roughness:0.55}), batG, 0, topY + 3 + batH/2, -bodyL*0.04);
-    var lab = mesh(new T.BoxGeometry(batW+0.2, batH*0.55, batL*0.6), new T.MeshStandardMaterial({color:0xB8F13A, roughness:0.6}), batG, 0, topY + 3 + batH/2, -bodyL*0.04);
-  } else {
-    var L = BP_LIION[bp.pack], cd = L.cell==='21700'?21:18, ch = L.cell==='21700'?70:65, n = cellsN*L.p;
-    var cols = cellsN<=3 ? n : Math.ceil(n/2), rows = Math.ceil(n/cols);
-    batW = cols*cd; batH = rows*cd; batL = ch;
-    var cellMat = new T.MeshStandardMaterial({color:0x2f6fd6, roughness:0.45});
-    for (var ci=0; ci<n; ci++){ var cx = (ci%cols - (cols-1)/2)*cd, cyy = Math.floor(ci/cols)*cd; var cyl = mesh(new T.CylinderGeometry(cd/2-0.4, cd/2-0.4, ch, 20), cellMat, batG, cx, topY + 3 + cd/2 + cyy, -bodyL*0.04); cyl.rotation.x = Math.PI/2; }
-    mesh(new T.BoxGeometry(batW+1, 1.2, ch*0.92), new T.MeshStandardMaterial({color:0xdfe3ea, metalness:0.6, roughness:0.3}), batG, 0, topY + 3 + batH + 0.6, -bodyL*0.04);
-  }
-  [-1,1].forEach(function(sz){ mesh(new T.BoxGeometry(batW + 3, batH + 6, 10), new T.MeshStandardMaterial({color:0x111111, roughness:0.9}), batG, 0, topY + 3 + batH/2, -bodyL*0.04 + sz*batL*0.22); });
-  mesh(new T.BoxGeometry(batW*0.9, 2, batL*0.9), new T.MeshStandardMaterial({color:0x2a2e35, roughness:0.95}), batG, 0, topY + 2, -bodyL*0.04);
-
-  /* Action camera */
-  var act = BP_ACTION[bp.action];
-  if (act.g){
-    var ac = grp(R*0.8 + 105, 10);
-    var aw = act.g>=150?62:act.g>=35?44:38, ah = act.g>=150?44:28, ad = act.g>=150?33:act.g>=35?22:24, ay = topY + 3 + batH + ah/2 + 3;
-    var acam = mesh(new T.BoxGeometry(aw, ah, ad), new T.MeshStandardMaterial({color:0x2c3036, roughness:0.6}), ac, 0, ay, bodyL*0.05);
-    acam.rotation.x = -0.25;
-    var al = mesh(new T.CylinderGeometry(ah*0.28, ah*0.3, 6, 24), new T.MeshStandardMaterial({color:0x111111, roughness:0.2}), ac, aw*0.18, ay + 2, bodyL*0.05 + ad/2 + 2); al.rotation.x = Math.PI/2 - 0.25;
-    mesh(new T.BoxGeometry(aw*0.5, 6, ad*0.8), tpu, ac, 0, topY + 3 + batH + 2, bodyL*0.05);
-  }
-
-  /* Motors and props */
-  var motorsG = grp(R*0.35 + 10), propsG = grp(R*0.7 + 30), bgeos = {};
-  var baseH = Math.max(2, M.sh*0.45), bellH = M.sh + 4.5, bellR = M.dia/2 + 2.5;
-  mp.forEach(function(p, i){
-    var y0 = t;
-    mesh(new T.CylinderGeometry(bellR*0.92, bellR, baseH, 32), dark, motorsG, p[0], y0 + baseH/2, p[1]);
-    var bell = mesh(new T.CylinderGeometry(bellR, bellR, bellH, 40), mcol, motorsG, p[0], y0 + baseH + bellH/2, p[1]);
-    for (var s=0; s<6; s++){ var a = s/6*Math.PI*2; mesh(new T.BoxGeometry(bellR*0.5, bellH*0.5, 0.6), copper, motorsG, p[0] + Math.cos(a)*(bellR+0.05), y0 + baseH + bellH*0.45, p[1] + Math.sin(a)*(bellR+0.05)).rotation.y = -a + Math.PI/2; }
-    mesh(new T.CylinderGeometry(bellR*0.98, bellR*0.98, 0.8, 40), new T.MeshStandardMaterial({color:0x0f1114, metalness:0.5, roughness:0.4}), motorsG, p[0], y0 + baseH + bellH + 0.2, p[1]);
-    for (var h=0; h<4; h++){ var a2 = h/4*Math.PI*2 + Math.PI/4; mesh(new T.CylinderGeometry(0.9, 0.9, 1, 8), alu, motorsG, p[0] + Math.cos(a2)*bellR*0.55, y0 + baseH + bellH + 0.7, p[1] + Math.sin(a2)*bellR*0.55); }
-    var hubY = y0 + baseH + bellH + 1.2;
-    var pg = new T.Group(); pg.position.set(p[0], hubY, p[1]); pg.userData.dir = dirs[i]; propsG.add(pg); bp3.propObjs.push(pg);
-    mesh(new T.CylinderGeometry(Math.max(3, M.dia*0.24), Math.max(3, M.dia*0.24), Math.max(4, R*0.06), 24), propMat, pg, 0, 1.5, 0);
-    if (!bgeos[dirs[i]]) bgeos[dirs[i]] = bpBladeGeo(T, R, Math.max(3, M.dia*0.24), bp.pitch, bp.pshape, dirs[i]);
-    for (var b=0; b<bp.blades; b++){
-      var bl = new T.Mesh(bgeos[dirs[i]], propMat); bl.rotation.y = b/bp.blades*Math.PI*2; bl.position.y = 1.5; pg.add(bl);
+  /* video transmitter */
+  var vtxG = grp('vtx', R*0.5 + 35);
+  if (!D.vtx.builtin){
+    var V = D.vtx;
+    if (V.sys!=='analog'){
+      var vz = V.mnt==='rear' ? -bodyL/2 + 16 : -bodyL*0.1, vy = V.mnt==='rear' ? t + V.h/2 + 1 : y + V.h/2, vs = V.sys==='hd' ? 26 : 18;
+      mesh(new T.BoxGeometry(vs, V.h, vs), new T.MeshStandardMaterial({color:0x3a3f47, metalness:0.6, roughness:0.35}), vtxG, 0, vy, vz);
+      for (var f=0; f<5; f++) mesh(new T.BoxGeometry(vs*0.85, 1.5, 1), alu, vtxG, 0, vy + V.h/2 + 0.6, vz - vs*0.3 + f*vs*0.15);
+      [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(1.4,1.4,32,10), dark, vtxG, sx*(bodyW/2 - 2), topY + 14, -bodyL/2 + 2); a.rotation.z = sx*0.5; a.rotation.x = -0.35; });
+    } else {
+      if (D.vtxInStack) mesh(new T.BoxGeometry(22, V.h, 22), pcb, vtxG, 0, y + V.h/2, -2);
+      else mesh(new T.BoxGeometry(14, V.h, 18), pcb, vtxG, 0, t + 3, -bodyL/2 + 10);
+      var mast = mesh(new T.CylinderGeometry(1.3,1.3,30,10), dark, vtxG, 0, topY + 12, -bodyL/2 - 2); mast.rotation.x = -0.45;
+      var capTip = mesh(new T.CylinderGeometry(5.5,5.5,9,20), new T.MeshStandardMaterial({color:0xd93a3a, roughness:0.4}), vtxG, 0, topY + 26, -bodyL/2 - 9); capTip.rotation.x = -0.45;
     }
-    var nut = mesh(new T.CylinderGeometry(Math.max(2.2, M.dia*0.13), Math.max(2.2, M.dia*0.13), 3.5, 6), alu, pg, 0, Math.max(4, R*0.06) + 2.5, 0);
+  } else {
+    var wa = mesh(new T.CylinderGeometry(0.6,0.6,22,8), dark, vtxG, 0, t + 12, -bodyL/2 - 3); wa.rotation.x = -0.7;
+  }
+  /* receiver antennas */
+  var rxG = grp('rx', R*0.4 + 30);
+  if (D.rx.band==='900 MHz'){ [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(0.9,0.9,70,8), new T.MeshStandardMaterial({color:0x2a2f36}), rxG, sx*(bodyW/2 + 4), t + 1, -bodyL/2 - 20); a.rotation.x = Math.PI/2 - 0.2; a.rotation.z = sx*0.5; }); }
+  else { var arms = whoop ? 12 : 30; [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(0.8,0.8,arms,8), new T.MeshStandardMaterial({color:0x2a2f36}), rxG, sx*(bodyW/2 + arms/3), t + 2, -bodyL/2 + 3); a.rotation.z = Math.PI/2; a.rotation.y = sx*0.25; }); }
+  /* GPS on a mast at the back */
+  if (!D.gps.none){
+    var gpsG = grp('gps', R*0.6 + 50), gsz = D.gps.size;
+    mesh(new T.CylinderGeometry(1.2,1.2,10,8), tpu, gpsG, 0, deck + 5, -bodyL/2 + 2);
+    mesh(new T.BoxGeometry(gsz, 4, gsz), new T.MeshStandardMaterial({color:0x2c3138, roughness:0.5}), gpsG, 0, deck + 12, -bodyL/2 + 2);
+    mesh(new T.BoxGeometry(gsz*0.75, 1, gsz*0.75), new T.MeshStandardMaterial({color:0xc9a227, metalness:0.6, roughness:0.4}), gpsG, 0, deck + 14.5, -bodyL/2 + 2);
+  }
+
+  /* action camera on a printed mount at the front of the top plate, battery behind it */
+  var A = D.act, actD = 0, batZ = plateZ;
+  if (!A.none && !whoop){
+    var acG = grp('act', R*1.0 + 110, 15), aw = A.dims[0], ah = A.dims[1], ad = A.dims[2];
+    var mountH = 7, acZ = topFront - ad/2 + 4, acY = deck + mountH + ah/2;
+    mesh(new T.BoxGeometry(Math.min(bodyW, aw*0.7), mountH, ad*0.9), tpu, acG, 0, deck + mountH/2, acZ);
+    var tilt = new T.Group(); tilt.position.set(0, acY, acZ); tilt.rotation.x = -0.2; acG.add(tilt);
+    mesh(new T.BoxGeometry(aw, ah, ad), new T.MeshStandardMaterial({color:0x2c3036, roughness:0.6}), tilt);
+    var al = mesh(new T.CylinderGeometry(ah*0.27, ah*0.29, 6, 24), new T.MeshStandardMaterial({color:0x111111, roughness:0.2}), tilt, aw*0.2, ah*0.05, ad/2 + 3); al.rotation.x = Math.PI/2;
+    mesh(new T.CircleGeometry(ah*0.2, 24), new T.MeshStandardMaterial({color:0x2a4b8f, metalness:0.9, roughness:0.05}), tilt, aw*0.2, ah*0.05, ad/2 + 6.1);
+    actD = ad + 6;
+  }
+
+  /* battery */
+  var batG = grp('bat', F.bat==='bottom' ? -(R*0.6 + 30) : R*1.0 + 75), bd = D.bat.dims, bL = bd[0], bW = bd[1], bH = bd[2];
+  var bY, bZ;
+  if (F.bat==='bottom'){ bY = -bH/2 - 1; bZ = -2; }
+  else { bY = deck + 2 + bH/2; bZ = actD ? (topFront - actD - bL/2 - 2) : plateZ; }
+  if (D.bat.chem==='lipo'){
+    mesh(new T.BoxGeometry(bW, bH, bL), new T.MeshStandardMaterial({color:0x272b33, roughness:0.55}), batG, 0, bY, bZ);
+    mesh(new T.BoxGeometry(bW + 0.2, bH*0.5, bL*0.6), new T.MeshStandardMaterial({color:0xB8F13A, roughness:0.6}), batG, 0, bY, bZ);
+  } else {
+    var cd = D.bat.cell==='21700' ? 21 : 18, n = D.bat.cells*D.bat.p, cols = Math.max(1, Math.round(bW/cd)), rows = Math.ceil(n/cols), cellMat = new T.MeshStandardMaterial({color:0x2f6fd6, roughness:0.45});
+    for (var ci=0; ci<n; ci++){ var cyl = mesh(new T.CylinderGeometry(cd/2-0.4, cd/2-0.4, bL - 2, 20), cellMat, batG, (ci%cols - (cols-1)/2)*cd, bY - bH/2 + cd/2 + Math.floor(ci/cols)*cd, bZ); cyl.rotation.x = Math.PI/2; }
+    mesh(new T.BoxGeometry(cols*cd + 1, 1.2, bL*0.9), new T.MeshStandardMaterial({color:0xdfe3ea, metalness:0.6, roughness:0.3}), batG, 0, bY - bH/2 + rows*cd + 0.6, bZ);
+  }
+  [-1,1].forEach(function(sz){ var st = mesh(new T.BoxGeometry(bW + 3, bH + (F.bat==='bottom' ? 4 : 6), 9), new T.MeshStandardMaterial({color:0x111111, roughness:0.9}), batG, 0, bY + (F.bat==='bottom' ? 2 : -1), bZ + sz*bL*0.22); });
+  if (F.bat!=='bottom') mesh(new T.BoxGeometry(bW*0.9, 2, bL*0.9), new T.MeshStandardMaterial({color:0x2a2e35, roughness:0.95}), batG, 0, deck + 1, bZ);
+
+  /* motors and props */
+  var motorsG = grp('motor', R*0.35 + 10), propsG = grp('prop', R*0.7 + 30), bgeos = {};
+  var baseH = Math.max(1.2, M.sh*0.45), bellH = M.sh + (whoop ? 2.5 : 4.5), bellR = M.dia/2 + (whoop ? 1.2 : 2.5);
+  mp.forEach(function(p, i){
+    mesh(new T.CylinderGeometry(bellR*0.92, bellR, baseH, 32), dark, motorsG, p[0], t + baseH/2, p[1]);
+    mesh(new T.CylinderGeometry(bellR, bellR, bellH, 40), mcol, motorsG, p[0], t + baseH + bellH/2, p[1]);
+    for (var s=0; s<6; s++){ var a = s/6*Math.PI*2; mesh(new T.BoxGeometry(bellR*0.5, bellH*0.5, 0.6), copper, motorsG, p[0] + Math.cos(a)*(bellR+0.05), t + baseH + bellH*0.45, p[1] + Math.sin(a)*(bellR+0.05)).rotation.y = -a + Math.PI/2; }
+    mesh(new T.CylinderGeometry(bellR*0.98, bellR*0.98, 0.8, 40), new T.MeshStandardMaterial({color:0x0f1114, metalness:0.5, roughness:0.4}), motorsG, p[0], t + baseH + bellH + 0.2, p[1]);
+    var hubY = t + baseH + bellH + 1.2, pg = new T.Group(); pg.position.set(p[0], hubY, p[1]); pg.userData.dir = dirs[i]; propsG.add(pg); bp3.propObjs.push(pg);
+    var hubR = Math.max(whoop ? 2 : 3, M.dia*0.24), hubH = Math.max(whoop ? 2.5 : 4, R*0.06);
+    mesh(new T.CylinderGeometry(hubR, hubR, hubH, 24), propMat, pg, 0, 1.5, 0);
+    if (!bgeos[dirs[i]]) bgeos[dirs[i]] = bpBladeGeo(T, R, hubR, Pp.pitch, Pp.shape, dirs[i]);
+    for (var b=0; b<Pp.blades; b++){ var bl = new T.Mesh(bgeos[dirs[i]], propMat); bl.rotation.y = b/Pp.blades*Math.PI*2; bl.position.y = 1.5; pg.add(bl); }
+    if (Mp.shaft==='M5') mesh(new T.CylinderGeometry(Math.max(2.2, M.dia*0.13), Math.max(2.2, M.dia*0.13), 3.5, 6), alu, pg, 0, hubH + 2.5, 0);
     pg.visible = bp3.props;
   });
 
-  /* Labels */
-  bp3.labelObjs = [];
-  if (bp3.labels){
-    var L2 = [ ['Frame', frame, mp[3][0]*0.5, t+6, mp[3][1]*0.5], ['Motor '+bp.motor, motorsG, mp[1][0], t + baseH + bellH + 12, mp[1][1]], ['Props', propsG, mp[0][0] - R*0.6, t + baseH + bellH + 16, mp[0][1]],
-      ['Camera', camG, 0, cy + cw, bodyL/2 + 10], ['Stack '+bp.stack+'×'+bp.stack, stack, bodyW*0.9, fcY + 4, 0], [V.digital ? 'Digital VTX' : 'VTX + antenna', vtx, 0, topY + 40, -bodyL/2 - 14], ['Battery', batG, 0, topY + batH + 20, -bodyL*0.04] ];
-    if (bp.gps && bp3.gpsG) L2.push(['GPS', bp3.gpsG, 0, topY + 30, -bodyL/2 + 10]);
-    L2.forEach(function(l){ var s = bpLabel(l[0]); s.position.set(l[2], l[3], l[4]); var sc = Math.max(70, wb*0.55); s.scale.set(sc, sc*96/512, 1); l[1].add(s); });
+  /* focus: ghost everything except the part being looked at */
+  if (bp3.focus){
+    root.children.forEach(function(g){ if (g.userData.cat===bp3.focus) return; g.traverse(function(o){ if (o.isMesh) o.material = bp3.ghost; }); });
   }
-  var span = Math.max(wb*1.05 + R*1.2, 120);
-  bp3.dist = span*1.85;
-  var sh = document.createElement('canvas'); sh.width = sh.height = 128; var sg = sh.getContext('2d'); var rg = sg.createRadialGradient(64,64,0,64,64,64); rg.addColorStop(0,'rgba(0,0,0,0.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); sg.fillStyle = rg; sg.fillRect(0,0,128,128);
-  var shadow = new T.Mesh(new T.PlaneGeometry(wb*1.5, wb*1.5), new T.MeshBasicMaterial({map:new T.CanvasTexture(sh), transparent:true, depthWrite:false})); shadow.rotation.x = -Math.PI/2; shadow.position.y = -6; root.add(shadow);
-  root.position.y = -(topY)*0.6;
+  /* labels */
+  if (bp3.labels){
+    var sc = Math.max(70, wb*0.55);
+    [['Frame', frame, mp[3][0]*0.5, t+6, mp[3][1]*0.5], ['Motor '+Mp.st, motorsG, mp[1][0], t + baseH + bellH + 12, mp[1][1]], ['Props', propsG, mp[0][0] - R*0.6, t + baseH + bellH + 16, mp[0][1]], ['Camera', camG, 0, cy + cw, bodyL/2 + 10], [D.fc.aio ? 'AIO board' : 'Flight controller', fcG, bodyW*0.9, fcY + 4, 0], ['Battery', batG, 0, F.bat==='bottom' ? bY - bH : bY + bH/2 + 14, bZ]].forEach(function(l){
+      var s = bpLabel(l[0]); s.position.set(l[2], l[3], l[4]); s.scale.set(sc, sc*96/512, 1); l[1].add(s);
+    });
+  }
+  bp3.dist = Math.max(wb*1.05 + R*1.2, 110)*1.85;
+  root.position.y = -topY*0.6;
 }
 
 function bpCopy(btn){
-  var r = bpCalc(), lines = ['KamiFPV build plan: '+document.getElementById('bp-title').textContent, ''];
-  r.parts.forEach(function(p){ lines.push('- '+p[0]+': '+p[1]+' (~'+p[2]+' g)'); });
-  lines.push('', 'All-up weight: ~'+r.auw+' g', 'Thrust to weight: ~'+r.twr.toFixed(1)+':1', 'Flight time: ~'+(r.minutes<10?r.minutes.toFixed(1):Math.round(r.minutes))+' min ('+(bp.flying==='cruise'?'cruising':'freestyle')+')');
-  var txt = lines.join('\n');
-  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Copy parts list'; },1500); }, function(){ btn.textContent='Copy failed'; }); } catch(e){ btn.textContent='Copy failed'; }
+  var R = bpEval(bp.parts), lines = ['KamiFPV build plan', ''];
+  BP_CATS.forEach(function(c){ var it = R.D[c.k]; if (it.none) return; lines.push('- '+c.label+(c.qty?' ×'+c.qty:'')+': '+it.name+(it.g ? ' (~'+Math.round(it.g*(c.qty||1)*10)/10+' g)' : '')); });
+  lines.push('', 'All-up weight: ~'+R.auw+' g', 'Thrust to weight: ~'+R.twr.toFixed(1)+':1', 'Flight time: ~'+bpFmtMin(R.minutes)+' min ('+(bp.flying==='cruise'?'cruising':'freestyle')+')');
+  var probs = R.checks.filter(function(c){ return c.level!=='ok'; });
+  if (probs.length){ lines.push('', 'To check:'); probs.forEach(function(c){ lines.push('- '+c.title); }); }
+  try { navigator.clipboard.writeText(lines.join('\n')).then(function(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Copy parts list'; },1500); }, function(){ btn.textContent='Copy failed'; }); } catch(e){ btn.textContent='Copy failed'; }
 }
 
 (function(){
-  document.getElementById('bp-motor').addEventListener('change', function(e){ bp.motor = e.target.value; bp.kv = BP_MOTORS[bp.motor].kvs[0]; bpRender(); });
-  document.getElementById('bp-pitch').addEventListener('input', function(e){ var v = parseFloat(e.target.value); if (v>=0.5 && v<=8){ bp.pitch = v; bpRender(); } });
-  document.getElementById('bp-video').addEventListener('change', function(e){ bpSet('video', e.target.value); });
-  document.getElementById('bp-tilt').addEventListener('input', function(e){ bp.tilt = +e.target.value; document.getElementById('bp-tiltv').textContent = bp.tilt+'°'; save('bp', bp); if (bp3.ready) bpBuild(); });
-  document.getElementById('bp-action').addEventListener('change', function(e){ bpSet('action', e.target.value); });
-  document.getElementById('bp-pack').addEventListener('change', function(e){ bpSet('pack', e.target.value); });
   function tog(id, key, after){ document.getElementById(id).addEventListener('click', function(e){ bp3[key] = !bp3[key]; e.currentTarget.setAttribute('aria-pressed', bp3[key]?'true':'false'); if (after) after(); }); }
   tog('bp-spinbtn', 'spin');
   tog('bp-propbtn', 'props', function(){ if (bp3.propObjs) bp3.propObjs.forEach(function(o){ o.visible = bp3.props; }); });
-  tog('bp-labelbtn', 'labels', function(){ if (bp3.ready) bpBuild(); });
+  tog('bp-labelbtn', 'labels', function(){ bpRender(); });
   document.getElementById('bp-explode').addEventListener('click', function(e){ bp3.exTarget = bp3.exTarget ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', bp3.exTarget ? 'true':'false'); });
   document.getElementById('bp-view-iso').addEventListener('click', function(){ bp3.rx=0.55; bp3.ry=-0.7; bp3.zoom=1; bp3.auto=true; });
   document.getElementById('bp-view-top').addEventListener('click', function(){ bp3.rx=1.5; bp3.ry=0; bp3.zoom=1; bp3.auto=false; });
   document.getElementById('bp-view-front').addEventListener('click', function(){ bp3.rx=0.12; bp3.ry=0; bp3.zoom=1; bp3.auto=false; });
   document.getElementById('bp-view-side').addEventListener('click', function(){ bp3.rx=0.12; bp3.ry=-Math.PI/2; bp3.zoom=1; bp3.auto=false; });
   document.getElementById('bp-copy').addEventListener('click', function(e){ bpCopy(e.currentTarget); });
-  document.getElementById('bp-reset').addEventListener('click', function(){ bp = bpDefaults(bp.size); bpRender(); });
   bpRender();
 })();
 </script>
