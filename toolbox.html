@@ -118,6 +118,15 @@ details.bpsec summary::-webkit-details-marker{display:none}
 details.bpsec summary::after{content:"+";font-size:22px;color:var(--accent)}
 details.bpsec[open] summary::after{content:"−"}
 details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px}
+.bpcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bpcard{display:flex;flex-direction:column;align-items:center;gap:2px;width:auto;min-width:0;box-sizing:border-box;margin:0;padding:8px 6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:center}
+.bpcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:#1c2414}
+.bpcard-pic{display:block;width:100%;max-width:96px;aspect-ratio:1}
+.bpcard-pic svg{display:block;width:100%;height:100%}
+.bpcard-t{font-weight:700;font-size:14px}
+.bpcard-s{font-size:12px;color:var(--muted);line-height:1.25}
+.bpdiag{background:#0f1318;border:1px solid var(--line);border-radius:14px;padding:6px}
+.bpdiag svg{display:block;width:100%;height:auto}
 .wrapgrid{display:flex;flex-wrap:wrap;gap:6px}
 .wrapgrid .pill{flex:1 1 auto;min-width:64px;width:auto;box-sizing:border-box}
 .tbphoto{position:relative;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/7;background:#1a1f27}
@@ -446,16 +455,21 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
         <div><label for="bp-motor" class="label" style="display:block">Motor size (stator)</label><select id="bp-motor"></select></div>
         <div><div class="label">KV</div><div class="wrapgrid" id="bp-kv"></div></div>
         <div><div class="label">Motor color</div><div class="wrapgrid" id="bp-mcol"></div></div>
-        <div><div class="label">Prop blades</div><div class="wrapgrid" id="bp-blades"></div></div>
-        <div><label for="bp-pitch" class="label" style="display:block">Prop pitch (inches)</label><input type="number" id="bp-pitch" inputmode="decimal" min="0.5" max="8" step="0.1"></div>
+        <div><div class="label">Prop shape</div><div class="bpcards" id="bp-shape"></div></div>
+        <div><div class="label">Blades</div><div class="bpcards" id="bp-blades"></div></div>
+        <div><div class="label">Common pitches for this size</div><div class="wrapgrid" id="bp-pitchp"></div></div>
+        <div><label for="bp-pitch" class="label" style="display:block">Or type a pitch (inches)</label><input type="number" id="bp-pitch" inputmode="decimal" min="0.5" max="8" step="0.1"></div>
         <div><div class="label">Prop color</div><div class="wrapgrid" id="bp-pcol"></div></div>
       </div>
     </details>
     <details class="bpsec">
       <summary>Electronics</summary>
       <div class="in">
-        <div><div class="label">Stack size (mounting holes, mm)</div><div class="wrapgrid" id="bp-stack"></div></div>
+        <div><div class="label">Stack size (mounting holes, mm)</div><div class="bpcards" id="bp-stack"></div></div>
         <div><div class="label">ESC rating (per motor)</div><div class="wrapgrid" id="bp-esc"></div></div>
+        <div class="bpdiag" id="bp-fcsvg"></div>
+        <div class="bpdiag" id="bp-escsvg"></div>
+        <p class="sub" style="margin:0">Pad names and spots differ between boards. Always check your board's manual before soldering.</p>
       </div>
     </details>
     <details class="bpsec">
@@ -1695,6 +1709,176 @@ var LF_TIPS = ['Keep your radio on. If the link comes back, the telemetry shows 
 (function(){ var u=document.getElementById('lf-tips'); LF_TIPS.forEach(function(r){ var li=el('li'); li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8F13A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5L20 7"/></svg>'; li.appendChild(el('span',null,r)); u.appendChild(li); }); })();
 
 
+/* Build Planner: prop shapes and part diagrams */
+var BP_SHAPES = {
+  standard: { label:'Standard', sub:'All-round freestyle', a:0.07, b:0.15, span:0.6, sweep:0.10, round:0.82, thr:1.00, amp:1.00, eff:1.00 },
+  bull:     { label:'Bullnose', sub:'More grip, more amps', a:0.09, b:0.15, span:0.45, sweep:0.04, round:0.94, thr:1.05, amp:1.10, eff:0.95 },
+  slim:     { label:'Long range', sub:'Slim and efficient', a:0.055, b:0.11, span:0.6, sweep:0.14, round:0.80, thr:0.92, amp:0.85, eff:1.08 }
+};
+var BP_PITCHES = { '2':[1.6,2.0,2.4], '2.5':[1.6,1.9,2.5], '3':[2.0,3.0,3.5], '3.5':[2.5,3.0,3.5], '5':[3.0,3.6,4.3,5.0], '6':[3.0,3.5,4.0], '7':[3.0,3.5,4.0], '10':[4.5,5.0,6.0] };
+
+/* Chord as a fraction of the prop radius, u = 0 at hub, 1 at tip */
+function bpChord(u, shape){
+  var S = BP_SHAPES[shape] || BP_SHAPES.standard;
+  var c = S.a + S.b*Math.sin(Math.PI*(0.25 + S.span*u));
+  if (u > S.round){
+    var k = (u - S.round)/(1 - S.round);
+    var f = Math.sqrt(Math.max(0, 1 - k*k));
+    c *= shape==='bull' ? 0.55 + 0.45*f : f;
+  }
+  return c;
+}
+function bpSweep(u, shape){ var S = BP_SHAPES[shape] || BP_SHAPES.standard; return S.sweep*u*u; }
+function bpTwist(rmm, pitch){ return Math.min(0.95, Math.atan(pitch/(2*Math.PI*Math.max(0.1, rmm/25.4)))); }
+
+/* One lofted blade with an airfoil section and real pitch twist, lying along +X */
+function bpBladeGeo(T, R, hubR, pitch, shape, dir){
+  var N = 22, H = 9, ring = 2*H, pos = [], idx = [];
+  var L = [0, 0, -dir];
+  for (var i=0; i<=N; i++){
+    var u = i/N, r = hubR + (R - hubR)*u;
+    var c = Math.max(0.35, bpChord(u, shape)*R), th = bpTwist(r, pitch);
+    var tmax = Math.max(0.35, c*0.11)*(1 - 0.55*u), sw = bpSweep(u, shape)*R, cone = u*u*R*0.025;
+    var cs = Math.cos(th), sn = Math.sin(th);
+    for (var k=0; k<ring; k++){
+      var top = k < H, s = top ? k/(H-1) : (k-H)/(H-1);
+      var xp = top ? s : 1 - s;                  /* 0 at leading edge, 1 at trailing edge */
+      var xc = (0.5 - xp)*c;                       /* + toward leading edge */
+      var half = tmax*1.3*Math.sqrt(xp)*(1 - xp);
+      var camber = tmax*0.9*xp*(1 - xp);
+      var yt = camber + (top ? half : -half);
+      var along = xc*cs - yt*sn - sw;
+      var up = xc*sn + yt*cs + cone;
+      pos.push(r, up, along*L[2]);
+    }
+  }
+  for (var i2=0; i2<N; i2++) for (var k2=0; k2<ring; k2++){
+    var a = i2*ring + k2, b = i2*ring + (k2+1)%ring, c2 = a + ring, d = b + ring;
+    if (dir > 0) idx.push(a, c2, b, b, c2, d); else idx.push(a, b, c2, b, d, c2);
+  }
+  var tip = pos.length/3, last = N*ring, cx=0, cy=0, cz=0;
+  for (var k3=0; k3<ring; k3++){ cx += pos[(last+k3)*3]; cy += pos[(last+k3)*3+1]; cz += pos[(last+k3)*3+2]; }
+  pos.push(cx/ring, cy/ring, cz/ring);
+  for (var k4=0; k4<ring; k4++){ var p1 = last + k4, p2 = last + (k4+1)%ring; if (dir > 0) idx.push(p1, tip, p2); else idx.push(p1, p2, tip); }
+  var g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+/* Top-view prop drawing, used on the picker cards */
+function bpPropSVG(blades, shape, color, pitch){
+  var R = 52, hub = 8, out = '';
+  for (var b=0; b<blades; b++){
+    var ang = b*2*Math.PI/blades - Math.PI/2, ca = Math.cos(ang), sa = Math.sin(ang), le = [], te = [];
+    for (var i=0; i<=24; i++){
+      var u = i/24, r = hub + (R - hub)*u, rr = 63.5*(r/R);
+      var c = bpChord(u, shape)*R*Math.cos(bpTwist(rr, pitch)), sw = bpSweep(u, shape)*R;
+      var y1 = -c/2 + sw, y2 = c/2 + sw;
+      le.push([r*ca - y1*sa, r*sa + y1*ca]); te.push([r*ca - y2*sa, r*sa + y2*ca]);
+    }
+    var pts = le.concat(te.reverse()).map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ');
+    out += '<polygon points="'+pts+'" fill="'+color+'" fill-opacity="0.85" stroke="#EEF1F5" stroke-opacity="0.35" stroke-width="0.8" stroke-linejoin="round"/>';
+  }
+  out += '<circle r="'+(hub+2)+'" fill="'+color+'" stroke="#EEF1F5" stroke-opacity="0.4"/><circle r="3" fill="#0D1015"/>';
+  return '<svg viewBox="-60 -60 120 120" width="100%" height="100%" aria-hidden="true">'+out+'</svg>';
+}
+function bpStackSVG(size){
+  var k = 2.3, side = (size + 6)*k, h = size/2*k, out = '';
+  out += '<rect x="'+(-side/2)+'" y="'+(-side/2)+'" width="'+side+'" height="'+side+'" rx="6" fill="#151a21" stroke="#4a525e"/>';
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ out += '<circle cx="'+q[0]*h+'" cy="'+q[1]*h+'" r="3.6" fill="#0D1015" stroke="#B8F13A" stroke-width="1.5"/>'; });
+  out += '<rect x="-9" y="-9" width="18" height="18" rx="2" fill="#2b2f36"/>';
+  out += '<line x1="'+(-h)+'" y1="'+(h+10)+'" x2="'+h+'" y2="'+(h+10)+'" stroke="#9AA3AF" stroke-width="1"/>';
+  out += '<text x="0" y="'+(h+22)+'" text-anchor="middle" font-size="11" fill="#9AA3AF" font-family="JetBrains Mono, monospace">'+size+' mm</text>';
+  return '<svg viewBox="-60 -54 120 116" width="100%" height="100%" aria-hidden="true">'+out+'</svg>';
+}
+function bpCards(id, items, cur, onPick){
+  var g = document.getElementById(id); g.innerHTML = '';
+  items.forEach(function(it){
+    var b = el('button', 'bpcard'); b.setAttribute('aria-pressed', String(it.v)===String(cur) ? 'true' : 'false');
+    var pic = el('span', 'bpcard-pic'); pic.innerHTML = it.svg; b.appendChild(pic);
+    b.appendChild(el('span', 'bpcard-t', it.label));
+    if (it.sub) b.appendChild(el('span', 'bpcard-s', it.sub));
+    b.addEventListener('click', function(){ onPick(it.v); });
+    g.appendChild(b);
+  });
+}
+
+/* Flight controller and ESC diagrams */
+function bpSvgText(x, y, t, opt){
+  opt = opt || {};
+  return '<text x="'+x+'" y="'+y+'" font-size="'+(opt.size||13)+'" font-weight="'+(opt.w||500)+'" fill="'+(opt.fill||'#EEF1F5')+'" text-anchor="'+(opt.anchor||'start')+'" font-family="'+(opt.mono?'JetBrains Mono, monospace':'Inter, sans-serif')+'">'+t+'</text>';
+}
+function bpPads(x, y, names, vertical, on){
+  var out = '';
+  names.forEach(function(n, i){
+    var px = vertical ? x : x + i*24, py = vertical ? y + i*20 : y;
+    out += '<rect x="'+px+'" y="'+py+'" width="20" height="15" rx="3" fill="'+(on?'#d4a93c':'#6b5d35')+'"/>';
+    out += bpSvgText(px+10, py+11, n, {size:8.5, w:700, fill:'#1a1408', anchor:'middle', mono:true});
+  });
+  return out;
+}
+function bpCallout(pts, title, sub, on, up){
+  var col = on ? '#B8F13A' : '#5b6270', out = '', last = pts[pts.length-1];
+  out += '<polyline points="'+pts.map(function(p){ return p[0]+','+p[1]; }).join(' ')+'" stroke="'+col+'" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-dasharray="'+(on?'0':'4 3')+'"/>';
+  out += '<circle cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="3" fill="'+col+'"/>';
+  var ty = up ? last[1] - (sub ? 22 : 8) : last[1] + 16;
+  out += bpSvgText(last[0], ty, title, {size:12.5, w:700, fill: on ? '#EEF1F5' : '#7d8593', anchor:'middle'});
+  if (sub) out += bpSvgText(last[0], ty + 15, sub, {size:11, fill:'#9AA3AF', anchor:'middle'});
+  return out;
+}
+function bpBoard(cx, cy, s){
+  var x0 = cx - s/2, y0 = cy - s/2, out = '<rect x="'+x0+'" y="'+y0+'" width="'+s+'" height="'+s+'" rx="12" fill="#131820" stroke="#4a525e" stroke-width="1.5"/>';
+  out += '<path d="M'+cx+' '+(y0+12)+' l-7 10 h14 z" fill="#B8F13A"/>';
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ var hx = cx + q[0]*(s/2-14), hy = cy + q[1]*(s/2-14); out += '<circle cx="'+hx+'" cy="'+hy+'" r="8" fill="'+BP_COLORS[bp.tcol]+'"/><circle cx="'+hx+'" cy="'+hy+'" r="3.5" fill="#0D1015"/>'; });
+  return out;
+}
+function bpFcSVG(){
+  var dig = BP_VIDEO[bp.video].digital, cx = 180, cy = 200, s = 150, x0 = cx - s/2, y0 = cy - s/2, out = '';
+  out += bpSvgText(180, 22, 'Flight controller · '+bp.stack+'×'+bp.stack+' mm', {size:14, w:700, anchor:'middle'});
+  out += bpSvgText(180, 40, 'Top of the stack. Arrow points to the front.', {size:11, fill:'#9AA3AF', anchor:'middle'});
+  out += bpBoard(cx, cy, s);
+  out += '<rect x="'+(cx-22)+'" y="'+(cy-16)+'" width="44" height="44" rx="4" fill="#2b2f36" stroke="#59606b"/>' + bpSvgText(cx, cy+10, 'MCU', {size:11, w:700, anchor:'middle', fill:'#c7cdd6', mono:true});
+  out += '<rect x="'+(cx+28)+'" y="'+(cy-24)+'" width="16" height="16" rx="2" fill="#2b2f36" stroke="#59606b"/>';
+  out += '<rect x="'+(x0-6)+'" y="'+(cy-11)+'" width="16" height="22" rx="3" fill="#8f98a5"/>';
+  out += '<circle cx="'+(cx-34)+'" cy="'+(cy-4)+'" r="5" fill="#ddd"/>';
+  out += '<rect x="'+(cx-20)+'" y="'+(y0+s-18)+'" width="40" height="11" rx="2" fill="#e8e3d0"/>';
+  out += bpPads(cx-46, y0+28, ['5V','G','R2','T2'], false, true);
+  out += bpPads(x0+s-28, dig ? cy-30 : cy-6, dig ? ['9V','G','T1','R1'] : ['T1','R1'], true, true);
+  out += bpPads(x0+8, cy+20, ['CAM','VTX'], true, !dig);
+  out += bpPads(x0+32, y0+s-40, ['BZ','LED'], false, true);
+  out += bpPads(cx+24, y0+s-40, ['T4','R4'], false, bp.gps);
+  out += bpCallout([[60, cy], [x0-6, cy], [60, cy], [60, 106]], 'USB-C', 'Betaflight', true, true);
+  out += bpCallout([[cx+10, y0+28], [cx+10, 106]], 'Receiver', 'ELRS on UART2', true, true);
+  out += bpCallout([[x0+s-8, cy+2], [300, cy+2], [300, 106]], dig ? 'Digital air unit' : 'VTX control', dig ? '9V, G, UART1' : 'SmartAudio, T1', true, true);
+  out += bpCallout([[x0+18, cy+40], [60, cy+40], [60, 300]], dig ? 'CAM / VTX' : 'Camera + VTX', dig ? 'Not used' : 'Video in and out', !dig, false);
+  out += bpCallout([[x0+44, y0+s-25], [x0+44, 288], [cx-6, 288], [cx-6, 300]], 'Buzzer, LED', 'Optional', true, false);
+  out += bpCallout([[cx+36, y0+s-25], [cx+36, 284], [300, 284], [300, 300]], 'GPS', bp.gps ? 'UART4' : 'Not in this build', bp.gps, false);
+  return '<svg viewBox="0 0 360 346" width="100%" role="img" aria-label="Flight controller diagram">'+out+'</svg>';
+}
+function bpEscSVG(){
+  var cx = 180, cy = 196, s = 150, x0 = cx - s/2, y0 = cy - s/2, out = '';
+  out += bpSvgText(180, 22, bp.esc+' A 4-in-1 ESC · '+bp.stack+'×'+bp.stack+' mm', {size:14, w:700, anchor:'middle'});
+  out += bpSvgText(180, 40, 'Bottom of the stack. Betaflight motor order.', {size:11, fill:'#9AA3AF', anchor:'middle'});
+  out += bpBoard(cx, cy, s);
+  var motors = [ {t:'Motor 4', p:'front left', q:[-1,-1]}, {t:'Motor 2', p:'front right', q:[1,-1]}, {t:'Motor 3', p:'rear left', q:[-1,1]}, {t:'Motor 1', p:'rear right', q:[1,1]} ];
+  motors.forEach(function(m){
+    var px = cx + m.q[0]*(s/2-38), py = cy + m.q[1]*(s/2-38);
+    for (var f=0; f<6; f++) out += '<rect x="'+(px - 13 + (f%3)*9)+'" y="'+(py - 9 + Math.floor(f/3)*10)+'" width="7" height="8" rx="1" fill="#24282f" stroke="#3b414b"/>';
+    var padX = m.q[0] < 0 ? x0 + 5 : x0 + s - 17, padY = cy + m.q[1]*(s/2-48) - 21;
+    for (var p=0; p<3; p++) out += '<rect x="'+padX+'" y="'+(padY + p*15)+'" width="12" height="12" rx="2" fill="#d4a93c"/>';
+    var lx = m.q[0] < 0 ? 52 : 308, ly = m.q[1] < 0 ? 106 : 296, my = padY + 21;
+    out += bpCallout([[padX + (m.q[0] < 0 ? 0 : 12), my], [lx, my], [lx, ly]], m.t, m.p, true, m.q[1] < 0);
+  });
+  out += '<rect x="'+(cx-13)+'" y="'+(cy-13)+'" width="26" height="26" rx="3" fill="#2b2f36" stroke="#59606b"/>' + bpSvgText(cx, cy+4, 'ESC', {size:9, w:700, anchor:'middle', fill:'#c7cdd6', mono:true});
+  out += '<rect x="'+(cx-20)+'" y="'+(y0+28)+'" width="40" height="11" rx="2" fill="#e8e3d0"/>';
+  out += '<rect x="'+(cx+20)+'" y="'+(cy+18)+'" width="18" height="10" rx="1" fill="#8f98a5"/>';
+  out += '<rect x="'+(cx-34)+'" y="'+(y0+s-28)+'" width="30" height="20" rx="3" fill="#d93a3a"/>' + bpSvgText(cx-19, y0+s-13, '+', {size:14, w:800, anchor:'middle', fill:'#fff'});
+  out += '<rect x="'+(cx+4)+'" y="'+(y0+s-28)+'" width="30" height="20" rx="3" fill="#2a2e35" stroke="#59606b"/>' + bpSvgText(cx+19, y0+s-13, '−', {size:14, w:800, anchor:'middle', fill:'#fff'});
+  out += '<rect x="'+(cx-9)+'" y="'+(y0+s+4)+'" width="18" height="26" rx="9" fill="#2b6cb0"/>';
+  out += bpCallout([[cx, y0+34], [cx, 106]], '8-pin plug', 'To flight controller', true, true);
+  out += bpSvgText(cx, y0+s+46, 'Battery pads', {size:12.5, w:700, anchor:'middle'}) + bpSvgText(cx, y0+s+61, 'Add a low-ESR capacitor', {size:11, fill:'#9AA3AF', anchor:'middle'});
+  return '<svg viewBox="0 0 360 342" width="100%" role="img" aria-label="4-in-1 ESC diagram">'+out+'</svg>';
+}
 /* 3D Build Planner */
 var BP_SIZES = {
   '2':   { label:'2"',   wb:90,  t:2,   so:12, frameG:16,  eff:3.0, styles:['x','stretch'], mounts:[9],     stacks:[20],         def:{style:'x', motor:'1103', kv:8000, blades:3, pitch:1.6, stack:20, esc:20, video:'nano', tilt:20, chem:'lipo', cells:2, pack:'450'} },
@@ -1734,7 +1918,7 @@ function bpDefaults(size){
   var d = BP_SIZES[size].def;
   return { size:size, style:d.style, motor:d.motor, kv:d.kv, blades:d.blades, pitch:d.pitch, stack:d.stack, esc:d.esc, video:d.video, tilt:d.tilt,
     gps: size==='7'||size==='10', action: size==='5'||size==='6' ? 'naked' : 'none', chem:d.chem, cells:d.cells, pack:d.pack,
-    flying: (size==='7'||size==='10') ? 'cruise' : 'freestyle', mcol: bp ? bp.mcol : 'black', pcol: bp ? bp.pcol : 'red', tcol: bp ? bp.tcol : 'lime' };
+    flying: (size==='7'||size==='10') ? 'cruise' : 'freestyle', pshape: (size==='7'||size==='10') ? 'slim' : 'standard', mcol: bp ? bp.mcol : 'black', pcol: bp ? bp.pcol : 'red', tcol: bp ? bp.tcol : 'lime' };
 }
 if (!bp || !BP_SIZES[bp.size]) bp = bpDefaults('5');
 var bp3 = { started:false, ready:false, spin:true, props:true, labels:false, explode:0, exTarget:0 };
@@ -1756,9 +1940,11 @@ function bpCalc(){
   var auw = dry + batG;
   var vScale = (bp.kv*bp.cells)/(M.nom.kv*M.nom.c);
   var thrScale = Math.max(0.3, Math.min(1.8, vScale*vScale)) * Math.max(0.4, Math.min(1.6, Math.pow(prop/M.nom.p, 2))) * (bp.blades===2?0.85:bp.blades===4?1.08:1);
+  var SH = BP_SHAPES[bp.pshape] || BP_SHAPES.standard;
+  thrScale *= SH.thr;
   var thrust = M.nom.thr * thrScale, twr = thrust*4/auw;
-  var estA = M.amps * Math.max(0.4, Math.min(2, Math.pow(thrScale, 1.5)));
-  var hoverW = auw / S.eff, mult = bp.flying==='cruise' ? 1.3 : 2.2;
+  var estA = M.amps * Math.max(0.4, Math.min(2, Math.pow(thrScale, 1.5))) * SH.amp;
+  var hoverW = auw / (S.eff*SH.eff), mult = bp.flying==='cruise' ? 1.3 : 2.2;
   var usable = wh * (bp.chem==='lipo' ? 0.8 : 0.85);
   var minutes = usable / (hoverW*mult) * 60;
   var mach = bp.kv*bp.cells*3.7*0.85*Math.PI*prop*0.0254/60/343;
@@ -1792,7 +1978,7 @@ function bpCalc(){
   var parts = [
     ['Frame', S.label+' '+BP_STYLES[bp.style]+' frame', frameG],
     ['Motors ×4', bp.motor+' '+bp.kv+'KV', motorsG],
-    ['Props ×4', S.label+' '+bp.pitch+'" pitch, '+bp.blades+'-blade', Math.round(propG)],
+    ['Props ×4', S.label+' '+SH.label.toLowerCase()+', '+bp.pitch+'" pitch, '+bp.blades+'-blade', Math.round(propG)],
     ['Stack', bp.stack+'×'+bp.stack+' mm flight controller + '+bp.esc+' A 4-in-1 ESC', stackG],
     ['Video', V.label, V.g],
     ['Receiver', 'ExpressLRS receiver', 1]
@@ -1828,12 +2014,16 @@ function bpRender(){
   bpSelect('bp-motor', Object.keys(BP_MOTORS).map(function(k){ return {v:k, label:k+' ('+BP_MOTORS[k].props[0]+(BP_MOTORS[k].props[1]!==BP_MOTORS[k].props[0]?'–'+BP_MOTORS[k].props[1]:'')+'" props)'}; }), bp.motor);
   var M = BP_MOTORS[bp.motor]; if (M.kvs.indexOf(bp.kv)===-1) bp.kv = M.kvs[0];
   bpPills('bp-kv', M.kvs.map(function(k){ return {v:k, label:k+'KV'}; }), bp.kv, function(v){ bpSet('kv', +v); });
-  bpPills('bp-blades', [2,3,4].map(function(n){ return {v:n, label:n+'-blade'}; }), bp.blades, function(v){ bpSet('blades', +v); });
+  if (!BP_SHAPES[bp.pshape]) bp.pshape = 'standard';
+  var pc = BP_COLORS[bp.pcol];
+  bpCards('bp-shape', Object.keys(BP_SHAPES).map(function(k){ return {v:k, label:BP_SHAPES[k].label, sub:BP_SHAPES[k].sub, svg:bpPropSVG(2, k, pc, bp.pitch)}; }), bp.pshape, function(v){ bpSet('pshape', v); });
+  bpCards('bp-blades', [2,3,4].map(function(n){ return {v:n, label:n+'-blade', sub:n===2?'Fast, efficient':n===3?'Balanced grip':'Most grip', svg:bpPropSVG(n, bp.pshape, pc, bp.pitch)}; }), bp.blades, function(v){ bpSet('blades', +v); });
+  bpPills('bp-pitchp', (BP_PITCHES[bp.size]||[]).map(function(n){ return {v:n, label:n.toFixed(1)+'"'}; }), bp.pitch, function(v){ bpSet('pitch', +v); });
   document.getElementById('bp-pitch').value = bp.pitch;
   bpPills('bp-mcol', ['black','red','blue','purple','gold','green'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.mcol, function(v){ bpSet('mcol', v); });
   bpPills('bp-pcol', ['red','blue','clear','orange','purple','lime'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.pcol, function(v){ bpSet('pcol', v); });
   bpPills('bp-tcol', ['lime','red','orange','black','blue'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.tcol, function(v){ bpSet('tcol', v); });
-  bpPills('bp-stack', [20,25.5,30.5].map(function(n){ return {v:n, label:n+'×'+n}; }), bp.stack, function(v){ bpSet('stack', +v); });
+  bpCards('bp-stack', [20,25.5,30.5].map(function(n){ return {v:n, label:n+'×'+n, sub:n===20?'Whoops to 3.5"':n===25.5?'Mid size':'5" and up', svg:bpStackSVG(n)}; }), bp.stack, function(v){ bpSet('stack', +v); });
   bpPills('bp-esc', [20,35,45,55,65].map(function(n){ return {v:n, label:n+' A'}; }), bp.esc, function(v){ bpSet('esc', +v); });
   bpSelect('bp-video', Object.keys(BP_VIDEO).map(function(k){ return {v:k, label:BP_VIDEO[k].label}; }), bp.video);
   document.getElementById('bp-tilt').value = bp.tilt; document.getElementById('bp-tiltv').textContent = bp.tilt+'°';
@@ -1845,6 +2035,8 @@ function bpRender(){
   else { if (!BP_LIION[bp.pack]) bp.pack='21700x1'; bpSelect('bp-pack', Object.keys(BP_LIION).map(function(k){ return {v:k, label:BP_LIION[k].label}; }), bp.pack); }
   bpPills('bp-fly', [{v:'freestyle',label:'Freestyle'},{v:'cruise',label:'Cruising / long range'}], bp.flying, function(v){ bpSet('flying', v); });
 
+  document.getElementById('bp-fcsvg').innerHTML = bpFcSVG();
+  document.getElementById('bp-escsvg').innerHTML = bpEscSVG();
   var r = bpCalc();
   document.getElementById('bp-title').textContent = S.label+' '+BP_STYLES[bp.style]+' · '+bp.motor+' '+bp.kv+'KV · '+bp.cells+'S';
   var t = document.getElementById('bp-tiles'); t.innerHTML = '';
@@ -1944,7 +2136,7 @@ function bpBuild(){
   var pcb = new T.MeshStandardMaterial({color:0x111418, roughness:0.5, metalness:0.2});
   var chip = new T.MeshStandardMaterial({color:0x2b2f36, roughness:0.4});
   var copper = new T.MeshStandardMaterial({color:0xc77b3a, metalness:0.7, roughness:0.35});
-  var propMat = new T.MeshStandardMaterial({color:BP_COLORS[bp.pcol], transparent:true, opacity: bp.pcol==='clear'?0.45:0.85, roughness:0.35, side:T.DoubleSide});
+  var propMat = new T.MeshStandardMaterial({color:BP_COLORS[bp.pcol], transparent: bp.pcol==='clear', opacity: bp.pcol==='clear'?0.5:1, roughness:0.32, metalness:0.05, side:T.DoubleSide});
   bp3.parts = []; bp3.propObjs = [];
   function grp(ey, ez){ var g = new T.Group(); root.add(g); bp3.parts.push({obj:g, y0:0, z0:0, ey:ey, ez:ez||0}); return g; }
   function mesh(geo, mat, g, x, y, z){ var m = new T.Mesh(geo, mat); m.position.set(x||0, y||0, z||0); (g||root).add(m); return m; }
@@ -2063,7 +2255,7 @@ function bpBuild(){
   }
 
   /* Motors and props */
-  var motorsG = grp(R*0.35 + 10), propsG = grp(R*0.7 + 30);
+  var motorsG = grp(R*0.35 + 10), propsG = grp(R*0.7 + 30), bgeos = {};
   var baseH = Math.max(2, M.sh*0.45), bellH = M.sh + 4.5, bellR = M.dia/2 + 2.5;
   mp.forEach(function(p, i){
     var y0 = t;
@@ -2075,15 +2267,9 @@ function bpBuild(){
     var hubY = y0 + baseH + bellH + 1.2;
     var pg = new T.Group(); pg.position.set(p[0], hubY, p[1]); pg.userData.dir = dirs[i]; propsG.add(pg); bp3.propObjs.push(pg);
     mesh(new T.CylinderGeometry(Math.max(3, M.dia*0.24), Math.max(3, M.dia*0.24), Math.max(4, R*0.06), 24), propMat, pg, 0, 1.5, 0);
-    var bladeShape = new T.Shape(), bw = Math.max(4, R*0.2);
-    bladeShape.moveTo(0, -bw*0.35);
-    bladeShape.bezierCurveTo(R*0.35, -bw*0.75, R*0.75, -bw*0.6, R*0.98, -bw*0.18);
-    bladeShape.quadraticCurveTo(R*1.02, 0, R*0.96, bw*0.16);
-    bladeShape.bezierCurveTo(R*0.7, bw*0.4, R*0.3, bw*0.5, 0, bw*0.35);
-    var bgeo = new T.ExtrudeGeometry(bladeShape, {depth: Math.max(0.6, R*0.012), bevelEnabled:false});
+    if (!bgeos[dirs[i]]) bgeos[dirs[i]] = bpBladeGeo(T, R, Math.max(3, M.dia*0.24), bp.pitch, bp.pshape, dirs[i]);
     for (var b=0; b<bp.blades; b++){
-      var bl = new T.Mesh(bgeo, propMat); bl.rotation.x = Math.PI/2; var holder = new T.Group(); holder.rotation.y = b/bp.blades*Math.PI*2; holder.add(bl);
-      bl.rotation.z = dirs[i]*0.0; bl.rotation.y = dirs[i]*0.18; bl.position.y = 1.5; pg.add(holder);
+      var bl = new T.Mesh(bgeos[dirs[i]], propMat); bl.rotation.y = b/bp.blades*Math.PI*2; bl.position.y = 1.5; pg.add(bl);
     }
     var nut = mesh(new T.CylinderGeometry(Math.max(2.2, M.dia*0.13), Math.max(2.2, M.dia*0.13), 3.5, 6), alu, pg, 0, Math.max(4, R*0.06) + 2.5, 0);
     pg.visible = bp3.props;
