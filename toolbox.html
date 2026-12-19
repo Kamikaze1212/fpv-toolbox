@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FPV Toolbox by KamiFPV</title>
-<meta name="claude:search" content="A phone-friendly toolbox for FPV drone pilots with five tabs: a troubleshooter with step checklists, a battery charge helper, a motor and prop calculator, a Li-ion pack builder with a spinnable 3D wiring diagram, a Betaflight CLI dump reader, and a lost quad finder that maps a likely landing zone from a radio log that flags common setup mistakes. Dark theme with lime accents. Made by KamiFPV.">
+<meta name="claude:search" content="A phone-friendly toolbox for FPV drone pilots with five tabs: a troubleshooter with step checklists, a battery charge helper, a motor and prop calculator, a Li-ion pack builder with a spinnable 3D wiring diagram, a Betaflight CLI dump reader, a lost quad finder that maps a likely landing zone from a radio log, and a startup tune maker that turns audio into an ESC melody that flags common setup mistakes. Dark theme with lime accents. Made by KamiFPV.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -14,8 +14,8 @@ html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,syst
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:480px;margin:0 auto;padding:16px 20px 48px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:8px;z-index:5}
-.tab{min-height:44px;border:none;border-radius:10px;background:transparent;font-weight:600;font-size:14px;padding:0 4px;color:var(--muted)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:8px;z-index:5}
+.tab{flex:none;scroll-snap-align:start;min-height:44px;border:none;border-radius:10px;background:transparent;font-weight:600;font-size:14px;padding:0 14px;white-space:nowrap;color:var(--muted)}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--bg)}
 .view{display:flex;flex-direction:column;gap:18px;margin-top:22px}
 .view[hidden]{display:none}
@@ -107,6 +107,15 @@ input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid 
 .gbig{font-family:'JetBrains Mono',monospace;font-size:36px;line-height:1.1}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text)}
 [hidden]{display:none!important}
+.tnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tnrow .btn{flex:1 1 140px;width:auto}
+input[type=range]{width:100%;accent-color:#B8F13A;min-height:32px}
+.roll{width:100%;height:220px;border-radius:14px;border:1px solid var(--line);display:block;background:#0b0f14}
+.tnstats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.tnstats b{font-family:'JetBrains Mono',monospace;color:var(--text);font-weight:500}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper .pill{min-width:44px;padding:8px 6px}
+.stepper span{font-family:'JetBrains Mono',monospace;min-width:34px;text-align:center}
 .tbphoto{position:relative;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/7;background:#1a1f27}
 .tbphoto img{display:block;width:100%;height:100%;object-fit:cover}
 .tbphoto figcaption{position:absolute;left:10px;bottom:10px;background:rgba(13,16,21,.78);padding:5px 9px;border-radius:7px;font-size:12px;color:var(--text)}
@@ -124,6 +133,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
     <button class="tab" role="tab" id="tab-li" aria-controls="view-li" aria-selected="false">Li-ion Build</button>
     <button class="tab" role="tab" id="tab-cli" aria-controls="view-cli" aria-selected="false">CLI Reader</button>
     <button class="tab" role="tab" id="tab-lf" aria-controls="view-lf" aria-selected="false">Lost Quad</button>
+    <button class="tab" role="tab" id="tab-tn" aria-controls="view-tn" aria-selected="false">Startup Tune</button>
   </div>
 
   <section class="view" id="view-doc" role="tabpanel" aria-labelledby="tab-doc">
@@ -205,8 +215,16 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
       <p class="lead">Enter your motor KV, battery and props. See RPM, speed, and whether it's likely to run hot.</p>
     </div>
     <div>
+      <label for="mpreset" class="label" style="display:block">Quick pick a common setup</label>
+      <select id="mpreset"></select>
+      <div class="sub" style="margin-top:6px">Typical examples. Check the KV on your own motors.</div>
+    </div>
+    <div>
       <label for="kvin" class="label" style="display:block">Motor KV</label>
-      <div class="grid g3" id="kvs" style="margin-bottom:8px"></div>
+      <div class="sub" style="margin-bottom:6px">5" to 10" quads</div>
+      <div class="grid g4" id="kvs" style="margin-bottom:10px"></div>
+      <div class="sub" style="margin-bottom:6px">Micros, toothpicks and whoops</div>
+      <div class="grid g4" id="kvs2" style="margin-bottom:8px"></div>
       <input type="number" id="kvin" min="100" max="40000" step="50" inputmode="numeric" aria-describedby="kvhint">
       <div class="sub" id="kvhint" style="margin-top:6px">It's on the motor or its listing, e.g. 2306 2450KV.</div>
     </div>
@@ -385,6 +403,73 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
       <ul class="rules" id="lf-tips"></ul>
     </div>
     <p class="sub" style="margin:0">The zone is an estimate from speed, height and heading. Wind, trees and a tumbling quad can move it, so search the edges too.</p>
+  </section>
+
+  <section class="view" id="view-tn" role="tabpanel" aria-labelledby="tab-tn" hidden>
+    <div>
+      <div class="kicker">STARTUP TUNE</div>
+      <h1>Turn any sound into a startup tune</h1>
+      <p class="lead">Open a song clip, hum or whistle a tune, or pick a preset. Get a startup melody your ESCs can play when you plug in.</p>
+    </div>
+    <div class="warnbox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
+      <span>The motors play the tune, so take the props off before you load or test one on the quad.</span>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">1. Pick your sound</h2>
+      <div class="tnrow">
+        <label class="filebtn">Open audio or video<input type="file" id="tn-file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.ogg"></label>
+        <button class="btn" id="tn-rec" aria-pressed="false">Record (hum or whistle)</button>
+      </div>
+      <label for="tn-preset" class="label" style="display:block;margin:0">Presets</label>
+      <select id="tn-preset"></select>
+      <div class="sub" id="tn-msg" aria-live="polite">Works best with one clear melody: humming, whistling or a single instrument. Full songs with vocals and drums are harder to pick out.</div>
+    </div>
+    <div class="card" id="tn-part" hidden>
+      <h2 style="font-size:18px">2. Choose the part</h2>
+      <div>
+        <label for="tn-start" class="label" style="display:block">Start</label>
+        <input type="range" id="tn-start" min="0" max="10" step="0.1" value="0">
+      </div>
+      <div>
+        <label for="tn-len" class="label" style="display:block">Length (up to 10 s)</label>
+        <input type="range" id="tn-len" min="1" max="10" step="0.5" value="8">
+      </div>
+      <div class="tnrow"><span class="sub" id="tn-partlabel"></span><button class="btn" id="tn-playpart">Play this part</button></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">3. Shape the tune</h2>
+      <canvas class="roll" id="tn-roll" role="img" aria-label="Note chart of the startup tune"></canvas>
+      <div class="tnstats"><span>Notes <b id="tn-count">0 / 62</b></span><span>Length <b id="tn-secs">0.0 s</b></span><span>Tempo <b id="tn-bpmv">150</b></span></div>
+      <p class="sub" id="tn-warn" style="margin:0;color:var(--warnText)" aria-live="polite"></p>
+      <div class="tnrow">
+        <button class="btn primary" id="tn-play">Play tune</button>
+        <button class="btn" id="tn-stop">Stop</button>
+      </div>
+      <div class="fields">
+        <div><label for="tn-bpm">Tempo (BPM)</label><input type="number" id="tn-bpm" inputmode="numeric" min="40" max="300" value="150"></div>
+        <div><label for="tn-min">Shortest note</label><select id="tn-min"><option value="32">1/32 (most detail)</option><option value="16" selected>1/16</option><option value="8">1/8 (simpler)</option><option value="4">1/4 (simplest)</option></select></div>
+        <div><label for="tn-name">Tune name</label><input type="text" id="tn-name" maxlength="10" value="KamiFPV" autocomplete="off"></div>
+        <div><label>Pitch</label><div class="stepper"><button class="pill" id="tn-down" aria-label="Octave down">−12</button><span id="tn-trv">0</span><button class="pill" id="tn-up" aria-label="Octave up">+12</button></div><input type="hidden" id="tn-tr" value="0"></div>
+      </div>
+      <button class="btn" id="tn-auto">Auto tempo and pitch</button>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">4. Copy it</h2>
+      <label for="tn-out" class="label" style="display:block;margin:0">RTTTL tune (you can edit it here too)</label>
+      <textarea id="tn-out" spellcheck="false" style="min-height:110px"></textarea>
+      <button class="btn primary" id="tn-copy">Copy tune</button>
+    </div>
+    <div class="card">
+      <h2 style="font-size:18px">Load it onto your quad</h2>
+      <ol class="steplist">
+        <li>Take the props off. Plug the flight controller into your computer with USB, then plug in a battery.</li>
+        <li>Open esc-configurator.com in Chrome or Edge, connect, and click Read Settings.</li>
+        <li>Click Open Melody Editor, paste your tune, and accept it for each ESC.</li>
+        <li>Write the settings, unplug the battery, and plug it back in to hear it.</li>
+      </ol>
+      <p class="sub" style="margin:0">Works with Bluejay and AM32 ESCs, which hold up to 62 notes. BLHeli_32 uses its own music editor in BLHeliSuite32 and a different note format. Older BLHeli_S firmware can't play custom tunes.</p>
+    </div>
   </section>
 
   <p class="foot"><span class="credit">Made by <strong>KamiFPV</strong></span><br>General guidance for hobby use. Always follow your charger, battery and motor makers' instructions.</p>
@@ -639,7 +724,7 @@ function save(k, v){ try { localStorage.setItem('fpv_'+k, JSON.stringify(v)); } 
 function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 
 /* Tabs */
-var tabs = [['tab-doc','view-doc'],['tab-pack','view-pack'],['tab-motor','view-motor'],['tab-li','view-li'],['tab-cli','view-cli'],['tab-lf','view-lf']];
+var tabs = [['tab-doc','view-doc'],['tab-pack','view-pack'],['tab-motor','view-motor'],['tab-li','view-li'],['tab-cli','view-cli'],['tab-lf','view-lf'],['tab-tn','view-tn']];
 function showTab(i){
   tabs.forEach(function(t,j){
     document.getElementById(t[0]).setAttribute('aria-selected', i===j ? 'true':'false');
@@ -649,9 +734,11 @@ function showTab(i){
   if (location.hash && HASHES.indexOf(location.hash.slice(1)) !== -1 && location.hash.slice(1) !== HASHES[i]) { try { history.replaceState(null,'','#'+HASHES[i]); } catch(e){} }
   if (i===3) setTimeout(function(){ liStart(); }, 0);
   if (i===5) setTimeout(function(){ if (typeof lfDraw==='function') lfDraw(); }, 0);
+  if (i===6) setTimeout(function(){ if (typeof tnDraw==='function') tnDraw(-1); }, 0);
+  try { document.getElementById(tabs[i][0]).scrollIntoView({block:'nearest', inline:'nearest'}); } catch(e){}
 }
 tabs.forEach(function(t,i){ document.getElementById(t[0]).addEventListener('click', function(){ showTab(i); }); });
-var HASHES = ['doctor','packs','motors','liion','cli','finder'];
+var HASHES = ['doctor','packs','motors','liion','cli','finder','tune'];
 function tabFromHash(){ var i = HASHES.indexOf((location.hash||'').replace('#','')); return i; }
 var startTab = tabFromHash(); if (startTab < 0) startTab = load('tab',0);
 showTab(startTab >= 0 && startTab < tabs.length ? startTab : 0);
@@ -765,11 +852,31 @@ renderPack();
 
 /* Motor Calc */
 var motor = load('motor', { kv:2450, cells:4, prop:5, pitch:4.0 });
-var PROPS = [{v:1.22,label:'31mm'},{v:1.57,label:'40mm'},{v:2.5,label:'2.5"'},{v:3,label:'3"'},{v:3.5,label:'3.5"'},{v:5,label:'5"'},{v:6,label:'6"'},{v:7,label:'7"'}];
+var PROPS = [{v:1.22,label:'31mm'},{v:1.57,label:'40mm'},{v:1.77,label:'45mm'},{v:2,label:'2"'},{v:2.5,label:'2.5"'},{v:3,label:'3"'},{v:3.5,label:'3.5"'},{v:4,label:'4"'},{v:5,label:'5"'},{v:6,label:'6"'},{v:7,label:'7"'},{v:8,label:'8"'},{v:10,label:'10"'}];
+var MPRESETS = [
+  {label:'65mm whoop · 1S · 0702 25000KV', kv:25000, cells:1, prop:1.22, pitch:1.0},
+  {label:'75mm whoop · 1S · 0802 19000KV', kv:19000, cells:1, prop:1.57, pitch:1.2},
+  {label:'75mm whoop · 2S · 1102 14000KV', kv:14000, cells:2, prop:1.57, pitch:1.2},
+  {label:'85mm whoop · 2S · 1103 11000KV', kv:11000, cells:2, prop:1.77, pitch:1.4},
+  {label:'2" toothpick · 2S · 1103 8000KV', kv:8000, cells:2, prop:2, pitch:1.6},
+  {label:'2.5" cinewhoop · 4S · 1404 4600KV', kv:4600, cells:4, prop:2.5, pitch:1.9},
+  {label:'3" freestyle · 4S · 1505 3600KV', kv:3600, cells:4, prop:3, pitch:3.0},
+  {label:'3.5" · 4S · 2004 3000KV', kv:3000, cells:4, prop:3.5, pitch:3.0},
+  {label:'4" long range · 4S · 1804 2450KV', kv:2450, cells:4, prop:4, pitch:2.5},
+  {label:'5" freestyle · 4S · 2306 2450KV', kv:2450, cells:4, prop:5, pitch:4.0},
+  {label:'5" freestyle · 6S · 2207 1950KV', kv:1950, cells:6, prop:5, pitch:4.0},
+  {label:'6" · 6S · 2507 1500KV', kv:1500, cells:6, prop:6, pitch:3.5},
+  {label:'7" long range · 6S · 2806.5 1300KV', kv:1300, cells:6, prop:7, pitch:3.5},
+  {label:'8" long range · 6S · about 1100KV', kv:1100, cells:6, prop:8, pitch:4.5},
+  {label:'10" long range · 6S · about 900KV', kv:900, cells:6, prop:10, pitch:5.0}
+];
 function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
 function renderMotor(){
   save('motor',motor);
-  pills('kvs',[1300,1750,1950,2450,3500,19000].map(function(n){return{v:n,label:String(n)};}),function(i){return i.v===motor.kv;},function(i){motor.kv=i.v;document.getElementById('kvin').value=i.v;renderMotor();});
+  var pickKv = function(i){ motor.kv=i.v; document.getElementById('kvin').value=i.v; document.getElementById('mpreset').value=''; renderMotor(); };
+  var kvOn = function(i){ return i.v===motor.kv; };
+  pills('kvs',[900,1100,1300,1500,1750,1950,2450,2750].map(function(n){return{v:n,label:String(n)};}),kvOn,pickKv);
+  pills('kvs2',[3000,3600,4600,5500,8000,11000,14000,19000,22000,25000,27000].map(function(n){return{v:n,label:String(n)};}),kvOn,pickKv);
   pills('mcells',[1,2,3,4,5,6].map(function(n){return{v:n,label:n+'S'};}),function(i){return i.v===motor.cells;},function(i){motor.cells=i.v;renderMotor();});
   pills('props',PROPS,function(i){return i.v===motor.prop;},function(i){motor.prop=i.v;renderMotor();});
   var full = motor.cells*4.2, nominal = motor.cells*3.7;
@@ -800,6 +907,18 @@ function renderMotor(){
   document.getElementById('vtitle').textContent=title;
   document.getElementById('vtext').textContent=text;
 }
+(function(){
+  var sel=document.getElementById('mpreset');
+  var o0=el('option',null,'Choose a setup…'); o0.value=''; sel.appendChild(o0);
+  MPRESETS.forEach(function(p,i){ var o=el('option',null,p.label); o.value=i; sel.appendChild(o); });
+  sel.addEventListener('change', function(){
+    if (sel.value==='') return;
+    var p=MPRESETS[+sel.value];
+    motor.kv=p.kv; motor.cells=p.cells; motor.prop=p.prop; motor.pitch=p.pitch;
+    document.getElementById('kvin').value=p.kv; document.getElementById('pitchin').value=p.pitch;
+    renderMotor();
+  });
+})();
 document.getElementById('kvin').value = motor.kv;
 document.getElementById('pitchin').value = motor.pitch;
 document.getElementById('kvin').addEventListener('input',function(e){ var n=parseInt(e.target.value,10); if(n>=100&&n<=40000){motor.kv=n;renderMotor();} });
@@ -1559,6 +1678,293 @@ var LF_TIPS = ['Keep your radio on. If the link comes back, the telemetry shows 
   'Next time: turn on telemetry logging in your radio (a Logs special function) and add a beeper switch.'];
 (function(){ var u=document.getElementById('lf-tips'); LF_TIPS.forEach(function(r){ var li=el('li'); li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8F13A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5L20 7"/></svg>'; li.appendChild(el('span',null,r)); u.appendChild(li); }); })();
 
+/* Startup Tune Maker */
+var TN = { events: [], buf: null, ac: null, voices: [], editing: false, rec: null, autoBpm: true };
+var TN_MAX = 62;
+var TN_NAMES = ['c','c#','d','d#','e','f','f#','g','g#','a','a#','b'];
+var TN_PRESETS = [
+  { label: 'Arm up (original chime)', rtttl: 'ArmUp:d=16,o=6,b=200:c,e,g,8c.7,p,g,4c.7' },
+  { label: 'Spool up (original chime)', rtttl: 'SpoolUp:d=32,o=5,b=180:c,d,e,f,g,a,b,c6,d6,e6,f6,g6,a6,b6,4c.7' },
+  { label: 'Ready to rip (original chime)', rtttl: 'Ready:d=8,o=6,b=180:g5,c,e,4g,p,e,2g' },
+  { label: 'Ode to Joy (Beethoven)', rtttl: 'OdeToJoy:d=4,o=5,b=180:e,e,f,g,g,f,e,d,c,c,d,e,e.,8d,2d' },
+  { label: 'Hall of the Mountain King (Grieg)', rtttl: 'MtnKing:d=8,o=5,b=170:a4,b4,c,d,e,c,4e,d#,b4,4d#,d,a#4,4d,a4,b4,c,d,e,c,e,a,g,e,c,e,4g' },
+  { label: 'Für Elise (Beethoven)', rtttl: 'FurElise:d=16,o=5,b=125:e6,d#6,e6,d#6,e6,b,d6,c6,8a,p,c,e,a,8b,p,e,g#,b,8c6' }
+];
+
+function tnAC(){ if (!TN.ac){ var A = window.AudioContext || window.webkitAudioContext; TN.ac = new A(); } if (TN.ac.state === 'suspended') TN.ac.resume(); return TN.ac; }
+function tnMsg(t){ document.getElementById('tn-msg').textContent = t; }
+function tnNum(id, def){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? def : v; }
+function tnFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+/* ---------- Audio in ---------- */
+function tnDecode(ab){
+  var ac = tnAC();
+  return new Promise(function(res, rej){
+    try { var p = ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch(e){ rej(e); }
+  });
+}
+function tnLoadArrayBuffer(ab, label){
+  tnMsg('Reading ' + label + '…');
+  tnDecode(ab).then(function(buf){
+    TN.buf = buf;
+    var len = buf.duration;
+    var st = document.getElementById('tn-start'), ln = document.getElementById('tn-len');
+    st.max = Math.max(0, len - 0.5).toFixed(1); st.value = 0;
+    ln.value = Math.min(8, len).toFixed(1);
+    document.getElementById('tn-part').hidden = false;
+    document.getElementById('tn-min').value = '16'; document.getElementById('tn-name').value = 'KamiFPV';
+    tnMsg(label + ' loaded: ' + len.toFixed(1) + ' s. Pick the part you want, up to 10 seconds.');
+    TN.autoBpm = true; tnAnalyze();
+  }).catch(function(){ tnMsg('That file couldn\'t be read. Try an MP3, WAV or M4A file.'); });
+}
+function tnPartLabel(){
+  var s = tnNum('tn-start', 0), l = tnNum('tn-len', 8);
+  document.getElementById('tn-partlabel').textContent = s.toFixed(1) + ' s to ' + (s + l).toFixed(1) + ' s';
+}
+
+/* ---------- Pitch finding (YIN) ---------- */
+function tnYin(x, off, W, sr, tmin, tmax){
+  var d = new Float32Array(tmax + 1), t, i, s, v;
+  for (t = 1; t <= tmax; t++){ s = 0; for (i = 0; i < W; i++){ v = x[off + i] - x[off + i + t]; s += v * v; } d[t] = s; }
+  var run = 0; d[0] = 1;
+  for (t = 1; t <= tmax; t++){ run += d[t]; d[t] = run ? d[t] * t / run : 1; }
+  var best = -1;
+  for (t = tmin; t <= tmax; t++){ if (d[t] < 0.15){ while (t + 1 <= tmax && d[t + 1] < d[t]) t++; best = t; break; } }
+  if (best < 0) return 0;
+  var a = d[best - 1] || d[best], b = d[best], c = d[best + 1] || d[best];
+  var den = a - 2 * b + c, shift = den ? (a - c) / (2 * den) : 0;
+  return sr / (best + shift);
+}
+
+function tnAnalyze(){
+  if (!TN.buf) return;
+  var buf = TN.buf, sr0 = buf.sampleRate;
+  var start = Math.max(0, tnNum('tn-start', 0)), len = Math.min(10, Math.max(0.5, tnNum('tn-len', 8)));
+  var a0 = Math.floor(start * sr0), a1 = Math.min(buf.length, Math.floor((start + len) * sr0));
+  var k = Math.max(1, Math.round(sr0 / 11025)), sr = sr0 / k, n = Math.floor((a1 - a0) / k);
+  var x = new Float32Array(n), ch = buf.numberOfChannels, c, i, j;
+  for (c = 0; c < ch; c++){ var d = buf.getChannelData(c); for (i = 0; i < n; i++){ var s = 0; for (j = 0; j < k; j++) s += d[a0 + i * k + j] || 0; x[i] += s / k / ch; } }
+  var W = 512, hop = 128, tmin = Math.floor(sr / 1500), tmax = Math.ceil(sr / 70);
+  var frames = [], rmsMax = 0;
+  for (var off = 0; off + W + tmax < n; off += hop){
+    var e = 0; for (i = 0; i < W; i++) e += x[off + i] * x[off + i];
+    var rms = Math.sqrt(e / W); rmsMax = Math.max(rmsMax, rms);
+    frames.push({ rms: rms, f: tnYin(x, off, W, sr, tmin, tmax) });
+  }
+  var thr = Math.max(0.005, rmsMax * 0.12);
+  var mids = frames.map(function(fr){ return fr.f > 0 && fr.rms > thr ? Math.round(69 + 12 * Math.log2(fr.f / 440)) : -1; });
+  var med = mids.map(function(m, i){ var w = mids.slice(Math.max(0, i - 2), i + 3).slice().sort(function(a, b){ return a - b; }); return w[Math.floor(w.length / 2)]; });
+  var fs = hop / sr, ev = [];
+  med.forEach(function(m){ var last = ev[ev.length - 1]; if (last && last.m === m) last.s += fs; else ev.push({ m: m, s: fs }); });
+  ev = ev.map(function(e){ return { m: e.m < 0 ? null : e.m, s: e.s }; });
+  while (ev.length && ev[0].m === null) ev.shift();
+  while (ev.length && ev[ev.length - 1].m === null) ev.pop();
+  if (!ev.filter(function(e){ return e.m !== null; }).length){ TN.events = []; tnMsg('No clear melody found in that part. Try a louder or simpler section, or hum it.'); tnRender(); return; }
+  TN.events = ev;
+  if (TN.autoBpm){
+    var notes = ev.filter(function(e){ return e.m !== null && e.s > 0.06; }).map(function(e){ return e.s; }).sort(function(a, b){ return a - b; });
+    var medDur = notes.length ? notes[Math.floor(notes.length / 2)] : 0.25;
+    var bpm = Math.round(Math.min(240, Math.max(80, 240 / (medDur * 8))) / 5) * 5;
+    document.getElementById('tn-bpm').value = bpm;
+    var mm = ev.filter(function(e){ return e.m !== null; }).map(function(e){ return e.m; }).sort(function(a, b){ return a - b; });
+    var octs = Math.round((79 - mm[Math.floor(mm.length / 2)]) / 12);
+    document.getElementById('tn-tr').value = octs * 12;
+    TN.autoBpm = false;
+  }
+  TN.editing = false;
+  tnRender();
+}
+
+/* ---------- Notes to RTTTL ---------- */
+var TN_DURS = (function(){ var o = []; [1, 2, 4, 8, 16, 32].forEach(function(d){ o.push({ d: d, dot: false, f: 1 / d }); if (d < 32) o.push({ d: d, dot: true, f: 1.5 / d }); }); return o; })();
+function tnQuantize(){
+  var bpm = Math.min(300, Math.max(40, tnNum('tn-bpm', 150))), whole = 240 / bpm;
+  var minDen = parseInt(document.getElementById('tn-min').value, 10) || 16, minS = whole / minDen;
+  var tr = Math.round(tnNum('tn-tr', 0));
+  var ev = TN.events.map(function(e){ return { m: e.m, s: e.s, sep: !!e.sep }; }), out = [];
+  ev.forEach(function(e){
+    var last = out[out.length - 1];
+    if (!e.sep && e.s < minS * 0.75 && last){ last.s += e.s; return; }
+    if (!e.sep && last && last.m === e.m){ last.s += e.s; return; }
+    out.push(e);
+  });
+  for (var i = out.length - 1; i > 0; i--) if (!out[i].sep && out[i].m === out[i - 1].m){ out[i - 1].s += out[i].s; out.splice(i, 1); }
+  var res = [];
+  out.forEach(function(e){
+    var rem = e.s;
+    while (rem > minS * 0.5){
+      var target = Math.min(rem, whole * 1.5) / whole, best = null;
+      TN_DURS.forEach(function(q){ if (q.f * minDen < 0.999) return; var err = Math.abs(Math.log(q.f / target)); if (!best || err < best.err) best = { q: q, err: err }; });
+      if (!best) break;
+      var m = e.m === null ? null : e.m + tr;
+      if (m !== null){ while (m < 60) m += 12; while (m > 107) m -= 12; }
+      res.push({ m: m, d: best.q.d, dot: best.q.dot, s: best.q.f * whole });
+      rem -= best.q.f * whole;
+    }
+  });
+  return { notes: res, bpm: bpm };
+}
+function tnName(){ return (document.getElementById('tn-name').value || 'KamiFPV').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 10) || 'KamiFPV'; }
+function tnToRtttl(notes, bpm){
+  return tnName() + ':d=8,o=5,b=' + bpm + ':' + notes.map(function(n){
+    if (n.m === null) return n.d + 'p' + (n.dot ? '.' : '');
+    return n.d + TN_NAMES[n.m % 12] + (n.dot ? '.' : '') + (Math.floor(n.m / 12) - 1);
+  }).join(',');
+}
+function tnParse(str){
+  var parts = String(str).trim().split(':');
+  if (parts.length < 3) return null;
+  var defs = { d: 4, o: 6, b: 63 };
+  parts[1].split(',').forEach(function(p){ var kv = p.trim().split('='); if (kv.length === 2 && /^[dob]$/i.test(kv[0].trim())) defs[kv[0].trim().toLowerCase()] = parseInt(kv[1], 10) || defs[kv[0].trim().toLowerCase()]; });
+  var whole = 240 / defs.b, notes = [];
+  parts.slice(2).join(':').split(',').forEach(function(tok){
+    var m = tok.trim().toLowerCase().match(/^(\d+)?([a-gp])(#)?(\.)?(\d)?(\.)?$/);
+    if (!m) return;
+    var d = parseInt(m[1] || defs.d, 10), dot = !!(m[4] || m[6]), f = (dot ? 1.5 : 1) / d;
+    if (m[2] === 'p'){ notes.push({ m: null, d: d, dot: dot, s: f * whole }); return; }
+    var semi = TN_NAMES.indexOf(m[2] + (m[3] || '')), oct = parseInt(m[5] || defs.o, 10);
+    notes.push({ m: 12 * (oct + 1) + semi, d: d, dot: dot, s: f * whole });
+  });
+  return { notes: notes, bpm: defs.b, name: parts[0].trim() };
+}
+
+/* ---------- Draw and play ---------- */
+function tnRender(){
+  var q = tnQuantize();
+  TN.current = q;
+  var count = q.notes.length, over = count > TN_MAX;
+  var used = over ? q.notes.slice(0, TN_MAX) : q.notes;
+  if (!TN.editing) document.getElementById('tn-out').value = used.length ? tnToRtttl(used, q.bpm) : '';
+  TN.play = used;
+  var secs = used.reduce(function(a, n){ return a + n.s; }, 0);
+  document.getElementById('tn-count').textContent = used.length + ' / ' + TN_MAX;
+  document.getElementById('tn-secs').textContent = secs.toFixed(1) + ' s';
+  document.getElementById('tn-bpmv').textContent = q.bpm;
+  document.getElementById('tn-warn').textContent = over ? 'Trimmed to ' + TN_MAX + ' notes, the most an ESC holds. Pick a shorter part or a longer shortest note.' : '';
+  document.getElementById('tn-trv').textContent = (tnNum('tn-tr', 0) > 0 ? '+' : '') + Math.round(tnNum('tn-tr', 0));
+  tnDraw(-1);
+}
+function tnDraw(playT){
+  var cv = document.getElementById('tn-roll'), ctx = cv.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0b0f14'; ctx.fillRect(0, 0, W, H);
+  var notes = TN.play || [];
+  if (!notes.length){ ctx.fillStyle = '#A3ACB9'; ctx.font = '14px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Your tune shows up here', W / 2, H / 2); return; }
+  var total = notes.reduce(function(a, n){ return a + n.s; }, 0);
+  var ms = notes.filter(function(n){ return n.m !== null; }).map(function(n){ return n.m; });
+  var lo = Math.min.apply(null, ms) - 2, hi = Math.max.apply(null, ms) + 2, span = Math.max(12, hi - lo);
+  lo = Math.floor((lo + hi) / 2 - span / 2);
+  var rowH = (H - 16) / span;
+  for (var r = 0; r <= span; r++){ var mm = lo + r; if (mm % 12 === 0){ var y = H - 8 - r * rowH; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillStyle = '#5A6270'; ctx.font = '10px Inter,sans-serif'; ctx.textAlign = 'left'; ctx.fillText('C' + (mm / 12 - 1), 4, y - 2); } }
+  var t = 0;
+  notes.forEach(function(n){
+    var x = 24 + (t / total) * (W - 32), w = Math.max(2, (n.s / total) * (W - 32) - 1.5);
+    if (n.m !== null){
+      var y = H - 8 - (n.m - lo + 1) * rowH;
+      var on = playT >= t && playT < t + n.s;
+      ctx.fillStyle = on ? '#ffffff' : '#B8F13A';
+      ctx.fillRect(x, y, w, Math.max(3, rowH - 1));
+    }
+    t += n.s;
+  });
+  if (playT >= 0){ var px = 24 + (playT / total) * (W - 32); ctx.fillStyle = '#FF9F43'; ctx.fillRect(px, 0, 2, H); }
+}
+function tnStop(){
+  TN.voices.forEach(function(v){ try { v.stop(); } catch(e){} });
+  TN.voices = []; if (TN.raf) cancelAnimationFrame(TN.raf); TN.raf = null; tnDraw(-1);
+}
+function tnPlayNotes(){
+  tnStop();
+  var notes = TN.play || []; if (!notes.length) return;
+  var ac = tnAC(), t0 = ac.currentTime + 0.05, t = t0;
+  var master = ac.createGain(); master.gain.value = 0.12; master.connect(ac.destination);
+  notes.forEach(function(n){
+    if (n.m !== null){
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = tnFreq(n.m);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.005);
+      g.gain.setValueAtTime(1, t + Math.max(0.01, n.s * 0.85)); g.gain.linearRampToValueAtTime(0, t + n.s * 0.95);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + n.s); TN.voices.push(o);
+    }
+    t += n.s;
+  });
+  var total = t - t0;
+  (function anim(){ var el = ac.currentTime - t0; if (el > total){ tnDraw(-1); TN.raf = null; return; } tnDraw(Math.max(0, el)); TN.raf = requestAnimationFrame(anim); })();
+}
+function tnPlayPart(){
+  if (!TN.buf) return; tnStop();
+  var ac = tnAC(), src = ac.createBufferSource(); src.buffer = TN.buf; src.connect(ac.destination);
+  var s = tnNum('tn-start', 0), l = Math.min(10, tnNum('tn-len', 8));
+  src.start(0, s, l); TN.voices.push(src);
+}
+
+/* ---------- Record (hum or whistle) ---------- */
+function tnRecord(){
+  var btn = document.getElementById('tn-rec');
+  if (TN.rec && TN.rec.state === 'recording'){ TN.rec.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){ tnMsg('Recording isn\'t available in this browser. Record with your phone\'s voice memo app and open the file instead.'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    var chunks = [], rec = new MediaRecorder(stream); TN.rec = rec;
+    rec.ondataavailable = function(e){ if (e.data.size) chunks.push(e.data); };
+    rec.onstop = function(){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      btn.textContent = 'Record (hum or whistle)'; btn.setAttribute('aria-pressed', 'false');
+      new Blob(chunks, { type: rec.mimeType }).arrayBuffer().then(function(ab){ tnLoadArrayBuffer(ab, 'Your recording'); });
+    };
+    rec.start(); btn.textContent = 'Stop recording'; btn.setAttribute('aria-pressed', 'true');
+    tnMsg('Recording… hum or whistle your tune, then tap Stop. It stops on its own after 10 seconds.');
+    setTimeout(function(){ if (rec.state === 'recording') rec.stop(); }, 10000);
+  }).catch(function(){ tnMsg('Microphone access was blocked. Allow it for this site, or record with your phone\'s voice memo app and open the file.'); });
+}
+
+(function(){
+  var sel = document.getElementById('tn-preset');
+  var o0 = el('option', null, 'Or start from a preset…'); o0.value = ''; sel.appendChild(o0);
+  TN_PRESETS.forEach(function(p, i){ var o = el('option', null, p.label); o.value = i; sel.appendChild(o); });
+  sel.addEventListener('change', function(){
+    if (sel.value === '') return;
+    var p = tnParse(TN_PRESETS[+sel.value].rtttl); if (!p) return;
+    TN.buf = null; document.getElementById('tn-part').hidden = true;
+    TN.events = p.notes.map(function(n){ return { m: n.m, s: n.s, sep: true }; });
+    document.getElementById('tn-bpm').value = p.bpm; document.getElementById('tn-tr').value = 0;
+    document.getElementById('tn-min').value = '32';
+    document.getElementById('tn-name').value = p.name.slice(0, 10);
+    TN.editing = false; tnMsg('Loaded the "' + TN_PRESETS[+sel.value].label + '" preset.'); tnRender();
+  });
+  document.getElementById('tn-file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 60 * 1024 * 1024){ tnMsg('That file is very large. Trim it to the part you want first, or use a shorter clip.'); return; }
+    f.arrayBuffer().then(function(ab){ tnLoadArrayBuffer(ab, f.name); });
+    sel.value = '';
+  });
+  document.getElementById('tn-rec').addEventListener('click', function(){ sel.value = ''; tnRecord(); });
+  var timer = null;
+  ['tn-start', 'tn-len'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){ tnPartLabel(); clearTimeout(timer); timer = setTimeout(tnAnalyze, 250); }); });
+  ['tn-bpm', 'tn-min', 'tn-name'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){ TN.editing = false; tnRender(); }); });
+  document.getElementById('tn-min').addEventListener('change', function(){ TN.editing = false; tnRender(); });
+  document.getElementById('tn-down').addEventListener('click', function(){ var e = document.getElementById('tn-tr'); e.value = tnNum('tn-tr', 0) - 12; TN.editing = false; tnRender(); });
+  document.getElementById('tn-up').addEventListener('click', function(){ var e = document.getElementById('tn-tr'); e.value = tnNum('tn-tr', 0) + 12; TN.editing = false; tnRender(); });
+  document.getElementById('tn-auto').addEventListener('click', function(){ TN.autoBpm = true; if (TN.buf) tnAnalyze(); });
+  document.getElementById('tn-playpart').addEventListener('click', tnPlayPart);
+  document.getElementById('tn-play').addEventListener('click', tnPlayNotes);
+  document.getElementById('tn-stop').addEventListener('click', tnStop);
+  document.getElementById('tn-out').addEventListener('input', function(e){
+    var p = tnParse(e.target.value); if (!p || !p.notes.length) return;
+    TN.editing = true; TN.play = p.notes.slice(0, TN_MAX);
+    document.getElementById('tn-count').textContent = Math.min(p.notes.length, TN_MAX) + ' / ' + TN_MAX;
+    document.getElementById('tn-secs').textContent = TN.play.reduce(function(a, n){ return a + n.s; }, 0).toFixed(1) + ' s';
+    document.getElementById('tn-bpmv').textContent = p.bpm;
+    document.getElementById('tn-warn').textContent = p.notes.length > TN_MAX ? 'This tune has ' + p.notes.length + ' notes. ESCs hold ' + TN_MAX + ', so the rest won\'t play.' : '';
+    tnDraw(-1);
+  });
+  document.getElementById('tn-copy').addEventListener('click', function(){
+    var t = document.getElementById('tn-out').value, b = this; if (!t) return;
+    try { navigator.clipboard.writeText(t).then(function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy tune'; }, 1500); }, function(){ document.getElementById('tn-out').select(); }); } catch(e){ document.getElementById('tn-out').select(); }
+  });
+  new ResizeObserver(function(){ tnDraw(-1); }).observe(document.getElementById('tn-roll'));
+  tnPartLabel(); tnRender();
+})();
 </script>
 </body>
 </html>
