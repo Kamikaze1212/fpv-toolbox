@@ -72,7 +72,7 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
   <div class="wrap">
     <div>
       <h1>Free tools for <span>FPV pilots</span></h1>
-      <p>Fix a quad that won't fly, charge your packs right, check a motor combo, wire a Li-ion pack in 3D, read your Betaflight settings and track down a lost quad. All free, all in your browser.</p>
+      <p>Fix a quad that won't fly, charge your packs right, check a motor combo, wire a Li-ion pack in 3D, read your Betaflight settings, find a lost quad and plan a whole build in 3D. All free, all in your browser.</p>
       <div class="ctas">
         <a class="btn go" href="toolbox.html">Open the toolbox</a>
         <a class="btn" href="#tools">See every tool</a>
@@ -257,6 +257,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 {
   /* To add a tool, add an entry here. status: "live", "new" or "soon". */
   const TOOLS = [
+    {name:'3D Build Planner', cat:'Build', status:'new', href:'toolbox.html#build', icon:'quad',
+     desc:'Pick a frame, motors, props, stack, video and battery. See the quad in 3D, check that parts fit, and get weight, thrust-to-weight and flight time.'},
     {name:'Lost Quad Finder', cat:'Fix', status:'new', href:'toolbox.html#finder', icon:'pin',
      desc:'Load your radio log or last OSD GPS, see where your quad most likely landed, and let your phone compass walk you there.'},
     {name:'Quad Doctor', cat:'Fix', status:'live', href:'toolbox.html#doctor', icon:'wrench',
@@ -279,6 +281,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     battery:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
     motor:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M5 19l2.8-2.8M16.2 7.8 19 5"/>',
     pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+    quad:'<circle cx="5.5" cy="5.5" r="3"/><circle cx="18.5" cy="5.5" r="3"/><circle cx="5.5" cy="18.5" r="3"/><circle cx="18.5" cy="18.5" r="3"/><path d="M7.6 7.6l2.4 2.4M16.4 7.6 14 10M7.6 16.4l2.4-2.4M16.4 16.4 14 14"/><rect x="10" y="10" width="4" height="4" rx="1"/>',
     plus:'<path d="M12 5v14M5 12h14"/>'
   };
   const cats = ['All', ...new Set(TOOLS.filter(t => t.cat !== 'All').map(t => t.cat))];

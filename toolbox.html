@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FPV Toolbox by KamiFPV</title>
-<meta name="claude:search" content="A phone-friendly toolbox for FPV drone pilots with five tabs: a troubleshooter with step checklists, a battery charge helper, a motor and prop calculator, a Li-ion pack builder with a spinnable 3D wiring diagram, a Betaflight CLI dump reader, a lost quad finder that maps a likely landing zone from a radio log, and a startup tune maker that turns audio into an ESC melody that flags common setup mistakes. Dark theme with lime accents. Made by KamiFPV.">
+<meta name="claude:search" content="A phone-friendly toolbox for FPV drone pilots with five tabs: a troubleshooter with step checklists, a battery charge helper, a motor and prop calculator, a Li-ion pack builder with a spinnable 3D wiring diagram, a Betaflight CLI dump reader, a lost quad finder that maps a likely landing zone from a radio log that flags common setup mistakes. Dark theme with lime accents. Made by KamiFPV.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@ h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:20px}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g6{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.pill{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;padding:8px 10px}
+.pill{width:auto;min-width:0;box-sizing:border-box;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;padding:8px 10px}
 .pill.left{text-align:left;min-height:52px;border-radius:12px}
 .pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
@@ -107,15 +107,19 @@ input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid 
 .gbig{font-family:'JetBrains Mono',monospace;font-size:36px;line-height:1.1}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text)}
 [hidden]{display:none!important}
-.tnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tnrow .btn{flex:1 1 140px;width:auto}
 input[type=range]{width:100%;accent-color:#B8F13A;min-height:32px}
-.roll{width:100%;height:220px;border-radius:14px;border:1px solid var(--line);display:block;background:#0b0f14}
-.tnstats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.tnstats b{font-family:'JetBrains Mono',monospace;color:var(--text);font-weight:500}
-.stepper{display:flex;align-items:center;gap:8px}
-.stepper .pill{min-width:44px;padding:8px 6px}
-.stepper span{font-family:'JetBrains Mono',monospace;min-width:34px;text-align:center}
+.bpview{position:relative;width:100%;height:380px;border-radius:16px;background:radial-gradient(circle at 50% 38%,#1e2632,#0a0d12 75%);border:1px solid var(--line);overflow:hidden}
+.bpview canvas{display:block;width:100%;height:100%;cursor:grab}
+.bpbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bpbtns .pill{font-size:13px;padding:6px 4px;min-height:40px;width:auto;min-width:0;box-sizing:border-box}
+details.bpsec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+details.bpsec summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px}
+details.bpsec summary::-webkit-details-marker{display:none}
+details.bpsec summary::after{content:"+";font-size:22px;color:var(--accent)}
+details.bpsec[open] summary::after{content:"−"}
+details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px}
+.wrapgrid{display:flex;flex-wrap:wrap;gap:6px}
+.wrapgrid .pill{flex:1 1 auto;min-width:64px;width:auto;box-sizing:border-box}
 .tbphoto{position:relative;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/7;background:#1a1f27}
 .tbphoto img{display:block;width:100%;height:100%;object-fit:cover}
 .tbphoto figcaption{position:absolute;left:10px;bottom:10px;background:rgba(13,16,21,.78);padding:5px 9px;border-radius:7px;font-size:12px;color:var(--text)}
@@ -133,7 +137,7 @@ input[type=range]{width:100%;accent-color:#B8F13A;min-height:32px}
     <button class="tab" role="tab" id="tab-li" aria-controls="view-li" aria-selected="false">Li-ion Build</button>
     <button class="tab" role="tab" id="tab-cli" aria-controls="view-cli" aria-selected="false">CLI Reader</button>
     <button class="tab" role="tab" id="tab-lf" aria-controls="view-lf" aria-selected="false">Lost Quad</button>
-    <button class="tab" role="tab" id="tab-tn" aria-controls="view-tn" aria-selected="false">Startup Tune</button>
+    <button class="tab" role="tab" id="tab-bp" aria-controls="view-bp" aria-selected="false">Build Planner</button>
   </div>
 
   <section class="view" id="view-doc" role="tabpanel" aria-labelledby="tab-doc">
@@ -405,71 +409,83 @@ input[type=range]{width:100%;accent-color:#B8F13A;min-height:32px}
     <p class="sub" style="margin:0">The zone is an estimate from speed, height and heading. Wind, trees and a tumbling quad can move it, so search the edges too.</p>
   </section>
 
-  <section class="view" id="view-tn" role="tabpanel" aria-labelledby="tab-tn" hidden>
+
+  <section class="view" id="view-bp" role="tabpanel" aria-labelledby="tab-bp" hidden>
     <div>
-      <div class="kicker">STARTUP TUNE</div>
-      <h1>Turn any sound into a startup tune</h1>
-      <p class="lead">Open a song clip, hum or whistle a tune, or pick a preset. Get a startup melody your ESCs can play when you plug in.</p>
+      <div class="kicker">BUILD PLANNER</div>
+      <h1>Plan your build in 3D</h1>
+      <p class="lead">Pick a frame, motors, props, stack, video and battery. See the quad come together, check that the parts fit, and get weight, power and flight time.</p>
     </div>
-    <div class="warnbox">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
-      <span>The motors play the tune, so take the props off before you load or test one on the quad.</span>
+    <div>
+      <h2 id="bp-title" style="font-size:17px"></h2>
+    </div>
+    <div class="bpview" id="bp-3d" role="img" aria-label="3D model of the planned quad build"></div>
+    <div class="sub" id="bp-status" aria-live="polite"></div>
+    <div class="bpbtns">
+      <button class="pill" id="bp-view-iso">Spin</button>
+      <button class="pill" id="bp-view-top">Top</button>
+      <button class="pill" id="bp-view-front">Front</button>
+      <button class="pill" id="bp-view-side">Side</button>
+      <button class="pill" id="bp-explode" aria-pressed="false">Explode</button>
+      <button class="pill" id="bp-labelbtn" aria-pressed="false">Labels</button>
+      <button class="pill" id="bp-propbtn" aria-pressed="true">Props</button>
+      <button class="pill" id="bp-spinbtn" aria-pressed="true">Props spin</button>
+    </div>
+    <div class="grid g3" id="bp-tiles"></div>
+    <details class="bpsec" open>
+      <summary>Frame</summary>
+      <div class="in">
+        <div><div class="label">Size (prop size)</div><div class="wrapgrid" id="bp-size"></div></div>
+        <div><div class="label">Layout</div><div class="wrapgrid" id="bp-style"></div></div>
+        <div><div class="label">Printed parts color</div><div class="wrapgrid" id="bp-tcol"></div></div>
+      </div>
+    </details>
+    <details class="bpsec">
+      <summary>Motors and props</summary>
+      <div class="in">
+        <div><label for="bp-motor" class="label" style="display:block">Motor size (stator)</label><select id="bp-motor"></select></div>
+        <div><div class="label">KV</div><div class="wrapgrid" id="bp-kv"></div></div>
+        <div><div class="label">Motor color</div><div class="wrapgrid" id="bp-mcol"></div></div>
+        <div><div class="label">Prop blades</div><div class="wrapgrid" id="bp-blades"></div></div>
+        <div><label for="bp-pitch" class="label" style="display:block">Prop pitch (inches)</label><input type="number" id="bp-pitch" inputmode="decimal" min="0.5" max="8" step="0.1"></div>
+        <div><div class="label">Prop color</div><div class="wrapgrid" id="bp-pcol"></div></div>
+      </div>
+    </details>
+    <details class="bpsec">
+      <summary>Electronics</summary>
+      <div class="in">
+        <div><div class="label">Stack size (mounting holes, mm)</div><div class="wrapgrid" id="bp-stack"></div></div>
+        <div><div class="label">ESC rating (per motor)</div><div class="wrapgrid" id="bp-esc"></div></div>
+      </div>
+    </details>
+    <details class="bpsec">
+      <summary>Video and extras</summary>
+      <div class="in">
+        <div><label for="bp-video" class="label" style="display:block">Video system</label><select id="bp-video"></select></div>
+        <div><label for="bp-tilt" class="label" style="display:block">Camera tilt: <span id="bp-tiltv"></span></label><input type="range" id="bp-tilt" min="0" max="50" step="1"></div>
+        <div><div class="label">GPS</div><div class="wrapgrid" id="bp-gps"></div></div>
+        <div><label for="bp-action" class="label" style="display:block">Action camera</label><select id="bp-action"></select></div>
+      </div>
+    </details>
+    <details class="bpsec">
+      <summary>Battery and flying</summary>
+      <div class="in">
+        <div><div class="label">Battery type</div><div class="wrapgrid" id="bp-chem"></div></div>
+        <div><div class="label">Cells</div><div class="grid g6" id="bp-cells"></div></div>
+        <div><label for="bp-pack" class="label" style="display:block">Capacity</label><select id="bp-pack"></select></div>
+        <div><div class="label">How you'll fly it</div><div class="wrapgrid" id="bp-fly"></div></div>
+      </div>
+    </details>
+    <div>
+      <h2 style="font-size:18px;margin-bottom:10px">Build checks</h2>
+      <div class="findings" id="bp-checks"></div>
     </div>
     <div class="card">
-      <h2 style="font-size:18px">1. Pick your sound</h2>
-      <div class="tnrow">
-        <label class="filebtn">Open audio or video<input type="file" id="tn-file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.ogg"></label>
-        <button class="btn" id="tn-rec" aria-pressed="false">Record (hum or whistle)</button>
-      </div>
-      <label for="tn-preset" class="label" style="display:block;margin:0">Presets</label>
-      <select id="tn-preset"></select>
-      <div class="sub" id="tn-msg" aria-live="polite">Works best with one clear melody: humming, whistling or a single instrument. Full songs with vocals and drums are harder to pick out.</div>
+      <h2 style="font-size:18px">Parts list</h2>
+      <div class="kv" id="bp-parts"></div>
+      <div class="row"><button class="btn primary" id="bp-copy">Copy parts list</button><button class="btn" id="bp-reset">Reset to recommended</button></div>
     </div>
-    <div class="card" id="tn-part" hidden>
-      <h2 style="font-size:18px">2. Choose the part</h2>
-      <div>
-        <label for="tn-start" class="label" style="display:block">Start</label>
-        <input type="range" id="tn-start" min="0" max="10" step="0.1" value="0">
-      </div>
-      <div>
-        <label for="tn-len" class="label" style="display:block">Length (up to 10 s)</label>
-        <input type="range" id="tn-len" min="1" max="10" step="0.5" value="8">
-      </div>
-      <div class="tnrow"><span class="sub" id="tn-partlabel"></span><button class="btn" id="tn-playpart">Play this part</button></div>
-    </div>
-    <div class="card">
-      <h2 style="font-size:18px">3. Shape the tune</h2>
-      <canvas class="roll" id="tn-roll" role="img" aria-label="Note chart of the startup tune"></canvas>
-      <div class="tnstats"><span>Notes <b id="tn-count">0 / 62</b></span><span>Length <b id="tn-secs">0.0 s</b></span><span>Tempo <b id="tn-bpmv">150</b></span></div>
-      <p class="sub" id="tn-warn" style="margin:0;color:var(--warnText)" aria-live="polite"></p>
-      <div class="tnrow">
-        <button class="btn primary" id="tn-play">Play tune</button>
-        <button class="btn" id="tn-stop">Stop</button>
-      </div>
-      <div class="fields">
-        <div><label for="tn-bpm">Tempo (BPM)</label><input type="number" id="tn-bpm" inputmode="numeric" min="40" max="300" value="150"></div>
-        <div><label for="tn-min">Shortest note</label><select id="tn-min"><option value="32">1/32 (most detail)</option><option value="16" selected>1/16</option><option value="8">1/8 (simpler)</option><option value="4">1/4 (simplest)</option></select></div>
-        <div><label for="tn-name">Tune name</label><input type="text" id="tn-name" maxlength="10" value="KamiFPV" autocomplete="off"></div>
-        <div><label>Pitch</label><div class="stepper"><button class="pill" id="tn-down" aria-label="Octave down">−12</button><span id="tn-trv">0</span><button class="pill" id="tn-up" aria-label="Octave up">+12</button></div><input type="hidden" id="tn-tr" value="0"></div>
-      </div>
-      <button class="btn" id="tn-auto">Auto tempo and pitch</button>
-    </div>
-    <div class="card">
-      <h2 style="font-size:18px">4. Copy it</h2>
-      <label for="tn-out" class="label" style="display:block;margin:0">RTTTL tune (you can edit it here too)</label>
-      <textarea id="tn-out" spellcheck="false" style="min-height:110px"></textarea>
-      <button class="btn primary" id="tn-copy">Copy tune</button>
-    </div>
-    <div class="card">
-      <h2 style="font-size:18px">Load it onto your quad</h2>
-      <ol class="steplist">
-        <li>Take the props off. Plug the flight controller into your computer with USB, then plug in a battery.</li>
-        <li>Open esc-configurator.com in Chrome or Edge, connect, and click Read Settings.</li>
-        <li>Click Open Melody Editor, paste your tune, and accept it for each ESC.</li>
-        <li>Write the settings, unplug the battery, and plug it back in to hear it.</li>
-      </ol>
-      <p class="sub" style="margin:0">Works with Bluejay and AM32 ESCs, which hold up to 62 notes. BLHeli_32 uses its own music editor in BLHeliSuite32 and a different note format. Older BLHeli_S firmware can't play custom tunes.</p>
-    </div>
+    <p class="sub" style="margin:0">Weights, thrust and flight time are estimates from typical parts. Check your actual parts' specs before buying.</p>
   </section>
 
   <p class="foot"><span class="credit">Made by <strong>KamiFPV</strong></span><br>General guidance for hobby use. Always follow your charger, battery and motor makers' instructions.</p>
@@ -724,7 +740,7 @@ function save(k, v){ try { localStorage.setItem('fpv_'+k, JSON.stringify(v)); } 
 function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 
 /* Tabs */
-var tabs = [['tab-doc','view-doc'],['tab-pack','view-pack'],['tab-motor','view-motor'],['tab-li','view-li'],['tab-cli','view-cli'],['tab-lf','view-lf'],['tab-tn','view-tn']];
+var tabs = [['tab-doc','view-doc'],['tab-pack','view-pack'],['tab-motor','view-motor'],['tab-li','view-li'],['tab-cli','view-cli'],['tab-lf','view-lf'],['tab-bp','view-bp']];
 function showTab(i){
   tabs.forEach(function(t,j){
     document.getElementById(t[0]).setAttribute('aria-selected', i===j ? 'true':'false');
@@ -734,11 +750,11 @@ function showTab(i){
   if (location.hash && HASHES.indexOf(location.hash.slice(1)) !== -1 && location.hash.slice(1) !== HASHES[i]) { try { history.replaceState(null,'','#'+HASHES[i]); } catch(e){} }
   if (i===3) setTimeout(function(){ liStart(); }, 0);
   if (i===5) setTimeout(function(){ if (typeof lfDraw==='function') lfDraw(); }, 0);
-  if (i===6) setTimeout(function(){ if (typeof tnDraw==='function') tnDraw(-1); }, 0);
+  if (i===6) setTimeout(function(){ if (typeof bpStart==='function') bpStart(); }, 0);
   try { document.getElementById(tabs[i][0]).scrollIntoView({block:'nearest', inline:'nearest'}); } catch(e){}
 }
 tabs.forEach(function(t,i){ document.getElementById(t[0]).addEventListener('click', function(){ showTab(i); }); });
-var HASHES = ['doctor','packs','motors','liion','cli','finder','tune'];
+var HASHES = ['doctor','packs','motors','liion','cli','finder','build'];
 function tabFromHash(){ var i = HASHES.indexOf((location.hash||'').replace('#','')); return i; }
 var startTab = tabFromHash(); if (startTab < 0) startTab = load('tab',0);
 showTab(startTab >= 0 && startTab < tabs.length ? startTab : 0);
@@ -1678,292 +1694,443 @@ var LF_TIPS = ['Keep your radio on. If the link comes back, the telemetry shows 
   'Next time: turn on telemetry logging in your radio (a Logs special function) and add a beeper switch.'];
 (function(){ var u=document.getElementById('lf-tips'); LF_TIPS.forEach(function(r){ var li=el('li'); li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8F13A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5L20 7"/></svg>'; li.appendChild(el('span',null,r)); u.appendChild(li); }); })();
 
-/* Startup Tune Maker */
-var TN = { events: [], buf: null, ac: null, voices: [], editing: false, rec: null, autoBpm: true };
-var TN_MAX = 62;
-var TN_NAMES = ['c','c#','d','d#','e','f','f#','g','g#','a','a#','b'];
-var TN_PRESETS = [
-  { label: 'Arm up (original chime)', rtttl: 'ArmUp:d=16,o=6,b=200:c,e,g,8c.7,p,g,4c.7' },
-  { label: 'Spool up (original chime)', rtttl: 'SpoolUp:d=32,o=5,b=180:c,d,e,f,g,a,b,c6,d6,e6,f6,g6,a6,b6,4c.7' },
-  { label: 'Ready to rip (original chime)', rtttl: 'Ready:d=8,o=6,b=180:g5,c,e,4g,p,e,2g' },
-  { label: 'Ode to Joy (Beethoven)', rtttl: 'OdeToJoy:d=4,o=5,b=180:e,e,f,g,g,f,e,d,c,c,d,e,e.,8d,2d' },
-  { label: 'Hall of the Mountain King (Grieg)', rtttl: 'MtnKing:d=8,o=5,b=170:a4,b4,c,d,e,c,4e,d#,b4,4d#,d,a#4,4d,a4,b4,c,d,e,c,e,a,g,e,c,e,4g' },
-  { label: 'Für Elise (Beethoven)', rtttl: 'FurElise:d=16,o=5,b=125:e6,d#6,e6,d#6,e6,b,d6,c6,8a,p,c,e,a,8b,p,e,g#,b,8c6' }
-];
 
-function tnAC(){ if (!TN.ac){ var A = window.AudioContext || window.webkitAudioContext; TN.ac = new A(); } if (TN.ac.state === 'suspended') TN.ac.resume(); return TN.ac; }
-function tnMsg(t){ document.getElementById('tn-msg').textContent = t; }
-function tnNum(id, def){ var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? def : v; }
-function tnFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+/* 3D Build Planner */
+var BP_SIZES = {
+  '2':   { label:'2"',   wb:90,  t:2,   so:12, frameG:16,  eff:3.0, styles:['x','stretch'], mounts:[9],     stacks:[20],         def:{style:'x', motor:'1103', kv:8000, blades:3, pitch:1.6, stack:20, esc:20, video:'nano', tilt:20, chem:'lipo', cells:2, pack:'450'} },
+  '2.5': { label:'2.5"', wb:115, t:2.5, so:14, frameG:38,  eff:2.6, styles:['duct','x'],    mounts:[9],     stacks:[20,25.5],    def:{style:'duct', motor:'1404', kv:4600, blades:4, pitch:1.9, stack:20, esc:35, video:'digital', tilt:10, chem:'lipo', cells:4, pack:'650'} },
+  '3':   { label:'3"',   wb:140, t:3,   so:16, frameG:42,  eff:3.4, styles:['x','stretch','duct'], mounts:[9,12], stacks:[20,25.5], def:{style:'x', motor:'1505', kv:3600, blades:3, pitch:3.0, stack:20, esc:35, video:'micro', tilt:25, chem:'lipo', cells:4, pack:'650'} },
+  '3.5': { label:'3.5"', wb:160, t:4,   so:18, frameG:60,  eff:3.9, styles:['x','stretch','duct'], mounts:[12,16], stacks:[20,25.5,30.5], def:{style:'x', motor:'2004', kv:3000, blades:3, pitch:3.0, stack:25.5, esc:45, video:'micro', tilt:25, chem:'lipo', cells:4, pack:'850'} },
+  '5':   { label:'5"',   wb:225, t:5,   so:22, frameG:110, eff:5.0, styles:['x','stretch','deadcat'], mounts:[16], stacks:[20,30.5], def:{style:'x', motor:'2207', kv:1950, blades:3, pitch:4.3, stack:30.5, esc:55, video:'micro', tilt:30, chem:'lipo', cells:6, pack:'1300'} },
+  '6':   { label:'6"',   wb:265, t:5,   so:24, frameG:130, eff:5.6, styles:['x','stretch','deadcat'], mounts:[16], stacks:[20,30.5], def:{style:'x', motor:'2507', kv:1500, blades:3, pitch:3.5, stack:30.5, esc:55, video:'digital', tilt:20, chem:'lipo', cells:6, pack:'1500'} },
+  '7':   { label:'7"',   wb:315, t:5.5, so:25, frameG:160, eff:6.5, styles:['x','deadcat','stretch'], mounts:[16], stacks:[20,30.5], def:{style:'x', motor:'2806.5', kv:1300, blades:3, pitch:3.5, stack:30.5, esc:55, video:'digital', tilt:15, chem:'liion', cells:6, pack:'21700x1'} },
+  '10':  { label:'10"',  wb:420, t:6,   so:28, frameG:260, eff:8.0, styles:['x','deadcat'], mounts:[16], stacks:[30.5], def:{style:'x', motor:'3115', kv:900, blades:3, pitch:5.0, stack:30.5, esc:65, video:'digital', tilt:10, chem:'liion', cells:6, pack:'21700x2'} }
+};
+var BP_STYLES = { x:'True X', stretch:'Stretch X', deadcat:'Deadcat', duct:'Ducted (cinewhoop)' };
+var BP_MOTORS = {
+  '1103':   { dia:11, sh:3,   kvs:[8000,10000,11000], g:4.5, props:[2,2.5],  amps:8,  mount:9,  nom:{kv:8000, c:2, p:2,   thr:140} },
+  '1404':   { dia:14, sh:4,   kvs:[3800,4600],        g:9,   props:[2.5,3.5], amps:15, mount:9,  nom:{kv:4600, c:4, p:3,   thr:420} },
+  '1505':   { dia:15, sh:5,   kvs:[2800,3600],        g:12,  props:[3,3.5],  amps:20, mount:12, nom:{kv:3600, c:4, p:3,   thr:560} },
+  '2004':   { dia:20, sh:4,   kvs:[1700,3000],        g:18,  props:[3.5,4],  amps:25, mount:12, nom:{kv:3000, c:4, p:3.5, thr:750} },
+  '2207':   { dia:22, sh:7,   kvs:[1750,1950,2450],   g:33,  props:[5,5.1],  amps:40, mount:16, nom:{kv:1950, c:6, p:5,   thr:1550} },
+  '2306':   { dia:23, sh:6,   kvs:[1750,2450],        g:31,  props:[5,5.1],  amps:38, mount:16, nom:{kv:2450, c:4, p:5,   thr:1350} },
+  '2507':   { dia:25, sh:7,   kvs:[1500,1800],        g:40,  props:[6,6],    amps:40, mount:16, nom:{kv:1800, c:6, p:6,   thr:1900} },
+  '2806.5': { dia:28, sh:6.5, kvs:[1300],             g:48,  props:[7,7],    amps:42, mount:16, nom:{kv:1300, c:6, p:7,   thr:2100} },
+  '3115':   { dia:31, sh:15,  kvs:[900],              g:76,  props:[9,10],   amps:50, mount:16, nom:{kv:900,  c:6, p:10,  thr:3200} }
+};
+var BP_VIDEO = {
+  nano:    { label:'Analog, nano camera', w:14, g:8,  digital:false },
+  micro:   { label:'Analog, micro camera', w:19, g:10, digital:false },
+  full:    { label:'Analog, full-size camera', w:22, g:14, digital:false },
+  digital: { label:'Digital HD system', w:20, g:30, digital:true }
+};
+var BP_ACTION = { none:{label:'None', g:0}, naked:{label:'Naked action camera', g:30}, small:{label:'Small thumb camera', g:35}, full:{label:'Full action camera', g:150} };
+var BP_LIPO = ['300','450','550','650','850','1100','1300','1500','1800','2200'];
+var BP_LIION = { '18650x1':{label:'18650, 1 per cell group (3000 mAh)', mah:3000, cell:'18650', p:1, a:30}, '21700x1':{label:'21700, 1 per cell group (4500 mAh)', mah:4500, cell:'21700', p:1, a:45}, '18650x2':{label:'18650, 2 per cell group (6000 mAh)', mah:6000, cell:'18650', p:2, a:30}, '21700x2':{label:'21700, 2 per cell group (9000 mAh)', mah:9000, cell:'21700', p:2, a:45} };
+var BP_COLORS = { black:'#22262d', red:'#d93a3a', blue:'#2f7de1', lime:'#b8f13a', orange:'#ff8a2a', purple:'#8b5cf6', clear:'#cfd8e3', gold:'#d4a93c', green:'#1f9e74' };
 
-/* ---------- Audio in ---------- */
-function tnDecode(ab){
-  var ac = tnAC();
-  return new Promise(function(res, rej){
-    try { var p = ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch(e){ rej(e); }
+var bp = load('bp', null);
+function bpDefaults(size){
+  var d = BP_SIZES[size].def;
+  return { size:size, style:d.style, motor:d.motor, kv:d.kv, blades:d.blades, pitch:d.pitch, stack:d.stack, esc:d.esc, video:d.video, tilt:d.tilt,
+    gps: size==='7'||size==='10', action: size==='5'||size==='6' ? 'naked' : 'none', chem:d.chem, cells:d.cells, pack:d.pack,
+    flying: (size==='7'||size==='10') ? 'cruise' : 'freestyle', mcol: bp ? bp.mcol : 'black', pcol: bp ? bp.pcol : 'red', tcol: bp ? bp.tcol : 'lime' };
+}
+if (!bp || !BP_SIZES[bp.size]) bp = bpDefaults('5');
+var bp3 = { started:false, ready:false, spin:true, props:true, labels:false, explode:0, exTarget:0 };
+
+function bpCalc(){
+  var S = BP_SIZES[bp.size], M = BP_MOTORS[bp.motor], V = BP_VIDEO[bp.video], A = BP_ACTION[bp.action];
+  var prop = parseFloat(bp.size), checks = [];
+  var styleK = bp.style==='duct' ? 1.35 : bp.style==='deadcat' ? 1.05 : 1;
+  var frameG = Math.round(S.frameG * styleK);
+  var motorsG = M.g * 4;
+  var propG = (prop<=2 ? 1 : prop<=2.5 ? 1.6 : prop<=3 ? 2.4 : prop<=3.5 ? 3 : prop<=5 ? 4.5 : prop<=6 ? 6 : prop<=7 ? 8 : 15) * (bp.blades===2 ? 0.8 : bp.blades===4 ? 1.2 : 1) * 4;
+  var stackG = bp.stack===20 ? 10 : bp.stack===25.5 ? 14 : 22;
+  var batG, wh, packMaxA = null, batLabel;
+  if (bp.chem==='lipo'){ var mah = parseInt(bp.pack,10); wh = bp.cells*3.7*mah/1000; batG = Math.round(wh/0.14); batLabel = bp.cells+'S '+mah+' mAh LiPo'; }
+  else { var L = BP_LIION[bp.pack] || BP_LIION['21700x1']; wh = bp.cells*3.6*L.mah/1000; batG = Math.round(bp.cells*L.p*(L.cell==='21700'?70:47)*1.08); packMaxA = L.a*L.p; batLabel = bp.cells+'S'+L.p+'P Li-ion, '+L.cell+' cells ('+L.mah+' mAh)'; }
+  var dry = frameG + motorsG + propG + stackG + V.g + 1 + (bp.gps?8:0) + A.g;
+  var hardware = Math.round(dry*0.05 + 6);
+  dry += hardware;
+  var auw = dry + batG;
+  var vScale = (bp.kv*bp.cells)/(M.nom.kv*M.nom.c);
+  var thrScale = Math.max(0.3, Math.min(1.8, vScale*vScale)) * Math.max(0.4, Math.min(1.6, Math.pow(prop/M.nom.p, 2))) * (bp.blades===2?0.85:bp.blades===4?1.08:1);
+  var thrust = M.nom.thr * thrScale, twr = thrust*4/auw;
+  var estA = M.amps * Math.max(0.4, Math.min(2, Math.pow(thrScale, 1.5)));
+  var hoverW = auw / S.eff, mult = bp.flying==='cruise' ? 1.3 : 2.2;
+  var usable = wh * (bp.chem==='lipo' ? 0.8 : 0.85);
+  var minutes = usable / (hoverW*mult) * 60;
+  var mach = bp.kv*bp.cells*3.7*0.85*Math.PI*prop*0.0254/60/343;
+
+  function add(level, title, text){ checks.push({level:level, title:title, text:text}); }
+  if (S.mounts.indexOf(M.mount)===-1) add('problem','Motor mount may not fit','Most '+S.label+' frames use '+S.mounts.map(function(m){return m+'×'+m;}).join(' or ')+' mm motor holes, but '+bp.motor+' motors usually use '+M.mount+'×'+M.mount+' mm.');
+  else add('ok','Motor mount fits',bp.motor+' motors use '+M.mount+'×'+M.mount+' mm holes, standard for '+S.label+' frames.');
+  if (S.stacks.indexOf(bp.stack)===-1) add('problem','Stack size may not fit','Most '+S.label+' frames take '+S.stacks.map(function(m){return m+'×'+m;}).join(' or ')+' mm stacks.');
+  else add('ok','Stack fits',bp.stack+'×'+bp.stack+' mm stack is a common fit for '+S.label+' frames.');
+  if (prop < M.props[0] || prop > M.props[1]) add('check','Motor and prop size don\'t match',bp.motor+' motors are usually paired with '+M.props[0]+(M.props[1]!==M.props[0]?'–'+M.props[1]:'')+'" props. Expect poor efficiency or hot motors.');
+  else add('ok','Motor suits the props',bp.motor+' motors are a common choice for '+S.label+' props.');
+  if (estA > bp.esc) add('problem','ESC may be too small','Motors could pull about '+Math.round(estA)+' A each at full throttle, more than the '+bp.esc+' A ESC.');
+  else if (estA > bp.esc*0.85) add('check','ESC has little headroom','About '+Math.round(estA)+' A per motor at full throttle, close to the '+bp.esc+' A rating.');
+  else add('ok','ESC has headroom','About '+Math.round(estA)+' A per motor at full throttle, within the '+bp.esc+' A rating.');
+  if (prop >= 2 && mach > 0.78) add('problem','Motors will run hot','High KV for '+bp.cells+'S on '+S.label+' props. Try a lower KV or fewer cells.');
+  if (bp.cells>=4 && bp.kv>8000) add('problem','KV is far too high for '+bp.cells+'S','This KV is meant for 1S–2S and can burn out on '+bp.cells+'S.');
+  if (twr < 1.8) add('problem','Too heavy to fly well','Thrust-to-weight of about '+twr.toFixed(1)+':1 is too low. Lighten the build or use bigger motors.');
+  else if (twr < 3) add('check','Gentle flyer','About '+twr.toFixed(1)+':1 thrust-to-weight: fine for cruising and long range, but slow for freestyle.');
+  else if (twr > 12) add('check','Very punchy','About '+twr.toFixed(1)+':1 thrust-to-weight: great for racing, but touchy to fly smooth.');
+  else add('ok','Good power','About '+twr.toFixed(1)+':1 thrust-to-weight, a solid range for '+(bp.flying==='cruise'?'cruising':'freestyle')+'.');
+  if (packMaxA && bp.flying==='freestyle' && estA*4*0.6 > packMaxA) add('check','Li-ion can\'t feed hard flying','This pack can supply about '+packMaxA+' A, but freestyle punch-outs could pull '+Math.round(estA*4*0.6)+' A or more. Li-ion suits cruising.');
+  if (bp.chem==='lipo' && bp.size>=7 && bp.flying==='cruise') add('check','Consider Li-ion','For long range cruising on '+S.label+', a Li-ion pack roughly doubles flight time.');
+  if (V.digital && prop <= 2) add('check','Digital video is heavy for this size','A digital system adds about '+V.g+' g, a lot for a '+S.label+' build.');
+  if (V.w > 19 && prop <= 3 && bp.style!=='duct') add('check','Camera may be wide for this frame','Many '+S.label+' frames fit 14–19 mm cameras.');
+  if (A.g >= 150 && prop < 5) add('problem','Action camera too heavy','A full-size action camera is too heavy for a '+S.label+' build.');
+  if (bp.style==='duct' && prop > 3.5) add('problem','Ducts are for small quads','Ducted frames are made for 2.5"–3.5" props.');
+  if (bp.style==='deadcat' && prop < 5) add('check','Deadcat is usually for 5" and up','Deadcat layouts keep big props out of the camera view.');
+  if (bp.cells===1 && bp.kv < 8000) add('check','Low KV for 1S','1S builds usually need very high KV motors.');
+  var order = {problem:0, check:1, ok:2};
+  checks.sort(function(a,b){ return order[a.level]-order[b.level]; });
+  var parts = [
+    ['Frame', S.label+' '+BP_STYLES[bp.style]+' frame', frameG],
+    ['Motors ×4', bp.motor+' '+bp.kv+'KV', motorsG],
+    ['Props ×4', S.label+' '+bp.pitch+'" pitch, '+bp.blades+'-blade', Math.round(propG)],
+    ['Stack', bp.stack+'×'+bp.stack+' mm flight controller + '+bp.esc+' A 4-in-1 ESC', stackG],
+    ['Video', V.label, V.g],
+    ['Receiver', 'ExpressLRS receiver', 1]
+  ];
+  if (bp.gps) parts.push(['GPS', 'Small GPS module', 8]);
+  if (A.g) parts.push(['Action camera', A.label, A.g]);
+  parts.push(['Hardware', 'Screws, standoffs, wires, straps, XT60', hardware]);
+  parts.push(['Battery', batLabel, batG]);
+  return { auw:Math.round(auw), dry:Math.round(dry), batG:batG, thrust:thrust, twr:twr, minutes:minutes, checks:checks, parts:parts, estA:estA, wh:wh };
+}
+
+function bpPills(id, items, cur, onPick){
+  var g = document.getElementById(id); g.innerHTML = '';
+  items.forEach(function(it){
+    var b = el('button','pill',it.label); b.setAttribute('aria-pressed', String(it.v)===String(cur) ? 'true' : 'false');
+    if (it.sw){ b.style.borderColor = it.sw; b.style.boxShadow = 'inset 0 -4px 0 '+it.sw; }
+    b.addEventListener('click', function(){ onPick(it.v); });
+    g.appendChild(b);
   });
 }
-function tnLoadArrayBuffer(ab, label){
-  tnMsg('Reading ' + label + '…');
-  tnDecode(ab).then(function(buf){
-    TN.buf = buf;
-    var len = buf.duration;
-    var st = document.getElementById('tn-start'), ln = document.getElementById('tn-len');
-    st.max = Math.max(0, len - 0.5).toFixed(1); st.value = 0;
-    ln.value = Math.min(8, len).toFixed(1);
-    document.getElementById('tn-part').hidden = false;
-    document.getElementById('tn-min').value = '16'; document.getElementById('tn-name').value = 'KamiFPV';
-    tnMsg(label + ' loaded: ' + len.toFixed(1) + ' s. Pick the part you want, up to 10 seconds.');
-    TN.autoBpm = true; tnAnalyze();
-  }).catch(function(){ tnMsg('That file couldn\'t be read. Try an MP3, WAV or M4A file.'); });
+function bpSelect(id, items, cur){
+  var s = document.getElementById(id); s.innerHTML = '';
+  items.forEach(function(it){ var o = el('option', null, it.label); o.value = it.v; if (String(it.v)===String(cur)) o.selected = true; s.appendChild(o); });
 }
-function tnPartLabel(){
-  var s = tnNum('tn-start', 0), l = tnNum('tn-len', 8);
-  document.getElementById('tn-partlabel').textContent = s.toFixed(1) + ' s to ' + (s + l).toFixed(1) + ' s';
+function bpSet(k, v){ bp[k] = v; bpRender(); }
+
+function bpRender(){
+  save('bp', bp);
+  var S = BP_SIZES[bp.size];
+  bpPills('bp-size', Object.keys(BP_SIZES).map(function(k){ return {v:k, label:BP_SIZES[k].label}; }), bp.size, function(v){ bp = bpDefaults(v); bpRender(); });
+  if (S.styles.indexOf(bp.style)===-1) bp.style = S.styles[0];
+  bpPills('bp-style', S.styles.map(function(k){ return {v:k, label:BP_STYLES[k]}; }), bp.style, function(v){ bpSet('style', v); });
+  bpSelect('bp-motor', Object.keys(BP_MOTORS).map(function(k){ return {v:k, label:k+' ('+BP_MOTORS[k].props[0]+(BP_MOTORS[k].props[1]!==BP_MOTORS[k].props[0]?'–'+BP_MOTORS[k].props[1]:'')+'" props)'}; }), bp.motor);
+  var M = BP_MOTORS[bp.motor]; if (M.kvs.indexOf(bp.kv)===-1) bp.kv = M.kvs[0];
+  bpPills('bp-kv', M.kvs.map(function(k){ return {v:k, label:k+'KV'}; }), bp.kv, function(v){ bpSet('kv', +v); });
+  bpPills('bp-blades', [2,3,4].map(function(n){ return {v:n, label:n+'-blade'}; }), bp.blades, function(v){ bpSet('blades', +v); });
+  document.getElementById('bp-pitch').value = bp.pitch;
+  bpPills('bp-mcol', ['black','red','blue','purple','gold','green'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.mcol, function(v){ bpSet('mcol', v); });
+  bpPills('bp-pcol', ['red','blue','clear','orange','purple','lime'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.pcol, function(v){ bpSet('pcol', v); });
+  bpPills('bp-tcol', ['lime','red','orange','black','blue'].map(function(c){ return {v:c, label:c.charAt(0).toUpperCase()+c.slice(1), sw:BP_COLORS[c]}; }), bp.tcol, function(v){ bpSet('tcol', v); });
+  bpPills('bp-stack', [20,25.5,30.5].map(function(n){ return {v:n, label:n+'×'+n}; }), bp.stack, function(v){ bpSet('stack', +v); });
+  bpPills('bp-esc', [20,35,45,55,65].map(function(n){ return {v:n, label:n+' A'}; }), bp.esc, function(v){ bpSet('esc', +v); });
+  bpSelect('bp-video', Object.keys(BP_VIDEO).map(function(k){ return {v:k, label:BP_VIDEO[k].label}; }), bp.video);
+  document.getElementById('bp-tilt').value = bp.tilt; document.getElementById('bp-tiltv').textContent = bp.tilt+'°';
+  bpPills('bp-gps', [{v:'no',label:'No GPS'},{v:'yes',label:'GPS'}], bp.gps?'yes':'no', function(v){ bpSet('gps', v==='yes'); });
+  bpSelect('bp-action', Object.keys(BP_ACTION).map(function(k){ return {v:k, label:BP_ACTION[k].label}; }), bp.action);
+  bpPills('bp-chem', [{v:'lipo',label:'LiPo'},{v:'liion',label:'Li-ion'}], bp.chem, function(v){ bp.chem = v; bp.pack = v==='lipo' ? '1300' : '21700x1'; bpRender(); });
+  bpPills('bp-cells', [1,2,3,4,5,6].map(function(n){ return {v:n, label:n+'S'}; }), bp.cells, function(v){ bpSet('cells', +v); });
+  if (bp.chem==='lipo'){ if (BP_LIPO.indexOf(String(bp.pack))===-1) bp.pack='1300'; bpSelect('bp-pack', BP_LIPO.map(function(m){ return {v:m, label:m+' mAh'}; }), bp.pack); }
+  else { if (!BP_LIION[bp.pack]) bp.pack='21700x1'; bpSelect('bp-pack', Object.keys(BP_LIION).map(function(k){ return {v:k, label:BP_LIION[k].label}; }), bp.pack); }
+  bpPills('bp-fly', [{v:'freestyle',label:'Freestyle'},{v:'cruise',label:'Cruising / long range'}], bp.flying, function(v){ bpSet('flying', v); });
+
+  var r = bpCalc();
+  document.getElementById('bp-title').textContent = S.label+' '+BP_STYLES[bp.style]+' · '+bp.motor+' '+bp.kv+'KV · '+bp.cells+'S';
+  var t = document.getElementById('bp-tiles'); t.innerHTML = '';
+  [['All-up weight', r.auw+' g', r.dry+' g without battery'],
+   ['Thrust to weight', r.twr.toFixed(1)+' : 1', '≈'+Math.round(r.thrust)+' g per motor'],
+   ['Flight time', '≈'+(r.minutes<10?r.minutes.toFixed(1):Math.round(r.minutes))+' min', bp.flying==='cruise'?'steady cruising':'freestyle flying']].forEach(function(x){
+    var d = el('div','tile'); d.appendChild(el('div','sub',x[0])); d.appendChild(el('div','v',x[1])); d.appendChild(el('div','s',x[2])); t.appendChild(d);
+  });
+  var ch = document.getElementById('bp-checks'); ch.innerHTML = '';
+  r.checks.forEach(function(c){
+    var d = el('div','finding '+(c.level==='ok'?'info':c.level));
+    var h = el('div','ftitle'); var b = el('span','badge', c.level==='ok'?'OK':c.level==='check'?'Check':'Problem'); if (c.level==='ok'){ b.style.background='#2a3a1a'; b.style.color='#B8F13A'; }
+    h.appendChild(b); h.appendChild(document.createTextNode(' '+c.title)); d.appendChild(h); d.appendChild(el('div','sdetail',c.text)); ch.appendChild(d);
+  });
+  var pl = document.getElementById('bp-parts'); pl.innerHTML = '';
+  r.parts.forEach(function(p){ var row = el('div','kvrow'); row.appendChild(el('span','k',p[0])); row.appendChild(el('span','v2',p[1])); var w = el('span',null,p[2]+' g'); w.style.cssText='flex:none;font-family:JetBrains Mono,monospace;color:var(--muted)'; row.appendChild(w); pl.appendChild(row); });
+  var tot = el('div','kvrow'); tot.appendChild(el('span','k','Total')); tot.appendChild(el('span','v2','All-up weight, ready to fly')); var tw = el('span',null,r.auw+' g'); tw.style.cssText='flex:none;font-family:JetBrains Mono,monospace;font-weight:600'; tot.appendChild(tw); pl.appendChild(tot);
+  if (bp3.ready) bpBuild();
 }
 
-/* ---------- Pitch finding (YIN) ---------- */
-function tnYin(x, off, W, sr, tmin, tmax){
-  var d = new Float32Array(tmax + 1), t, i, s, v;
-  for (t = 1; t <= tmax; t++){ s = 0; for (i = 0; i < W; i++){ v = x[off + i] - x[off + i + t]; s += v * v; } d[t] = s; }
-  var run = 0; d[0] = 1;
-  for (t = 1; t <= tmax; t++){ run += d[t]; d[t] = run ? d[t] * t / run : 1; }
-  var best = -1;
-  for (t = tmin; t <= tmax; t++){ if (d[t] < 0.15){ while (t + 1 <= tmax && d[t + 1] < d[t]) t++; best = t; break; } }
-  if (best < 0) return 0;
-  var a = d[best - 1] || d[best], b = d[best], c = d[best + 1] || d[best];
-  var den = a - 2 * b + c, shift = den ? (a - c) / (2 * den) : 0;
-  return sr / (best + shift);
+/* ---------- 3D ---------- */
+function bpStart(){
+  if (bp3.started) return; bp3.started = true;
+  var st = document.getElementById('bp-status'); st.textContent = 'Loading 3D view…';
+  import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(function(T){
+    bp3.T = T; bpSetup(); bp3.ready = true; bpBuild(); st.textContent = 'Drag to spin. Pinch or scroll to zoom.';
+  }).catch(function(){ st.textContent = 'The 3D view couldn\'t load here. The checks and parts list below still work.'; });
 }
-
-function tnAnalyze(){
-  if (!TN.buf) return;
-  var buf = TN.buf, sr0 = buf.sampleRate;
-  var start = Math.max(0, tnNum('tn-start', 0)), len = Math.min(10, Math.max(0.5, tnNum('tn-len', 8)));
-  var a0 = Math.floor(start * sr0), a1 = Math.min(buf.length, Math.floor((start + len) * sr0));
-  var k = Math.max(1, Math.round(sr0 / 11025)), sr = sr0 / k, n = Math.floor((a1 - a0) / k);
-  var x = new Float32Array(n), ch = buf.numberOfChannels, c, i, j;
-  for (c = 0; c < ch; c++){ var d = buf.getChannelData(c); for (i = 0; i < n; i++){ var s = 0; for (j = 0; j < k; j++) s += d[a0 + i * k + j] || 0; x[i] += s / k / ch; } }
-  var W = 512, hop = 128, tmin = Math.floor(sr / 1500), tmax = Math.ceil(sr / 70);
-  var frames = [], rmsMax = 0;
-  for (var off = 0; off + W + tmax < n; off += hop){
-    var e = 0; for (i = 0; i < W; i++) e += x[off + i] * x[off + i];
-    var rms = Math.sqrt(e / W); rmsMax = Math.max(rmsMax, rms);
-    frames.push({ rms: rms, f: tnYin(x, off, W, sr, tmin, tmax) });
+function bpCarbon(T){
+  var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+  g.fillStyle = '#2a2e35'; g.fillRect(0,0,64,64);
+  for (var y=0;y<8;y++) for (var x=0;x<8;x++){ var on=(x+y)%2===0; var gr=g.createLinearGradient(x*8,y*8,x*8+8,y*8+8); gr.addColorStop(0,on?'#3f444d':'#2a2e35'); gr.addColorStop(1,on?'#2d3138':'#40454e'); g.fillStyle=gr; g.fillRect(x*8,y*8,8,8); }
+  var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(6,6); t.colorSpace = T.SRGBColorSpace; return t;
+}
+function bpSetup(){
+  var T = bp3.T, box = document.getElementById('bp-3d');
+  var r = new T.WebGLRenderer({antialias:true, alpha:true}); r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.5;
+  box.appendChild(r.domElement);
+  var scene = new T.Scene(), cam = new T.PerspectiveCamera(35, 1, 1, 20000);
+  scene.add(new T.HemisphereLight(0xe6eeff, 0x3a3025, 1.6));
+  scene.add(new T.AmbientLight(0xffffff, 0.35));
+  var d1 = new T.DirectionalLight(0xffffff, 2.4); d1.position.set(300, 500, 400); scene.add(d1);
+  var d2 = new T.DirectionalLight(0xb8f13a, 0.5); d2.position.set(-400, 200, -300); scene.add(d2);
+  var root = new T.Group(); scene.add(root);
+  bp3.r=r; bp3.scene=scene; bp3.cam=cam; bp3.root=root; bp3.rx=0.55; bp3.ry=-0.7; bp3.zoom=1; bp3.auto=true;
+  bp3.carbon = bpCarbon(T);
+  function size(){ var w=box.clientWidth, h=box.clientHeight; r.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(size).observe(box); size();
+  var pts = {}, pinch = null; r.domElement.style.touchAction='none';
+  r.domElement.addEventListener('pointerdown', function(e){ pts[e.pointerId]={x:e.clientX,y:e.clientY}; bp3.auto=false; r.domElement.setPointerCapture(e.pointerId); });
+  r.domElement.addEventListener('pointermove', function(e){
+    if (!pts[e.pointerId]) return; var ids = Object.keys(pts);
+    if (ids.length===1){ bp3.ry += (e.clientX-pts[e.pointerId].x)*0.01; bp3.rx += (e.clientY-pts[e.pointerId].y)*0.01; bp3.rx = Math.max(-1.5, Math.min(1.5, bp3.rx)); }
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    if (ids.length===2){ var a=pts[ids[0]], b=pts[ids[1]], d=Math.hypot(a.x-b.x,a.y-b.y); if (pinch) bp3.zoom=Math.max(0.35,Math.min(3,bp3.zoom*pinch/d)); pinch=d; }
+  });
+  function up(e){ delete pts[e.pointerId]; pinch=null; }
+  r.domElement.addEventListener('pointerup', up); r.domElement.addEventListener('pointercancel', up);
+  r.domElement.addEventListener('wheel', function(e){ e.preventDefault(); bp3.zoom=Math.max(0.35,Math.min(3,bp3.zoom*(e.deltaY>0?1.1:0.9))); }, {passive:false});
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var last = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now-last)/1000); last = now;
+    if (document.getElementById('view-bp').hidden) return;
+    if (bp3.auto && !reduce) bp3.ry += 0.0035;
+    bp3.explode += (bp3.exTarget - bp3.explode) * Math.min(1, dt*6);
+    if (bp3.parts) bp3.parts.forEach(function(p){ p.obj.position.y = p.y0 + p.ey*bp3.explode; p.obj.position.z = p.z0 + (p.ez||0)*bp3.explode; });
+    if (bp3.spin && !reduce && bp3.propObjs) bp3.propObjs.forEach(function(o){ o.rotation.y += o.userData.dir * dt * 22; });
+    root.rotation.set(bp3.rx, bp3.ry, 0);
+    cam.position.set(0, 0, bp3.dist*bp3.zoom*(1 + 0.35*bp3.explode)); cam.lookAt(0,0,0);
+    r.render(scene, cam);
   }
-  var thr = Math.max(0.005, rmsMax * 0.12);
-  var mids = frames.map(function(fr){ return fr.f > 0 && fr.rms > thr ? Math.round(69 + 12 * Math.log2(fr.f / 440)) : -1; });
-  var med = mids.map(function(m, i){ var w = mids.slice(Math.max(0, i - 2), i + 3).slice().sort(function(a, b){ return a - b; }); return w[Math.floor(w.length / 2)]; });
-  var fs = hop / sr, ev = [];
-  med.forEach(function(m){ var last = ev[ev.length - 1]; if (last && last.m === m) last.s += fs; else ev.push({ m: m, s: fs }); });
-  ev = ev.map(function(e){ return { m: e.m < 0 ? null : e.m, s: e.s }; });
-  while (ev.length && ev[0].m === null) ev.shift();
-  while (ev.length && ev[ev.length - 1].m === null) ev.pop();
-  if (!ev.filter(function(e){ return e.m !== null; }).length){ TN.events = []; tnMsg('No clear melody found in that part. Try a louder or simpler section, or hum it.'); tnRender(); return; }
-  TN.events = ev;
-  if (TN.autoBpm){
-    var notes = ev.filter(function(e){ return e.m !== null && e.s > 0.06; }).map(function(e){ return e.s; }).sort(function(a, b){ return a - b; });
-    var medDur = notes.length ? notes[Math.floor(notes.length / 2)] : 0.25;
-    var bpm = Math.round(Math.min(240, Math.max(80, 240 / (medDur * 8))) / 5) * 5;
-    document.getElementById('tn-bpm').value = bpm;
-    var mm = ev.filter(function(e){ return e.m !== null; }).map(function(e){ return e.m; }).sort(function(a, b){ return a - b; });
-    var octs = Math.round((79 - mm[Math.floor(mm.length / 2)]) / 12);
-    document.getElementById('tn-tr').value = octs * 12;
-    TN.autoBpm = false;
+  requestAnimationFrame(loop);
+}
+function bpLabel(text){
+  var T = bp3.T, c = document.createElement('canvas'); c.width = 512; c.height = 96; var x = c.getContext('2d');
+  x.font = '700 44px Inter, sans-serif'; var w = Math.min(500, x.measureText(text).width + 36);
+  x.fillStyle = 'rgba(13,16,21,0.88)'; x.strokeStyle = '#B8F13A'; x.lineWidth = 3;
+  x.beginPath(); x.roundRect ? x.roundRect((512-w)/2, 14, w, 64, 14) : x.rect((512-w)/2, 14, w, 64); x.fill(); x.stroke();
+  x.fillStyle = '#EEF1F5'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 47);
+  var s = new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c), depthTest:false, transparent:true})); s.renderOrder = 20;
+  return s;
+}
+
+function bpBuild(){
+  var T = bp3.T, root = bp3.root, S = BP_SIZES[bp.size], M = BP_MOTORS[bp.motor], V = BP_VIDEO[bp.video];
+  root.traverse(function(o){ if (o.geometry) o.geometry.dispose(); if (o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ if (m.map && m.map!==bp3.carbon) m.map.dispose(); m.dispose(); }); } });
+  while (root.children.length) root.remove(root.children[0]);
+  var prop = parseFloat(bp.size), R = prop*25.4/2, wb = S.wb, t = S.t, half = wb/(2*Math.SQRT2);
+  var carbon = new T.MeshStandardMaterial({map:bp3.carbon, roughness:0.45, metalness:0.2});
+  var alu = new T.MeshStandardMaterial({color:0xb8bec8, metalness:0.85, roughness:0.3});
+  var dark = new T.MeshStandardMaterial({color:0x1a1d22, roughness:0.6, metalness:0.3});
+  var mcol = new T.MeshStandardMaterial({color:BP_COLORS[bp.mcol], metalness:0.75, roughness:0.3});
+  var tpu = new T.MeshStandardMaterial({color:BP_COLORS[bp.tcol], roughness:0.75});
+  var pcb = new T.MeshStandardMaterial({color:0x111418, roughness:0.5, metalness:0.2});
+  var chip = new T.MeshStandardMaterial({color:0x2b2f36, roughness:0.4});
+  var copper = new T.MeshStandardMaterial({color:0xc77b3a, metalness:0.7, roughness:0.35});
+  var propMat = new T.MeshStandardMaterial({color:BP_COLORS[bp.pcol], transparent:true, opacity: bp.pcol==='clear'?0.45:0.85, roughness:0.35, side:T.DoubleSide});
+  bp3.parts = []; bp3.propObjs = [];
+  function grp(ey, ez){ var g = new T.Group(); root.add(g); bp3.parts.push({obj:g, y0:0, z0:0, ey:ey, ez:ez||0}); return g; }
+  function mesh(geo, mat, g, x, y, z){ var m = new T.Mesh(geo, mat); m.position.set(x||0, y||0, z||0); (g||root).add(m); return m; }
+
+  /* Motor positions (x = right, z = forward) */
+  var mp;
+  if (bp.style==='stretch') mp = [[-half*0.86, half*1.16],[half*0.86, half*1.16],[-half*0.86,-half*1.16],[half*0.86,-half*1.16]];
+  else if (bp.style==='deadcat') mp = [[-half*1.22, half*0.78],[half*1.22, half*0.78],[-half*0.82,-half*1.12],[half*0.82,-half*1.12]];
+  else mp = [[-half, half],[half, half],[-half,-half],[half,-half]];
+  var dirs = [-1, 1, 1, -1];
+
+  /* Frame */
+  var frame = grp(0);
+  var bodyW = bp.stack + 16, bodyL = Math.min(wb*0.6, Math.max(bp.stack*1.7 + 14, wb*0.4, V.w*1.6 + 18));
+  var bot = mesh(new T.BoxGeometry(bodyW, t, bodyL), carbon, frame, 0, t/2, 0);
+  var armW = Math.max(6, Math.min(15, wb*0.048));
+  mp.forEach(function(p){
+    var len = Math.hypot(p[0], p[1]) - 2, ang = Math.atan2(p[0], p[1]);
+    var arm = mesh(new T.BoxGeometry(armW, t, len), carbon, frame, p[0]/2, t/2, p[1]/2); arm.rotation.y = ang;
+    mesh(new T.CylinderGeometry(M.dia/2+3.5, M.dia/2+3.5, t, 32), carbon, frame, p[0], t/2, p[1]);
+    var guard = mesh(new T.BoxGeometry(armW*0.9, 1.2, M.dia*0.6), tpu, frame, p[0]*1.02, 0.6 - 0.6, p[1]*1.02); guard.rotation.y = ang; guard.position.y = -0.6;
+  });
+  if (bp.style==='duct'){
+    mp.forEach(function(p){
+      var h = Math.max(10, R*0.45);
+      mesh(new T.CylinderGeometry(R+3, R+3, h, 48, 1, true), new T.MeshStandardMaterial({color:0x1d2126, roughness:0.7, side:T.DoubleSide}), frame, p[0], t + h/2 - 1, p[1]);
+      var lip = mesh(new T.TorusGeometry(R+3.6, 1.6, 8, 48), new T.MeshStandardMaterial({color:0x2a2f36, roughness:0.6}), frame, p[0], t + h - 1, p[1]); lip.rotation.x = Math.PI/2;
+    });
   }
-  TN.editing = false;
-  tnRender();
+
+  /* Standoffs and top plate */
+  var soH = S.so, topY = t + soH;
+  var top = grp(4.2*R/3 + 40);
+  var so = bp.stack/2 + 5;
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ mesh(new T.CylinderGeometry(2, 2, soH, 12), alu, frame, q[0]*(bodyW/2-3), t + soH/2, q[1]*(bodyL/2-4)); });
+  mesh(new T.BoxGeometry(bodyW, Math.max(1.5, t*0.5), bodyL*0.92), carbon, top, 0, topY + Math.max(1.5,t*0.5)/2, -bodyL*0.04);
+
+  /* Stack: FC on top of ESC */
+  var stack = grp(R*0.5 + 20);
+  var sp = bp.stack + 6;
+  var escY = t + 3, fcY = t + 3 + Math.min(soH*0.45, 10);
+  [escY, fcY].forEach(function(y, i){
+    mesh(new T.BoxGeometry(sp, 1.6, sp), pcb, stack, 0, y, -2);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ mesh(new T.CylinderGeometry(1.8, 1.8, 2.4, 10), new T.MeshStandardMaterial({color:BP_COLORS[bp.tcol]}), stack, q[0]*bp.stack/2, y, -2 + q[1]*bp.stack/2); });
+    if (i===0){ for (var k=0;k<8;k++) mesh(new T.BoxGeometry(sp*0.13, 1.2, sp*0.11), chip, stack, (k%4-1.5)*sp*0.2, y+1.4, -2 + (k<4?-1:1)*sp*0.22);
+      mesh(new T.BoxGeometry(sp*0.25, 1.4, sp*0.25), chip, stack, 0, y+1.5, -2); }
+    else { mesh(new T.BoxGeometry(sp*0.3, 1.4, sp*0.3), chip, stack, 0, y+1.5, -2); mesh(new T.BoxGeometry(sp*0.14, 1.2, sp*0.14), chip, stack, sp*0.25, y+1.4, -2 - sp*0.2);
+      mesh(new T.BoxGeometry(sp*0.1, 2, sp*0.05), new T.MeshStandardMaterial({color:0xdddddd}), stack, -sp*0.3, y+1.8, -2 + sp*0.35); }
+  });
+  /* Capacitor and battery lead */
+  var cap = mesh(new T.CylinderGeometry(4, 4, 13, 16), new T.MeshStandardMaterial({color:0x2b6cb0, roughness:0.5}), stack, -bodyW*0.25, escY + 3, -bodyL/2 + 4); cap.rotation.x = Math.PI/2;
+  var leadL = Math.max(30, wb*0.18);
+  [[-2.2, 0xd93a3a],[2.2, 0x1a1a1a]].forEach(function(w){ var c = mesh(new T.CylinderGeometry(1.4,1.4,leadL,8), new T.MeshStandardMaterial({color:w[1], roughness:0.6}), stack, w[0], topY + 4, -bodyL/2 - leadL/2 + 6); c.rotation.x = Math.PI/2; });
+  mesh(new T.BoxGeometry(16, 8, 16), new T.MeshStandardMaterial({color:0xf2c230, roughness:0.5}), stack, 0, topY + 4, -bodyL/2 - leadL + 2);
+
+  /* Camera with uptilt, in a printed mount */
+  var camG = grp(R*0.3 + 25, R*0.3 + 20);
+  var cw = V.w, cy = t + Math.max(cw/2 + 1, soH/2);
+  var camPivot = new T.Group(); camPivot.position.set(0, cy, bodyL/2 - cw*0.45); camG.add(camPivot);
+  camPivot.rotation.x = -bp.tilt*Math.PI/180;
+  mesh(new T.BoxGeometry(cw, cw, cw*0.95), dark, camPivot, 0, 0, 0);
+  var lens = mesh(new T.CylinderGeometry(cw*0.34, cw*0.38, cw*0.55, 24), new T.MeshStandardMaterial({color:0x0d0f12, roughness:0.3}), camPivot, 0, 0, cw*0.7); lens.rotation.x = Math.PI/2;
+  var glass = mesh(new T.CircleGeometry(cw*0.26, 24), new T.MeshStandardMaterial({color:0x2a4b8f, metalness:0.9, roughness:0.05}), camPivot, 0, 0, cw*0.98);
+  [-1,1].forEach(function(sx){ mesh(new T.BoxGeometry(2.5, cw*1.3, cw*1.1), tpu, camG, sx*(cw/2+1.6), cy, bodyL/2 - cw*0.45); });
+
+  /* Video transmitter and antenna */
+  var vtx = grp(R*0.4 + 35);
+  if (V.digital){
+    mesh(new T.BoxGeometry(bp.stack*0.9, 9, bp.stack*0.9), new T.MeshStandardMaterial({color:0x3a3f47, metalness:0.6, roughness:0.35}), vtx, 0, topY + 6, -bodyL*0.08);
+    for (var f=0; f<6; f++) mesh(new T.BoxGeometry(bp.stack*0.8, 2, 1), alu, vtx, 0, topY + 11, -bodyL*0.08 - bp.stack*0.3 + f*bp.stack*0.12);
+    [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(1.6,1.6,38,10), dark, vtx, sx*(bodyW/2 - 2), topY + 18, -bodyL/2 + 2); a.rotation.z = sx*0.5; a.rotation.x = -0.35; });
+  } else {
+    mesh(new T.BoxGeometry(20, 3, 20), pcb, vtx, 0, fcY + 6, -bodyL*0.2);
+    var mast = mesh(new T.CylinderGeometry(1.4,1.4,34,10), dark, vtx, 0, topY + 15, -bodyL/2 - 2); mast.rotation.x = -0.45;
+    var capTip = mesh(new T.CylinderGeometry(6,6,10,20), new T.MeshStandardMaterial({color:0xd93a3a, roughness:0.4}), vtx, 0, topY + 30, -bodyL/2 - 10); capTip.rotation.x = -0.45;
+  }
+  /* Receiver antennas in a T on the back */
+  var rx = grp(R*0.4 + 30);
+  [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(0.9,0.9,30,8), new T.MeshStandardMaterial({color:0x2a2f36}), rx, sx*(bodyW/2 + 10), t + 2, -bodyL/2 + 3); a.rotation.z = Math.PI/2; a.rotation.y = sx*0.25; });
+  /* GPS */
+  if (bp.gps){
+    var gps = grp(R*0.5 + 45); bp3.gpsG = gps;
+    mesh(new T.BoxGeometry(18, 5, 18), new T.MeshStandardMaterial({color:0x2c3138, roughness:0.5}), gps, 0, topY + 14, -bodyL/2 + 10);
+    mesh(new T.BoxGeometry(14, 1, 14), new T.MeshStandardMaterial({color:0xc9a227, metalness:0.6, roughness:0.4}), gps, 0, topY + 17, -bodyL/2 + 10);
+    mesh(new T.CylinderGeometry(1.2, 1.2, 10, 8), tpu, gps, 0, topY + 7, -bodyL/2 + 10);
+  }
+
+  /* Battery on top, with strap */
+  var batG = grp(R*0.8 + 70);
+  var cellsN = bp.cells, batW, batH, batL;
+  if (bp.chem==='lipo'){
+    var mah = parseInt(bp.pack,10), vol = (cellsN*3.7*mah/1000/0.14)/2.0*1000;
+    batW = Math.max(12, Math.min(bodyW*1.1, Math.cbrt(vol)*0.95)); batH = Math.max(6, cellsN*Math.max(3.5, Math.sqrt(mah)/7)); batL = Math.max(20, vol/(batW*batH));
+    var pack = mesh(new T.BoxGeometry(batW, batH, batL), new T.MeshStandardMaterial({color:0x272b33, roughness:0.55}), batG, 0, topY + 3 + batH/2, -bodyL*0.04);
+    var lab = mesh(new T.BoxGeometry(batW+0.2, batH*0.55, batL*0.6), new T.MeshStandardMaterial({color:0xB8F13A, roughness:0.6}), batG, 0, topY + 3 + batH/2, -bodyL*0.04);
+  } else {
+    var L = BP_LIION[bp.pack], cd = L.cell==='21700'?21:18, ch = L.cell==='21700'?70:65, n = cellsN*L.p;
+    var cols = cellsN<=3 ? n : Math.ceil(n/2), rows = Math.ceil(n/cols);
+    batW = cols*cd; batH = rows*cd; batL = ch;
+    var cellMat = new T.MeshStandardMaterial({color:0x2f6fd6, roughness:0.45});
+    for (var ci=0; ci<n; ci++){ var cx = (ci%cols - (cols-1)/2)*cd, cyy = Math.floor(ci/cols)*cd; var cyl = mesh(new T.CylinderGeometry(cd/2-0.4, cd/2-0.4, ch, 20), cellMat, batG, cx, topY + 3 + cd/2 + cyy, -bodyL*0.04); cyl.rotation.x = Math.PI/2; }
+    mesh(new T.BoxGeometry(batW+1, 1.2, ch*0.92), new T.MeshStandardMaterial({color:0xdfe3ea, metalness:0.6, roughness:0.3}), batG, 0, topY + 3 + batH + 0.6, -bodyL*0.04);
+  }
+  [-1,1].forEach(function(sz){ mesh(new T.BoxGeometry(batW + 3, batH + 6, 10), new T.MeshStandardMaterial({color:0x111111, roughness:0.9}), batG, 0, topY + 3 + batH/2, -bodyL*0.04 + sz*batL*0.22); });
+  mesh(new T.BoxGeometry(batW*0.9, 2, batL*0.9), new T.MeshStandardMaterial({color:0x2a2e35, roughness:0.95}), batG, 0, topY + 2, -bodyL*0.04);
+
+  /* Action camera */
+  var act = BP_ACTION[bp.action];
+  if (act.g){
+    var ac = grp(R*0.8 + 105, 10);
+    var aw = act.g>=150?62:act.g>=35?44:38, ah = act.g>=150?44:28, ad = act.g>=150?33:act.g>=35?22:24, ay = topY + 3 + batH + ah/2 + 3;
+    var acam = mesh(new T.BoxGeometry(aw, ah, ad), new T.MeshStandardMaterial({color:0x2c3036, roughness:0.6}), ac, 0, ay, bodyL*0.05);
+    acam.rotation.x = -0.25;
+    var al = mesh(new T.CylinderGeometry(ah*0.28, ah*0.3, 6, 24), new T.MeshStandardMaterial({color:0x111111, roughness:0.2}), ac, aw*0.18, ay + 2, bodyL*0.05 + ad/2 + 2); al.rotation.x = Math.PI/2 - 0.25;
+    mesh(new T.BoxGeometry(aw*0.5, 6, ad*0.8), tpu, ac, 0, topY + 3 + batH + 2, bodyL*0.05);
+  }
+
+  /* Motors and props */
+  var motorsG = grp(R*0.35 + 10), propsG = grp(R*0.7 + 30);
+  var baseH = Math.max(2, M.sh*0.45), bellH = M.sh + 4.5, bellR = M.dia/2 + 2.5;
+  mp.forEach(function(p, i){
+    var y0 = t;
+    mesh(new T.CylinderGeometry(bellR*0.92, bellR, baseH, 32), dark, motorsG, p[0], y0 + baseH/2, p[1]);
+    var bell = mesh(new T.CylinderGeometry(bellR, bellR, bellH, 40), mcol, motorsG, p[0], y0 + baseH + bellH/2, p[1]);
+    for (var s=0; s<6; s++){ var a = s/6*Math.PI*2; mesh(new T.BoxGeometry(bellR*0.5, bellH*0.5, 0.6), copper, motorsG, p[0] + Math.cos(a)*(bellR+0.05), y0 + baseH + bellH*0.45, p[1] + Math.sin(a)*(bellR+0.05)).rotation.y = -a + Math.PI/2; }
+    mesh(new T.CylinderGeometry(bellR*0.98, bellR*0.98, 0.8, 40), new T.MeshStandardMaterial({color:0x0f1114, metalness:0.5, roughness:0.4}), motorsG, p[0], y0 + baseH + bellH + 0.2, p[1]);
+    for (var h=0; h<4; h++){ var a2 = h/4*Math.PI*2 + Math.PI/4; mesh(new T.CylinderGeometry(0.9, 0.9, 1, 8), alu, motorsG, p[0] + Math.cos(a2)*bellR*0.55, y0 + baseH + bellH + 0.7, p[1] + Math.sin(a2)*bellR*0.55); }
+    var hubY = y0 + baseH + bellH + 1.2;
+    var pg = new T.Group(); pg.position.set(p[0], hubY, p[1]); pg.userData.dir = dirs[i]; propsG.add(pg); bp3.propObjs.push(pg);
+    mesh(new T.CylinderGeometry(Math.max(3, M.dia*0.24), Math.max(3, M.dia*0.24), Math.max(4, R*0.06), 24), propMat, pg, 0, 1.5, 0);
+    var bladeShape = new T.Shape(), bw = Math.max(4, R*0.2);
+    bladeShape.moveTo(0, -bw*0.35);
+    bladeShape.bezierCurveTo(R*0.35, -bw*0.75, R*0.75, -bw*0.6, R*0.98, -bw*0.18);
+    bladeShape.quadraticCurveTo(R*1.02, 0, R*0.96, bw*0.16);
+    bladeShape.bezierCurveTo(R*0.7, bw*0.4, R*0.3, bw*0.5, 0, bw*0.35);
+    var bgeo = new T.ExtrudeGeometry(bladeShape, {depth: Math.max(0.6, R*0.012), bevelEnabled:false});
+    for (var b=0; b<bp.blades; b++){
+      var bl = new T.Mesh(bgeo, propMat); bl.rotation.x = Math.PI/2; var holder = new T.Group(); holder.rotation.y = b/bp.blades*Math.PI*2; holder.add(bl);
+      bl.rotation.z = dirs[i]*0.0; bl.rotation.y = dirs[i]*0.18; bl.position.y = 1.5; pg.add(holder);
+    }
+    var nut = mesh(new T.CylinderGeometry(Math.max(2.2, M.dia*0.13), Math.max(2.2, M.dia*0.13), 3.5, 6), alu, pg, 0, Math.max(4, R*0.06) + 2.5, 0);
+    pg.visible = bp3.props;
+  });
+
+  /* Labels */
+  bp3.labelObjs = [];
+  if (bp3.labels){
+    var L2 = [ ['Frame', frame, mp[3][0]*0.5, t+6, mp[3][1]*0.5], ['Motor '+bp.motor, motorsG, mp[1][0], t + baseH + bellH + 12, mp[1][1]], ['Props', propsG, mp[0][0] - R*0.6, t + baseH + bellH + 16, mp[0][1]],
+      ['Camera', camG, 0, cy + cw, bodyL/2 + 10], ['Stack '+bp.stack+'×'+bp.stack, stack, bodyW*0.9, fcY + 4, 0], [V.digital ? 'Digital VTX' : 'VTX + antenna', vtx, 0, topY + 40, -bodyL/2 - 14], ['Battery', batG, 0, topY + batH + 20, -bodyL*0.04] ];
+    if (bp.gps && bp3.gpsG) L2.push(['GPS', bp3.gpsG, 0, topY + 30, -bodyL/2 + 10]);
+    L2.forEach(function(l){ var s = bpLabel(l[0]); s.position.set(l[2], l[3], l[4]); var sc = Math.max(70, wb*0.55); s.scale.set(sc, sc*96/512, 1); l[1].add(s); });
+  }
+  var span = Math.max(wb*1.05 + R*1.2, 120);
+  bp3.dist = span*1.85;
+  var sh = document.createElement('canvas'); sh.width = sh.height = 128; var sg = sh.getContext('2d'); var rg = sg.createRadialGradient(64,64,0,64,64,64); rg.addColorStop(0,'rgba(0,0,0,0.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); sg.fillStyle = rg; sg.fillRect(0,0,128,128);
+  var shadow = new T.Mesh(new T.PlaneGeometry(wb*1.5, wb*1.5), new T.MeshBasicMaterial({map:new T.CanvasTexture(sh), transparent:true, depthWrite:false})); shadow.rotation.x = -Math.PI/2; shadow.position.y = -6; root.add(shadow);
+  root.position.y = -(topY)*0.6;
 }
 
-/* ---------- Notes to RTTTL ---------- */
-var TN_DURS = (function(){ var o = []; [1, 2, 4, 8, 16, 32].forEach(function(d){ o.push({ d: d, dot: false, f: 1 / d }); if (d < 32) o.push({ d: d, dot: true, f: 1.5 / d }); }); return o; })();
-function tnQuantize(){
-  var bpm = Math.min(300, Math.max(40, tnNum('tn-bpm', 150))), whole = 240 / bpm;
-  var minDen = parseInt(document.getElementById('tn-min').value, 10) || 16, minS = whole / minDen;
-  var tr = Math.round(tnNum('tn-tr', 0));
-  var ev = TN.events.map(function(e){ return { m: e.m, s: e.s, sep: !!e.sep }; }), out = [];
-  ev.forEach(function(e){
-    var last = out[out.length - 1];
-    if (!e.sep && e.s < minS * 0.75 && last){ last.s += e.s; return; }
-    if (!e.sep && last && last.m === e.m){ last.s += e.s; return; }
-    out.push(e);
-  });
-  for (var i = out.length - 1; i > 0; i--) if (!out[i].sep && out[i].m === out[i - 1].m){ out[i - 1].s += out[i].s; out.splice(i, 1); }
-  var res = [];
-  out.forEach(function(e){
-    var rem = e.s;
-    while (rem > minS * 0.5){
-      var target = Math.min(rem, whole * 1.5) / whole, best = null;
-      TN_DURS.forEach(function(q){ if (q.f * minDen < 0.999) return; var err = Math.abs(Math.log(q.f / target)); if (!best || err < best.err) best = { q: q, err: err }; });
-      if (!best) break;
-      var m = e.m === null ? null : e.m + tr;
-      if (m !== null){ while (m < 60) m += 12; while (m > 107) m -= 12; }
-      res.push({ m: m, d: best.q.d, dot: best.q.dot, s: best.q.f * whole });
-      rem -= best.q.f * whole;
-    }
-  });
-  return { notes: res, bpm: bpm };
-}
-function tnName(){ return (document.getElementById('tn-name').value || 'KamiFPV').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 10) || 'KamiFPV'; }
-function tnToRtttl(notes, bpm){
-  return tnName() + ':d=8,o=5,b=' + bpm + ':' + notes.map(function(n){
-    if (n.m === null) return n.d + 'p' + (n.dot ? '.' : '');
-    return n.d + TN_NAMES[n.m % 12] + (n.dot ? '.' : '') + (Math.floor(n.m / 12) - 1);
-  }).join(',');
-}
-function tnParse(str){
-  var parts = String(str).trim().split(':');
-  if (parts.length < 3) return null;
-  var defs = { d: 4, o: 6, b: 63 };
-  parts[1].split(',').forEach(function(p){ var kv = p.trim().split('='); if (kv.length === 2 && /^[dob]$/i.test(kv[0].trim())) defs[kv[0].trim().toLowerCase()] = parseInt(kv[1], 10) || defs[kv[0].trim().toLowerCase()]; });
-  var whole = 240 / defs.b, notes = [];
-  parts.slice(2).join(':').split(',').forEach(function(tok){
-    var m = tok.trim().toLowerCase().match(/^(\d+)?([a-gp])(#)?(\.)?(\d)?(\.)?$/);
-    if (!m) return;
-    var d = parseInt(m[1] || defs.d, 10), dot = !!(m[4] || m[6]), f = (dot ? 1.5 : 1) / d;
-    if (m[2] === 'p'){ notes.push({ m: null, d: d, dot: dot, s: f * whole }); return; }
-    var semi = TN_NAMES.indexOf(m[2] + (m[3] || '')), oct = parseInt(m[5] || defs.o, 10);
-    notes.push({ m: 12 * (oct + 1) + semi, d: d, dot: dot, s: f * whole });
-  });
-  return { notes: notes, bpm: defs.b, name: parts[0].trim() };
-}
-
-/* ---------- Draw and play ---------- */
-function tnRender(){
-  var q = tnQuantize();
-  TN.current = q;
-  var count = q.notes.length, over = count > TN_MAX;
-  var used = over ? q.notes.slice(0, TN_MAX) : q.notes;
-  if (!TN.editing) document.getElementById('tn-out').value = used.length ? tnToRtttl(used, q.bpm) : '';
-  TN.play = used;
-  var secs = used.reduce(function(a, n){ return a + n.s; }, 0);
-  document.getElementById('tn-count').textContent = used.length + ' / ' + TN_MAX;
-  document.getElementById('tn-secs').textContent = secs.toFixed(1) + ' s';
-  document.getElementById('tn-bpmv').textContent = q.bpm;
-  document.getElementById('tn-warn').textContent = over ? 'Trimmed to ' + TN_MAX + ' notes, the most an ESC holds. Pick a shorter part or a longer shortest note.' : '';
-  document.getElementById('tn-trv').textContent = (tnNum('tn-tr', 0) > 0 ? '+' : '') + Math.round(tnNum('tn-tr', 0));
-  tnDraw(-1);
-}
-function tnDraw(playT){
-  var cv = document.getElementById('tn-roll'), ctx = cv.getContext('2d');
-  var dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
-  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#0b0f14'; ctx.fillRect(0, 0, W, H);
-  var notes = TN.play || [];
-  if (!notes.length){ ctx.fillStyle = '#A3ACB9'; ctx.font = '14px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Your tune shows up here', W / 2, H / 2); return; }
-  var total = notes.reduce(function(a, n){ return a + n.s; }, 0);
-  var ms = notes.filter(function(n){ return n.m !== null; }).map(function(n){ return n.m; });
-  var lo = Math.min.apply(null, ms) - 2, hi = Math.max.apply(null, ms) + 2, span = Math.max(12, hi - lo);
-  lo = Math.floor((lo + hi) / 2 - span / 2);
-  var rowH = (H - 16) / span;
-  for (var r = 0; r <= span; r++){ var mm = lo + r; if (mm % 12 === 0){ var y = H - 8 - r * rowH; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillStyle = '#5A6270'; ctx.font = '10px Inter,sans-serif'; ctx.textAlign = 'left'; ctx.fillText('C' + (mm / 12 - 1), 4, y - 2); } }
-  var t = 0;
-  notes.forEach(function(n){
-    var x = 24 + (t / total) * (W - 32), w = Math.max(2, (n.s / total) * (W - 32) - 1.5);
-    if (n.m !== null){
-      var y = H - 8 - (n.m - lo + 1) * rowH;
-      var on = playT >= t && playT < t + n.s;
-      ctx.fillStyle = on ? '#ffffff' : '#B8F13A';
-      ctx.fillRect(x, y, w, Math.max(3, rowH - 1));
-    }
-    t += n.s;
-  });
-  if (playT >= 0){ var px = 24 + (playT / total) * (W - 32); ctx.fillStyle = '#FF9F43'; ctx.fillRect(px, 0, 2, H); }
-}
-function tnStop(){
-  TN.voices.forEach(function(v){ try { v.stop(); } catch(e){} });
-  TN.voices = []; if (TN.raf) cancelAnimationFrame(TN.raf); TN.raf = null; tnDraw(-1);
-}
-function tnPlayNotes(){
-  tnStop();
-  var notes = TN.play || []; if (!notes.length) return;
-  var ac = tnAC(), t0 = ac.currentTime + 0.05, t = t0;
-  var master = ac.createGain(); master.gain.value = 0.12; master.connect(ac.destination);
-  notes.forEach(function(n){
-    if (n.m !== null){
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'square'; o.frequency.value = tnFreq(n.m);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.005);
-      g.gain.setValueAtTime(1, t + Math.max(0.01, n.s * 0.85)); g.gain.linearRampToValueAtTime(0, t + n.s * 0.95);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + n.s); TN.voices.push(o);
-    }
-    t += n.s;
-  });
-  var total = t - t0;
-  (function anim(){ var el = ac.currentTime - t0; if (el > total){ tnDraw(-1); TN.raf = null; return; } tnDraw(Math.max(0, el)); TN.raf = requestAnimationFrame(anim); })();
-}
-function tnPlayPart(){
-  if (!TN.buf) return; tnStop();
-  var ac = tnAC(), src = ac.createBufferSource(); src.buffer = TN.buf; src.connect(ac.destination);
-  var s = tnNum('tn-start', 0), l = Math.min(10, tnNum('tn-len', 8));
-  src.start(0, s, l); TN.voices.push(src);
-}
-
-/* ---------- Record (hum or whistle) ---------- */
-function tnRecord(){
-  var btn = document.getElementById('tn-rec');
-  if (TN.rec && TN.rec.state === 'recording'){ TN.rec.stop(); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){ tnMsg('Recording isn\'t available in this browser. Record with your phone\'s voice memo app and open the file instead.'); return; }
-  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
-    var chunks = [], rec = new MediaRecorder(stream); TN.rec = rec;
-    rec.ondataavailable = function(e){ if (e.data.size) chunks.push(e.data); };
-    rec.onstop = function(){
-      stream.getTracks().forEach(function(t){ t.stop(); });
-      btn.textContent = 'Record (hum or whistle)'; btn.setAttribute('aria-pressed', 'false');
-      new Blob(chunks, { type: rec.mimeType }).arrayBuffer().then(function(ab){ tnLoadArrayBuffer(ab, 'Your recording'); });
-    };
-    rec.start(); btn.textContent = 'Stop recording'; btn.setAttribute('aria-pressed', 'true');
-    tnMsg('Recording… hum or whistle your tune, then tap Stop. It stops on its own after 10 seconds.');
-    setTimeout(function(){ if (rec.state === 'recording') rec.stop(); }, 10000);
-  }).catch(function(){ tnMsg('Microphone access was blocked. Allow it for this site, or record with your phone\'s voice memo app and open the file.'); });
+function bpCopy(btn){
+  var r = bpCalc(), lines = ['KamiFPV build plan: '+document.getElementById('bp-title').textContent, ''];
+  r.parts.forEach(function(p){ lines.push('- '+p[0]+': '+p[1]+' (~'+p[2]+' g)'); });
+  lines.push('', 'All-up weight: ~'+r.auw+' g', 'Thrust to weight: ~'+r.twr.toFixed(1)+':1', 'Flight time: ~'+(r.minutes<10?r.minutes.toFixed(1):Math.round(r.minutes))+' min ('+(bp.flying==='cruise'?'cruising':'freestyle')+')');
+  var txt = lines.join('\n');
+  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent='Copied'; setTimeout(function(){ btn.textContent='Copy parts list'; },1500); }, function(){ btn.textContent='Copy failed'; }); } catch(e){ btn.textContent='Copy failed'; }
 }
 
 (function(){
-  var sel = document.getElementById('tn-preset');
-  var o0 = el('option', null, 'Or start from a preset…'); o0.value = ''; sel.appendChild(o0);
-  TN_PRESETS.forEach(function(p, i){ var o = el('option', null, p.label); o.value = i; sel.appendChild(o); });
-  sel.addEventListener('change', function(){
-    if (sel.value === '') return;
-    var p = tnParse(TN_PRESETS[+sel.value].rtttl); if (!p) return;
-    TN.buf = null; document.getElementById('tn-part').hidden = true;
-    TN.events = p.notes.map(function(n){ return { m: n.m, s: n.s, sep: true }; });
-    document.getElementById('tn-bpm').value = p.bpm; document.getElementById('tn-tr').value = 0;
-    document.getElementById('tn-min').value = '32';
-    document.getElementById('tn-name').value = p.name.slice(0, 10);
-    TN.editing = false; tnMsg('Loaded the "' + TN_PRESETS[+sel.value].label + '" preset.'); tnRender();
-  });
-  document.getElementById('tn-file').addEventListener('change', function(e){
-    var f = e.target.files && e.target.files[0]; if (!f) return;
-    if (f.size > 60 * 1024 * 1024){ tnMsg('That file is very large. Trim it to the part you want first, or use a shorter clip.'); return; }
-    f.arrayBuffer().then(function(ab){ tnLoadArrayBuffer(ab, f.name); });
-    sel.value = '';
-  });
-  document.getElementById('tn-rec').addEventListener('click', function(){ sel.value = ''; tnRecord(); });
-  var timer = null;
-  ['tn-start', 'tn-len'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){ tnPartLabel(); clearTimeout(timer); timer = setTimeout(tnAnalyze, 250); }); });
-  ['tn-bpm', 'tn-min', 'tn-name'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){ TN.editing = false; tnRender(); }); });
-  document.getElementById('tn-min').addEventListener('change', function(){ TN.editing = false; tnRender(); });
-  document.getElementById('tn-down').addEventListener('click', function(){ var e = document.getElementById('tn-tr'); e.value = tnNum('tn-tr', 0) - 12; TN.editing = false; tnRender(); });
-  document.getElementById('tn-up').addEventListener('click', function(){ var e = document.getElementById('tn-tr'); e.value = tnNum('tn-tr', 0) + 12; TN.editing = false; tnRender(); });
-  document.getElementById('tn-auto').addEventListener('click', function(){ TN.autoBpm = true; if (TN.buf) tnAnalyze(); });
-  document.getElementById('tn-playpart').addEventListener('click', tnPlayPart);
-  document.getElementById('tn-play').addEventListener('click', tnPlayNotes);
-  document.getElementById('tn-stop').addEventListener('click', tnStop);
-  document.getElementById('tn-out').addEventListener('input', function(e){
-    var p = tnParse(e.target.value); if (!p || !p.notes.length) return;
-    TN.editing = true; TN.play = p.notes.slice(0, TN_MAX);
-    document.getElementById('tn-count').textContent = Math.min(p.notes.length, TN_MAX) + ' / ' + TN_MAX;
-    document.getElementById('tn-secs').textContent = TN.play.reduce(function(a, n){ return a + n.s; }, 0).toFixed(1) + ' s';
-    document.getElementById('tn-bpmv').textContent = p.bpm;
-    document.getElementById('tn-warn').textContent = p.notes.length > TN_MAX ? 'This tune has ' + p.notes.length + ' notes. ESCs hold ' + TN_MAX + ', so the rest won\'t play.' : '';
-    tnDraw(-1);
-  });
-  document.getElementById('tn-copy').addEventListener('click', function(){
-    var t = document.getElementById('tn-out').value, b = this; if (!t) return;
-    try { navigator.clipboard.writeText(t).then(function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy tune'; }, 1500); }, function(){ document.getElementById('tn-out').select(); }); } catch(e){ document.getElementById('tn-out').select(); }
-  });
-  new ResizeObserver(function(){ tnDraw(-1); }).observe(document.getElementById('tn-roll'));
-  tnPartLabel(); tnRender();
+  document.getElementById('bp-motor').addEventListener('change', function(e){ bp.motor = e.target.value; bp.kv = BP_MOTORS[bp.motor].kvs[0]; bpRender(); });
+  document.getElementById('bp-pitch').addEventListener('input', function(e){ var v = parseFloat(e.target.value); if (v>=0.5 && v<=8){ bp.pitch = v; bpRender(); } });
+  document.getElementById('bp-video').addEventListener('change', function(e){ bpSet('video', e.target.value); });
+  document.getElementById('bp-tilt').addEventListener('input', function(e){ bp.tilt = +e.target.value; document.getElementById('bp-tiltv').textContent = bp.tilt+'°'; save('bp', bp); if (bp3.ready) bpBuild(); });
+  document.getElementById('bp-action').addEventListener('change', function(e){ bpSet('action', e.target.value); });
+  document.getElementById('bp-pack').addEventListener('change', function(e){ bpSet('pack', e.target.value); });
+  function tog(id, key, after){ document.getElementById(id).addEventListener('click', function(e){ bp3[key] = !bp3[key]; e.currentTarget.setAttribute('aria-pressed', bp3[key]?'true':'false'); if (after) after(); }); }
+  tog('bp-spinbtn', 'spin');
+  tog('bp-propbtn', 'props', function(){ if (bp3.propObjs) bp3.propObjs.forEach(function(o){ o.visible = bp3.props; }); });
+  tog('bp-labelbtn', 'labels', function(){ if (bp3.ready) bpBuild(); });
+  document.getElementById('bp-explode').addEventListener('click', function(e){ bp3.exTarget = bp3.exTarget ? 0 : 1; e.currentTarget.setAttribute('aria-pressed', bp3.exTarget ? 'true':'false'); });
+  document.getElementById('bp-view-iso').addEventListener('click', function(){ bp3.rx=0.55; bp3.ry=-0.7; bp3.zoom=1; bp3.auto=true; });
+  document.getElementById('bp-view-top').addEventListener('click', function(){ bp3.rx=1.5; bp3.ry=0; bp3.zoom=1; bp3.auto=false; });
+  document.getElementById('bp-view-front').addEventListener('click', function(){ bp3.rx=0.12; bp3.ry=0; bp3.zoom=1; bp3.auto=false; });
+  document.getElementById('bp-view-side').addEventListener('click', function(){ bp3.rx=0.12; bp3.ry=-Math.PI/2; bp3.zoom=1; bp3.auto=false; });
+  document.getElementById('bp-copy').addEventListener('click', function(e){ bpCopy(e.currentTarget); });
+  document.getElementById('bp-reset').addEventListener('click', function(){ bp = bpDefaults(bp.size); bpRender(); });
+  bpRender();
 })();
 </script>
 </body>
