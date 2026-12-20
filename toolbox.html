@@ -13,11 +13,13 @@
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:480px;margin:0 auto;padding:16px 20px 48px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 20px 48px}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:8px;z-index:5}
 .tab{flex:none;scroll-snap-align:start;min-height:44px;border:none;border-radius:10px;background:transparent;font-weight:600;font-size:14px;padding:0 14px;white-space:nowrap;color:var(--muted)}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--bg)}
-.view{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+.view{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px 28px;align-items:start;margin-top:22px}
+.vhead{grid-column:1/-1;max-width:760px}
+.vcol{display:flex;flex-direction:column;gap:18px;min-width:0}
 .view[hidden]{display:none}
 .kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:var(--accent)}
 h1{margin:6px 0 0;font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.1}
@@ -108,7 +110,7 @@ input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid 
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text)}
 [hidden]{display:none!important}
 input[type=range]{width:100%;accent-color:#B8F13A;min-height:32px}
-.bpview{position:relative;width:100%;height:380px;border-radius:16px;background:radial-gradient(circle at 50% 38%,#1e2632,#0a0d12 75%);border:1px solid var(--line);overflow:hidden}
+.bpview{position:relative;width:100%;height:clamp(340px,40vw,560px);border-radius:16px;background:radial-gradient(circle at 50% 38%,#1e2632,#0a0d12 75%);border:1px solid var(--line);overflow:hidden}
 .bpview canvas{display:block;width:100%;height:100%;cursor:grab}
 .bpbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .bpbtns .pill{font-size:13px;padding:6px 4px;min-height:40px;width:auto;min-width:0;box-sizing:border-box}
@@ -118,6 +120,33 @@ details.bpsec summary::-webkit-details-marker{display:none}
 details.bpsec summary::after{content:"+";font-size:22px;color:var(--accent)}
 details.bpsec[open] summary::after{content:"−"}
 details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px}
+.awul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
+.mtp{margin:0;font-size:15px;line-height:1.5}
+.mtol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
+.crout{display:flex;flex-direction:column;gap:8px}
+.crrow{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.crrow input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:#B8F13A}
+.crrow.done{opacity:0.55}
+.crtx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.crt{font-weight:700;font-size:15px}
+.crd{font-size:14px;color:var(--muted);line-height:1.45}
+.cvview{height:460px;position:relative}
+.cvtag{position:absolute;left:10px;z-index:2;font-size:12px;font-weight:700;background:rgba(13,16,21,0.75);color:#EEF1F5;padding:3px 8px;border-radius:6px;pointer-events:none}
+.cvt1{top:10px}.cvt2{top:62%}
+.wgsvg svg{max-height:860px}
+.wgtable{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wgtr{display:grid;grid-template-columns:1fr 20px 1fr;gap:6px;padding:8px 10px;font-size:14px;line-height:1.35;border-top:1px solid var(--line)}
+.wgtr:first-child{border-top:0}
+.wgth{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:#141a22}
+.wgar{color:var(--muted);text-align:center}
+.wgdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.wg-old{opacity:0.45}
+.wg-pop{animation:wgpop .6s ease}
+@keyframes wgpop{from{opacity:0}to{opacity:1}}
+.wglist{display:flex;flex-direction:column;gap:6px}
+.wgli{width:100%;min-width:0;box-sizing:border-box;text-align:left;margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.wgli.on{border-color:var(--accent);color:var(--text);font-weight:700}
+.wgli.done{color:var(--text)}
 .bppick{display:flex;flex-direction:column;gap:8px;scroll-margin-top:96px}
 .bpban{border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px}
 .bpban.good{background:#1f2c12;color:#B8F13A;border:1px solid #3d5a1c}
@@ -140,6 +169,8 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
 .bpdot{width:12px;height:12px;border-radius:50%;background:#B8F13A}
 .bpdot.check{background:#FFB454}
 .bpdot.problem{background:#FF6B6B}
+.bppick a{color:var(--accent);text-decoration:underline}
+.bpnote{margin:0;font-size:14px;line-height:1.45;color:var(--text);background:#141a22;border-left:3px solid var(--accent);padding:8px 10px;border-radius:6px}
 .bpopt-why{font-size:13px;color:var(--text);margin-top:4px;line-height:1.35}
 .bpcur{font-size:12px;color:var(--accent);font-weight:700}
 .bpback{align-self:flex-start}
@@ -157,7 +188,7 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
 .bpdiag svg{display:block;width:100%;height:auto}
 .wrapgrid{display:flex;flex-wrap:wrap;gap:6px}
 .wrapgrid .pill{flex:1 1 auto;min-width:64px;width:auto;box-sizing:border-box}
-.tbphoto{position:relative;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/7;background:#1a1f27}
+.tbphoto{grid-column:1/-1;position:relative;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/7;max-height:280px;width:100%;background:#1a1f27}
 .tbphoto img{display:block;width:100%;height:100%;object-fit:cover}
 .tbphoto figcaption{position:absolute;left:10px;bottom:10px;background:rgba(13,16,21,.78);padding:5px 9px;border-radius:7px;font-size:12px;color:var(--text)}
 .foot{margin-top:28px;font-size:12px;line-height:1.5;color:#7C8593;text-align:center}
@@ -175,15 +206,19 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
     <button class="tab" role="tab" id="tab-cli" aria-controls="view-cli" aria-selected="false">CLI Reader</button>
     <button class="tab" role="tab" id="tab-lf" aria-controls="view-lf" aria-selected="false">Lost Quad</button>
     <button class="tab" role="tab" id="tab-bp" aria-controls="view-bp" aria-selected="false">Build Planner</button>
+    <button class="tab" role="tab" id="tab-cr" aria-controls="view-cr" aria-selected="false">Crash Check</button>
+    <button class="tab" role="tab" id="tab-wg" aria-controls="view-wg" aria-selected="false">Wiring</button>
+    <button class="tab" role="tab" id="tab-mt" aria-controls="view-mt" aria-selected="false">Motor Inside</button>
   </div>
 
   <section class="view" id="view-doc" role="tabpanel" aria-labelledby="tab-doc">
     <figure class="tbphoto"><img src="img/cinewhoop.jpg" alt="A cinewhoop on the bench" loading="lazy"><figcaption>Cinewhoop build</figcaption></figure>
-    <div>
+    <div class="vhead">
       <div class="kicker">QUAD DOCTOR</div>
       <h1>What's your quad doing?</h1>
       <p class="lead">Pick a symptom. We'll walk you through fixes, most likely first.</p>
     </div>
+    <div class="vcol">
     <div class="warnbox">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
       <span>Take the props off before any bench test with a battery plugged in.</span>
@@ -195,6 +230,8 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
     <div class="cats" id="cats" role="group" aria-label="Filter by type"></div>
     <div class="grid g2" id="symptoms"></div>
     <p class="msg" id="nomatch" hidden style="margin:0">No match. Try other words, or pick "All".</p>
+    </div>
+    <div class="vcol">
     <div class="card fixcard" id="fixcard">
       <div>
         <h2 id="fixtitle"></h2>
@@ -215,15 +252,17 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <p class="sub" style="margin:0">To get one: open the CLI tab in Betaflight, type <code>diff all</code>, press Enter, and copy what it prints.</p>
       <button class="btn" id="doc-cli">Check my CLI dump</button>
     </div>
+    </div>
   </section>
 
   <section class="view" id="view-pack" role="tabpanel" aria-labelledby="tab-pack" hidden>
     <figure class="tbphoto"><img src="img/whoops-car.jpg" alt="Tiny whoops with batteries and a charger on a car trunk" loading="lazy"><figcaption>Field charging</figcaption></figure>
-    <div>
+    <div class="vhead">
       <div class="kicker">PACK CHECK</div>
       <h1>Charge it right</h1>
       <p class="lead">Tap in your pack. Get the numbers your charger needs.</p>
     </div>
+    <div class="vcol">
     <div><div class="label">Type</div><div class="grid g2" id="chems"></div></div>
     <div><div class="label">Cells</div><div class="grid g6" id="cells"></div></div>
     <div>
@@ -232,6 +271,8 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <label for="capin" class="label" style="display:block;margin:10px 0 6px">Or type it in</label>
       <input type="number" id="capin" min="50" max="20000" step="10" inputmode="numeric" placeholder="e.g. 1100">
     </div>
+    </div>
+    <div class="vcol">
     <div class="hero" aria-live="polite">
       <div style="font-size:13px;font-weight:600">Charge at</div>
       <div class="big" id="amps"></div>
@@ -246,15 +287,17 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <h2 style="font-size:18px;margin-bottom:10px">Stay safe</h2>
       <ul class="rules" id="rules"></ul>
     </div>
+    </div>
   </section>
 
   <section class="view" id="view-motor" role="tabpanel" aria-labelledby="tab-motor" hidden>
     <figure class="tbphoto"><img src="img/freestyle.jpg" alt="Freestyle quad with blue props" loading="lazy"><figcaption>Freestyle build</figcaption></figure>
-    <div>
+    <div class="vhead">
       <div class="kicker">MOTOR CALC</div>
       <h1>Will this combo fly well?</h1>
       <p class="lead">Enter your motor KV, battery and props. See RPM, speed, and whether it's likely to run hot.</p>
     </div>
+    <div class="vcol">
     <div>
       <label for="mpreset" class="label" style="display:block">Quick pick a common setup</label>
       <select id="mpreset"></select>
@@ -276,6 +319,8 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <input type="number" id="pitchin" min="0.5" max="8" step="0.1" inputmode="decimal">
       <div class="sub" style="margin-top:6px">The second number: a 5140 prop is 5.1" across with 4.0" pitch.</div>
     </div>
+    </div>
+    <div class="vcol">
     <div class="hero" aria-live="polite">
       <div style="font-size:13px;font-weight:600">RPM in flight, about</div>
       <div class="big" id="rpm"></div>
@@ -290,14 +335,16 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <h2 style="font-size:18px">How to read this</h2>
       <p class="msg" style="margin:0">Tip speed is how fast the prop tips move, as a share of the speed of sound. Push it too high and props get loud and inefficient, and motors and ESCs run hotter. These are rough estimates. For current draw and thrust, check your motor maker's test chart for your exact prop.</p>
     </div>
+    </div>
   </section>
 
   <section class="view" id="view-li" role="tabpanel" aria-labelledby="tab-li" hidden>
-    <div>
+    <div class="vhead">
       <div class="kicker">LI-ION BUILD</div>
       <h1>Build a Li-ion pack</h1>
       <p class="lead">Pick your cells and layout. See how it's wired in 3D, plus the numbers and steps.</p>
     </div>
+    <div class="vcol">
     <div class="warnbox">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>
       <span>A shorted Li-ion cell can start a fire that's hard to put out. Build on a non-flammable surface, keep loose metal away, and only build packs if you're comfortable doing it safely.</span>
@@ -309,6 +356,8 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <h2 id="li-name"></h2>
       <div class="sub" id="li-sub" style="margin-top:4px"></div>
     </div>
+    </div>
+    <div class="vcol">
     <div class="viewer" id="li-3d" role="img" aria-label="3D wiring diagram of the battery pack"></div>
     <div class="sub" id="li-status" aria-live="polite"></div>
     <div class="vbtns">
@@ -339,14 +388,16 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <ul class="rules" id="li-rules"></ul>
     </div>
     <p class="sub" style="margin:0">Cell ratings are the makers' published maximums. Real sustained current is often lower, so leave headroom.</p>
+    </div>
   </section>
 
   <section class="view" id="view-cli" role="tabpanel" aria-labelledby="tab-cli" hidden>
-    <div>
+    <div class="vhead">
       <div class="kicker">CLI READER</div>
       <h1>What's in your settings?</h1>
       <p class="lead">Paste your Betaflight CLI dump. We'll flag common setup mistakes and point you to fixes.</p>
     </div>
+    <div class="vcol">
     <div class="card">
       <h2 style="font-size:18px">Get your dump</h2>
       <ol class="steplist">
@@ -372,16 +423,20 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <button class="btn" id="cli-sample">Try a sample</button>
       <button class="btn" id="cli-clear">Clear</button>
     </div>
+    </div>
+    <div class="vcol">
     <div id="cli-out" style="display:flex;flex-direction:column;gap:14px" aria-live="polite"></div>
+    </div>
   </section>
 
   <section class="view" id="view-lf" role="tabpanel" aria-labelledby="tab-lf" hidden>
     <figure class="tbphoto"><img src="img/longrange.jpg" alt="Long range quad with a tall antenna" loading="lazy"><figcaption>Long range build</figcaption></figure>
-    <div>
+    <div class="vhead">
       <div class="kicker">LOST QUAD FINDER</div>
       <h1>Where did it go down?</h1>
       <p class="lead">Load your radio's telemetry log or type the last GPS from your OSD. See where it most likely landed, then let your phone walk you there.</p>
     </div>
+    <div class="vcol">
     <div class="card">
       <h2 style="font-size:18px">1. Load your radio log</h2>
       <p class="msg" style="margin:0">EdgeTX saves logs to the LOGS folder on its SD card as a .csv file, if telemetry logging was on. Plug your radio into a computer or phone to grab it.</p>
@@ -406,6 +461,8 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       </div>
       <button class="btn" id="lf-clear">Clear</button>
     </div>
+    </div>
+    <div class="vcol">
     <canvas class="lfmap" id="lf-map" role="img" aria-label="Map of the last GPS fix, flight track and likely landing zone"></canvas>
     <div class="row">
       <button class="pill" id="lf-grid" aria-pressed="false" style="flex:1">Show search lanes</button>
@@ -444,15 +501,17 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <ul class="rules" id="lf-tips"></ul>
     </div>
     <p class="sub" style="margin:0">The zone is an estimate from speed, height and heading. Wind, trees and a tumbling quad can move it, so search the edges too.</p>
+    </div>
   </section>
 
 
   <section class="view" id="view-bp" role="tabpanel" aria-labelledby="tab-bp" hidden>
-    <div>
+    <div class="vhead">
       <div class="kicker">BUILD PLANNER</div>
       <h1>Pick parts. See if they fit.</h1>
       <p class="lead">Choose every part like a parts list. Each one is checked against the rest of your build: mounts, stack height, prop size, camera width, battery size and voltage. See it all in 3D.</p>
     </div>
+    <div class="vcol">
     <div><div class="label">Start from a build</div><div class="wrapgrid" id="bp-tpl"></div></div>
     <h2 id="bp-title" style="font-size:16px;margin:0"></h2>
     <div class="bpview" id="bp-3d" role="img" aria-label="3D model of the planned quad build"></div>
@@ -469,6 +528,8 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
     </div>
     <div class="grid g3" id="bp-tiles"></div>
     <div><div class="label">How you'll fly it</div><div class="wrapgrid" id="bp-fly"></div></div>
+    </div>
+    <div class="vcol">
     <div class="bppick" id="bp-pick" aria-live="polite"></div>
     <details class="bpsec">
       <summary>All build checks</summary>
@@ -491,8 +552,81 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       </div>
     </details>
     <div class="row"><button class="btn primary" id="bp-copy">Copy parts list</button></div>
-    <p class="sub" style="margin:0">Parts are typical examples with typical specs. Weights, thrust and flight time are estimates. Check your actual parts' specs before buying.</p>
+    <p class="sub" style="margin:0">Parts are real products with the weight and size their makers or big FPV shops list. Each part links to where its specs came from. Thrust and flight time are estimates. Specs can change between versions, so check before you buy.</p>
+    </div>
   </section>
+
+
+  <section class="view" id="view-cr" role="tabpanel" aria-labelledby="tab-cr" hidden>
+    <div class="vhead">
+      <div class="kicker">CRASH CHECK</div>
+      <h1>What broke? Check here first</h1>
+      <p class="lead">Tap where the quad hit and get a checklist of what usually breaks, most likely first, with how to check each part.</p>
+    </div>
+    <div class="vcol">
+    <div class="bpview" id="cr-3d" role="img" aria-label="3D quad. Tap the part that hit."></div>
+    <div class="sub" id="cr-status" aria-live="polite"></div>
+    <div><div class="label">Where it hit</div><div class="wrapgrid" id="cr-zones"></div></div>
+    <div><div class="label">How hard</div><div class="wrapgrid" id="cr-speed"></div></div>
+    <div><div class="label">What it hit</div><div class="wrapgrid" id="cr-surface"></div></div>
+    </div>
+    <div class="vcol">
+    <div class="crout" id="cr-out" aria-live="polite"></div>
+    </div>
+  </section>
+
+
+  <section class="view" id="view-wg" role="tabpanel" aria-labelledby="tab-wg" hidden>
+    <div class="vhead">
+      <div class="kicker">WIRING GUIDE</div>
+      <h1>Wire it up step by step</h1>
+      <p class="lead">Pick your parts and follow the animated diagram one set of wires at a time. Every pad is labeled on both ends, with a wire-by-wire table and your Betaflight setup at the end.</p>
+    </div>
+    <div class="vcol">
+    <div class="bpdiag wgsvg" id="wg-svg"></div>
+    </div>
+    <div class="vcol">
+    <div class="card">
+      <div><div class="label">Flight controller</div><div class="wrapgrid" id="wg-board"></div></div>
+      <div><div class="label">Battery</div><div class="wrapgrid" id="wg-cells"></div></div>
+      <div><div class="label">Receiver</div><div class="wrapgrid" id="wg-rx"></div></div>
+      <div><div class="label">Video</div><div class="wrapgrid" id="wg-video"></div></div>
+      <div><div class="label">GPS</div><div class="wrapgrid" id="wg-gps"></div></div>
+      <div><div class="label">Extras</div><div class="wrapgrid" id="wg-extra"></div></div>
+    </div>
+    <div class="card">
+      <div class="sub" id="wg-stepnum"></div>
+      <h2 style="font-size:19px;margin:0" id="wg-title"></h2>
+      <p class="mtp" id="wg-text" aria-live="polite"></p>
+      <div class="wgtable" id="wg-table"></div>
+      <div class="row"><button class="btn" id="wg-prev">Back</button><button class="btn primary" id="wg-next">Next step</button></div>
+      <button class="btn" id="wg-play">Play all</button>
+    </div>
+    <div class="card"><h2 style="font-size:18px;margin:0">All steps</h2><div class="wglist" id="wg-steps"></div></div>
+    <div class="card"><h2 style="font-size:18px;margin:0">Betaflight ports</h2><div class="kv" id="wg-ports"></div></div>
+    <p class="sub" style="margin:0">Pad names and spots differ between boards. Always check your board's own wiring diagram before soldering. Wire colors: red power, gray ground, yellow TX, blue RX, orange video, green I2C/LED data, purple motors.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-mt" role="tabpanel" aria-labelledby="tab-mt" hidden>
+    <div class="vhead">
+      <div class="kicker">MOTOR INSIDE</div>
+      <h1>Take a motor apart in 3D</h1>
+      <p class="lead">Explode a brushless motor into its parts. Tap any part to see what it does, what wears out and how to check it, including how to swap bearings.</p>
+    </div>
+    <div class="vcol">
+    <div class="bpview" id="mt-3d" role="img" aria-label="Exploded 3D brushless motor"></div>
+    <div class="sub" id="mt-status" aria-live="polite"></div>
+    <div><label for="mt-explode" class="label" style="display:block">Take it apart</label><input type="range" id="mt-explode" min="0" max="100" step="1"></div>
+    <div class="row"><button class="pill" id="mt-spin" aria-pressed="true">Spin</button><button class="pill" id="mt-labels" aria-pressed="true">Labels</button></div>
+    </div>
+    <div class="vcol">
+    <div><div class="label">Motor size</div><div class="wrapgrid" id="mt-size"></div></div>
+    <div><div class="label">Parts</div><div class="wrapgrid" id="mt-parts"></div></div>
+    <div id="mt-info" aria-live="polite"></div>
+    </div>
+  </section>
+
 
   <p class="foot"><span class="credit">Made by <strong>KamiFPV</strong></span><br>General guidance for hobby use. Always follow your charger, battery and motor makers' instructions.</p>
 </div>
@@ -746,7 +880,7 @@ function save(k, v){ try { localStorage.setItem('fpv_'+k, JSON.stringify(v)); } 
 function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 
 /* Tabs */
-var tabs = [['tab-doc','view-doc'],['tab-pack','view-pack'],['tab-motor','view-motor'],['tab-li','view-li'],['tab-cli','view-cli'],['tab-lf','view-lf'],['tab-bp','view-bp']];
+var tabs = [['tab-doc','view-doc'],['tab-pack','view-pack'],['tab-motor','view-motor'],['tab-li','view-li'],['tab-cli','view-cli'],['tab-lf','view-lf'],['tab-bp','view-bp'],['tab-cr','view-cr'],['tab-wg','view-wg'],['tab-mt','view-mt']];
 function showTab(i){
   tabs.forEach(function(t,j){
     document.getElementById(t[0]).setAttribute('aria-selected', i===j ? 'true':'false');
@@ -757,10 +891,12 @@ function showTab(i){
   if (i===3) setTimeout(function(){ liStart(); }, 0);
   if (i===5) setTimeout(function(){ if (typeof lfDraw==='function') lfDraw(); }, 0);
   if (i===6) setTimeout(function(){ if (typeof bpStart==='function') bpStart(); }, 0);
+  if (i===7) setTimeout(function(){ crV.start(); }, 0);
+  if (i===9) setTimeout(function(){ mtV.start(); }, 0);
   try { document.getElementById(tabs[i][0]).scrollIntoView({block:'nearest', inline:'nearest'}); } catch(e){}
 }
 tabs.forEach(function(t,i){ document.getElementById(t[0]).addEventListener('click', function(){ showTab(i); }); });
-var HASHES = ['doctor','packs','motors','liion','cli','finder','build'];
+var HASHES = ['doctor','packs','motors','liion','cli','finder','build','crash','wiring','motor-inside'];
 function tabFromHash(){ var i = HASHES.indexOf((location.hash||'').replace('#','')); return i; }
 var startTab = tabFromHash(); if (startTab < 0) startTab = load('tab',0);
 showTab(startTab >= 0 && startTab < tabs.length ? startTab : 0);
@@ -1701,113 +1837,91 @@ var LF_TIPS = ['Keep your radio on. If the link comes back, the telemetry shows 
 (function(){ var u=document.getElementById('lf-tips'); LF_TIPS.forEach(function(r){ var li=el('li'); li.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8F13A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5L20 7"/></svg>'; li.appendChild(el('span',null,r)); u.appendChild(li); }); })();
 
 
-/* Build Planner: parts database. Typical specs for each kind of part. */
+/* Build Planner: parts database. Real parts with the weight and size their makers or major shops list.
+   null = not listed by the maker. est = our estimate, marked with ≈. */
 var BP_FRAMES = [
-  { id:'fw75', name:'75 mm whoop frame', cls:'Tiny whoop', style:'duct', wb:75, pr:[1.4,1.6], mount:['whoop'], stack:['26w'], camW:[14], so:13, batMax:[70,16,20], bat:'bottom', act:'none', gpsMount:false, g:5, t:1.2, eff:2.2, fly:1.3 },
-  { id:'f2tp', name:'2" toothpick frame', cls:'Toothpick', style:'x', wb:90, pr:[1.8,2], mount:['9'], stack:['20'], camW:[14,19], so:15, batMax:[60,25,25], bat:'top', act:'none', gpsMount:false, g:16, t:2, eff:3.0 },
-  { id:'f25cw', name:'2.5" cinewhoop frame', cls:'Cinewhoop', style:'duct', wb:115, pr:[2.5,2.5], mount:['9'], stack:['20','25.5'], camW:[14,19], so:20, batMax:[75,35,30], bat:'top', act:'small', gpsMount:false, g:42, t:2.5, eff:2.6 },
-  { id:'f3fs', name:'3" freestyle frame', cls:'3" freestyle', style:'x', wb:140, pr:[3,3], mount:['9','12'], stack:['20','25.5'], camW:[19], so:25, batMax:[80,35,35], bat:'top', act:'small', gpsMount:false, g:42, t:3, eff:3.4 },
-  { id:'f35cw', name:'3.5" cinewhoop frame', cls:'Cinewhoop', style:'duct', wb:160, pr:[3.5,3.5], mount:['12','16'], stack:['20','25.5','30.5'], camW:[19], so:25, batMax:[90,40,45], bat:'top', act:'small', gpsMount:true, g:82, t:3, eff:3.9 },
-  { id:'f5x', name:'5" freestyle frame, true X', cls:'5" freestyle', style:'x', wb:225, pr:[5,5.1], mount:['16'], stack:['20','30.5'], camW:[19], so:28, batMax:[110,45,50], bat:'top', act:'full', gpsMount:true, g:115, t:5, eff:5.0 },
-  { id:'f5dc', name:'5" deadcat frame', cls:'5" freestyle', style:'deadcat', wb:230, pr:[5,5.1], mount:['16'], stack:['20','30.5'], camW:[19], so:28, batMax:[110,45,50], bat:'top', act:'full', gpsMount:true, g:125, t:5, eff:5.0 },
-  { id:'f5r', name:'5" race frame, stretch X', cls:'5" racing', style:'stretch', wb:215, pr:[5,5.1], mount:['16'], stack:['20','30.5'], camW:[19], so:22, batMax:[100,40,45], bat:'top', act:'small', gpsMount:false, g:85, t:4, eff:5.0 },
-  { id:'f6', name:'6" freestyle frame', cls:'6" freestyle', style:'x', wb:265, pr:[6,6], mount:['16'], stack:['20','30.5'], camW:[19], so:28, batMax:[115,50,55], bat:'top', act:'full', gpsMount:true, g:135, t:5, eff:5.6 },
-  { id:'f7lr', name:'7" long range frame', cls:'Long range', style:'x', wb:315, pr:[7,7.5], mount:['16'], stack:['20','30.5'], camW:[19], so:30, batMax:[120,70,70], bat:'top', act:'full', gpsMount:true, g:160, t:5.5, eff:6.5 },
-  { id:'f10lr', name:'10" long range frame', cls:'Long range', style:'deadcat', wb:420, pr:[9,10], mount:['16','19'], stack:['30.5'], camW:[19], so:35, batMax:[160,90,80], bat:'top', act:'full', gpsMount:true, g:260, t:6, eff:8.0 }
+  { id:'met75pro', name:'BetaFPV Meteor75 Pro frame', cls:'Tiny whoop', style:'duct', wb:80.8, pr:[1.77,1.77], mount:['whoop'], stack:['26w'], camW:null, so:null, batMax:null, bat:'bottom', act:'none', gpsMount:false, g:7.73, t:1.2, eff:2.2, fly:1.0, note:'PP plastic whoop frame made for 45 mm props.', src:'https://betafpv.com/collections/all/products/meteor75-pro-brushless-whoop-frame' },
+  { id:'twigxl', name:'BetaFPV TWIG XL 3" frame', cls:'3" toothpick', style:'x', wb:140, pr:[3,3.5], mount:['9','12'], stack:['20','25.5'], camW:null, so:null, batMax:null, bat:'top', act:'none', gpsMount:false, g:21.9, t:3, eff:3.4, note:'3 mm T700 carbon. Fits 3" and 3.5" props, 9×9 to 12×12 motors.', src:'https://betafpv.com/products/twig-xl-3-toothpick-frame' },
+  { id:'so1v5', name:'TBS Source One V5 5" frame', cls:'5" freestyle', style:'x', wb:226, pr:[5,5.2], mount:['16'], stack:['20','30.5'], vtxMnt:['20','30.5'], camW:[19], so:30, batMax:null, bat:'top', act:null, gpsMount:null, g:123.5, t:2.5, eff:5.0, note:'6 mm arms. Comes with 30 mm and 22 mm standoffs.', src:'https://oscarliang.com/source-one-v5' },
+  { id:'evoq5x', name:'iFlight Nazgul Evoque F5X V2 frame', cls:'5" freestyle', style:'x', wb:225, pr:[5,5.1], mount:['16'], stack:['20'], vtxMnt:['25.5'], camW:null, so:null, batMax:null, bat:'top', act:'full', gpsMount:null, g:150, t:3, eff:5.0, note:'Squashed-X. Made for the BLITZ Mini F7 20×20 stack. Weight without TPU parts. GoPro TPU mount included.', src:'https://www.getfpv.com/iflight-nazgul-evoque-v2-frame-kit-5-6.html' },
+  { id:'chim7', name:'iFlight Chimera7 Pro V2 frame', cls:'Long range', style:'x', wb:327, pr:[7,7.5], mount:['16','19'], stack:['30.5'], vtxMnt:['30.5','25.5','20'], camW:null, so:null, stackH:21, vtxMaxH:30, batMax:null, bat:'top', act:'full', gpsMount:null, g:175, t:3, eff:5.5, note:'Max stack height 21 mm, VTX up to 30 mm. Battery on top or bottom. Weight without TPU parts.', src:'https://jp.robotshop.com/en/products/iflight-chimera7-pro-v2-frame-kit' }
 ];
 var BP_MOTOR_PARTS = [
-  { id:'m0802', name:'0802 19000KV whoop motor', st:'0802', kv:19000, cells:[1,1], mount:'whoop', shaft:'1 mm', g:2.4, maxA:3, pr:[1.4,1.6] },
-  { id:'m1103', name:'1103 8000KV', st:'1103', kv:8000, cells:[2,3], mount:'9', shaft:'1.5 mm', g:4.5, maxA:8, pr:[1.8,2.2] },
-  { id:'m1404', name:'1404 4600KV', st:'1404', kv:4600, cells:[3,4], mount:'9', shaft:'1.5 mm', g:9, maxA:15, pr:[2.5,3] },
-  { id:'m1404b', name:'1404 3800KV', st:'1404', kv:3800, cells:[4,4], mount:'9', shaft:'1.5 mm', g:9, maxA:14, pr:[2.5,3] },
-  { id:'m1505', name:'1505 3600KV', st:'1505', kv:3600, cells:[3,4], mount:'12', shaft:'T-mount', g:12, maxA:20, pr:[3,3.5] },
-  { id:'m1505b', name:'1505 2800KV', st:'1505', kv:2800, cells:[6,6], mount:'12', shaft:'T-mount', g:12, maxA:18, pr:[3,3.5] },
-  { id:'m2004', name:'2004 3000KV', st:'2004', kv:3000, cells:[4,4], mount:'12', shaft:'M5', g:18, maxA:25, pr:[3.5,4] },
-  { id:'m2004b', name:'2004 1700KV', st:'2004', kv:1700, cells:[6,6], mount:'12', shaft:'M5', g:18, maxA:22, pr:[3.5,4] },
-  { id:'m2207', name:'2207 1950KV', st:'2207', kv:1950, cells:[6,6], mount:'16', shaft:'M5', g:33, maxA:40, pr:[5,5.1] },
-  { id:'m2207b', name:'2207 2450KV', st:'2207', kv:2450, cells:[4,4], mount:'16', shaft:'M5', g:33, maxA:45, pr:[5,5.1] },
-  { id:'m2306', name:'2306 1750KV', st:'2306', kv:1750, cells:[6,6], mount:'16', shaft:'M5', g:31, maxA:38, pr:[5,5.1] },
-  { id:'m2507', name:'2507 1500KV', st:'2507', kv:1500, cells:[6,6], mount:'16', shaft:'M5', g:40, maxA:40, pr:[6,6.5] },
-  { id:'m2806', name:'2806.5 1300KV', st:'2806.5', kv:1300, cells:[6,6], mount:'16', shaft:'M5', g:48, maxA:42, pr:[7,7.5] },
-  { id:'m2806b', name:'2806.5 1700KV', st:'2806.5', kv:1700, cells:[4,4], mount:'16', shaft:'M5', g:48, maxA:45, pr:[7,7.5] },
-  { id:'m3115', name:'3115 900KV', st:'3115', kv:900, cells:[6,6], mount:'19', shaft:'M5', g:76, maxA:50, pr:[9,10] }
+  { id:'bf0802se', name:'BetaFPV 0802SE 19500KV', st:'0802', kv:19500, cells:[1,1], mount:'whoop', shaft:'1 mm', g:1.83, maxA:null, maxAest:4, pr:[1.22,1.57], size:'10.5×10.5×13.8 mm', note:'For 31–40 mm props.', src:'https://racedayquads.com/products/betafpv-0802se-19500kv-micro-motor' },
+  { id:'bf1102', name:'BetaFPV 1102 21000KV (2026)', st:'1102', kv:21000, cells:[1,1], mount:'whoop', shaft:'1.5 mm', g:2.85, maxA:9.2, pr:[1.77,1.77], size:null, note:'Made for the Meteor75 Pro II with 45 mm props.', src:'https://betafpv.com/collections/1102-1104-motors/products/1102-brushless-motors-2026' },
+  { id:'x2_1404', name:'iFlight XING2 1404 4600KV', st:'1404', kv:4600, cells:[2,4], mount:'9', shaft:'1.5 mm', g:9.1, maxA:18, pr:[2.5,3.5], prEst:true, size:'Ø19.9×13.5 mm', note:'Weight with wires. Max current is the listed peak.', src:'https://iflight-rc.eu/en/products/xing2-1404-toothpick-ultralight-motor-unibell' },
+  { id:'x2_2207a', name:'iFlight XING2 2207 1855KV', st:'2207', kv:1855, cells:[6,6], mount:'16', shaft:'M5', g:31.6, maxA:35, pr:[5,5.1], size:'Ø29.08×19.1 mm', note:'Weight with wires. Max current is the listed peak.', src:'https://iflight-rc.eu/en/products/xing2-2207-1855kv-fpv-motor' },
+  { id:'x2_2207b', name:'iFlight XING2 2207 2755KV', st:'2207', kv:2755, cells:[4,4], mount:'16', shaft:'M5', g:31.6, maxA:40.4, pr:[5,5.1], size:'Ø29.08×19.1 mm', note:'Weight with wires. Max current is the listed peak.', src:'https://iflight-rc.eu/en/products/xing2-2207-1855kv-fpv-motor' },
+  { id:'bh2806', name:'BrotherHobby Avenger 2806.5 1300KV', st:'2806.5', kv:1300, cells:[4,6], mount:'19', shaft:'M5', g:41, maxA:null, maxAest:40, pr:[6,8], size:null, note:'19×19 mm bolt pattern: won\'t fit 16×16-only arms. Weight with short wires.', src:'https://www.racedayquads.com/products/brotherhobby-avenger-2806-5-1300kv' }
 ];
 var BP_PROP_PARTS = [
-  { id:'p40', name:'40 mm 4-blade whoop prop', d:1.6, pitch:1.3, blades:4, shape:'bull', fits:['1 mm'], g:0.4 },
-  { id:'p2', name:'2" 3-blade, 2 × 1.6', d:2, pitch:1.6, blades:3, shape:'standard', fits:['1.5 mm'], g:0.6 },
-  { id:'p25', name:'2.5" 4-blade cinewhoop prop', d:2.5, pitch:1.9, blades:4, shape:'bull', fits:['1.5 mm','T-mount'], g:1.2 },
-  { id:'p3', name:'3" 3-blade, 3 × 3', d:3, pitch:3, blades:3, shape:'standard', fits:['1.5 mm','T-mount','M5'], g:2.4 },
-  { id:'p35', name:'3.5" 3-blade, 3.5 × 2.5', d:3.5, pitch:2.5, blades:3, shape:'standard', fits:['T-mount','M5'], g:3.2 },
-  { id:'p5a', name:'5.1" 3-blade, 5.1 × 3.6', d:5.1, pitch:3.6, blades:3, shape:'standard', fits:['M5'], g:4.3 },
-  { id:'p5b', name:'5.1" 3-blade, 5.1 × 4.3', d:5.1, pitch:4.3, blades:3, shape:'standard', fits:['M5'], g:4.5 },
-  { id:'p5c', name:'5" 3-blade bullnose, 5 × 4.8', d:5, pitch:4.8, blades:3, shape:'bull', fits:['M5'], g:4.8 },
-  { id:'p5d', name:'5" 2-blade, 5 × 4', d:5, pitch:4, blades:2, shape:'slim', fits:['M5'], g:3.4 },
-  { id:'p6', name:'6" 3-blade, 6 × 3.5', d:6, pitch:3.5, blades:3, shape:'standard', fits:['M5'], g:6 },
-  { id:'p7', name:'7" 3-blade long range, 7 × 3.5', d:7, pitch:3.5, blades:3, shape:'slim', fits:['M5'], g:8 },
-  { id:'p75', name:'7.5" 2-blade, 7.5 × 3.8', d:7.5, pitch:3.8, blades:2, shape:'slim', fits:['M5'], g:7 },
-  { id:'p10', name:'10" 3-blade, 10 × 5', d:10, pitch:5, blades:3, shape:'slim', fits:['M5'], g:16 }
+  { id:'gf1811', name:'Gemfan 1811 45 mm 3-blade', d:1.77, pitch:1.8, blades:3, shape:'standard', fits:['1.5 mm'], g:0.32, src:'https://betafpv.com/products/gemfan-1811-3-blade-propellers-1-5mm-shaft' },
+  { id:'gf45a', name:'Gemfan 45 mm 3-blade (1 mm shaft)', d:1.77, pitch:1.5, blades:3, shape:'bull', fits:['1 mm'], g:0.43, src:'https://www.getfpv.com/gemfan-45mm-3-blade-polycarbonate-propeller-set-of-8-1mm-1-5mm.html' },
+  { id:'gf45b', name:'Gemfan 45 mm 3-blade (1.5 mm shaft)', d:1.77, pitch:1.5, blades:3, shape:'bull', fits:['1.5 mm'], g:0.43, src:'https://www.getfpv.com/gemfan-45mm-3-blade-polycarbonate-propeller-set-of-8-1mm-1-5mm.html' },
+  { id:'gf3018', name:'Gemfan Hurricane 3018 2-blade', d:3, pitch:1.8, blades:2, shape:'slim', fits:['1.5 mm'], g:0.8, note:'T-mount for 1.5 mm shafts.', src:'https://www.hobbyrc.co.uk/gemfan-hurricane-3018-props-15mm-whisky' },
+  { id:'gf3525', name:'Gemfan Hurricane 3525 3-blade', d:3.5, pitch:2.5, blades:3, shape:'standard', fits:['1.5 mm'], g:1.83, note:'1.5 mm T-mount.', src:'https://www.getfpv.com/propellers/mini-quad-propellers/gemfan-3525-hurricane-3-blade-propeller-set-of-4-1-5mm.html' },
+  { id:'gf51466', name:'Gemfan Hurricane 51466 V2 (MCK)', d:5.1, pitch:3.6, blades:3, shape:'standard', fits:['M5'], g:4.2, src:'https://www.racedayquads.com/products/gemfan-hurricane-mck-51466-3-v2-tri-blade-5-1-prop-4-pack-choose-color' },
+  { id:'hq7', name:'HQProp 7×3.5×3', d:7, pitch:3.5, blades:3, shape:'slim', fits:['M5'], g:8.8, src:'https://www.racedayquads.com/collections/all/products/hq-prop-durable-7x3-5x3-tri-blade-7-prop-4-pack' },
+  { id:'hq75', name:'HQProp 7.5×3.7×3', d:7.5, pitch:3.7, blades:3, shape:'slim', fits:['M5'], g:9.4, src:'https://www.getfpv.com/hqprop-7-5x3-7x3-polycarbonate-propeller-set-of-4-light-gray.html' }
 ];
 var BP_FC_PARTS = [
-  { id:'fcw', name:'Whoop AIO: FC + ESC + ELRS + analog VTX', pat:'26w', board:26, h:6, g:4.5, cells:[1,1], uarts:2, mcu:'F4', aio:{ esc:5, rx:true, vtx:true } },
-  { id:'fctp', name:'Toothpick AIO: FC + 12A ESC + ELRS', pat:'20', board:27, h:6, g:6, cells:[2,4], uarts:3, mcu:'F4', aio:{ esc:12, rx:true, vtx:false } },
-  { id:'fc20f4', name:'F4 flight controller, 20×20', pat:'20', board:27, h:5, g:4, cells:[2,6], uarts:4, mcu:'F4' },
-  { id:'fc20f7', name:'F7 flight controller, 20×20', pat:'20', board:27, h:5, g:5, cells:[2,6], uarts:5, mcu:'F7' },
-  { id:'fc25', name:'F7 flight controller, 25.5×25.5', pat:'25.5', board:32, h:5, g:6, cells:[3,6], uarts:5, mcu:'F7' },
-  { id:'fc30f4', name:'F4 flight controller, 30.5×30.5', pat:'30.5', board:36, h:6, g:7, cells:[3,6], uarts:5, mcu:'F4' },
-  { id:'fc30f7', name:'F7 flight controller, 30.5×30.5', pat:'30.5', board:36, h:6, g:8, cells:[3,8], uarts:6, mcu:'F7' }
+  { id:'matrix1s', name:'BetaFPV Matrix 1S 5-in-1 AIO', pat:'26w', size:null, g:3.92, cells:[1,1], uarts:null, mcu:'G473', aio:{ esc:5, rx:true, vtx:true }, note:'FC + 5A ESC + ELRS + 400 mW analog VTX + OSD. Weight without VTX antenna.', src:'https://betafpv.com/collections/components/products/matrix-1s-brushless-flight-controller' },
+  { id:'x12', name:'Happymodel X12 5-in-1 AIO (ELRS)', pat:'26w', size:[30,30,8], g:5.1, cells:[1,2], uarts:null, mcu:'F411', aio:{ esc:12, rx:true, vtx:true }, note:'FC + 12A ESC + ELRS + 400 mW OpenVTX. 25.5×25.5 mm holes.', src:'https://www.getfpv.com/happymodel-x12-aio-5-in-1-board-f4-fc-12a-esc.html' },
+  { id:'sbaio', name:'SpeedyBee F405 AIO 40A V2', pat:'25.5', size:[33,33,8], g:12.8, cells:[3,6], uarts:4, mcu:'F405', aio:{ esc:40, rx:false, vtx:false }, note:'FC + 40A Bluejay ESC on one board. Weight with CNC case.', src:'https://www.getfpv.com/electronics/flight-controllers/speedybee-f405-v2-aio-f405-fc-40a-3-6s-bluejay-esc-25-5x25-5.html' },
+  { id:'sbv4', name:'SpeedyBee F405 V4 flight controller', pat:'30.5', size:[41.6,39.4,7.8], g:10.5, cells:[3,6], uarts:null, mcu:'F405', pair:'sbbls55', stack:'SpeedyBee F405 V4 BLS 55A 30×30 stack', src:'https://www.getfpv.com/electronics/stacks/speedybee-f405-v4-stack-f4-v4-fc-55a-blheli-s-esc-30x30.html' },
+  { id:'sbmini', name:'SpeedyBee F405 Mini flight controller', pat:'20', size:[30,32,7.8], g:9.6, cells:[3,6], uarts:null, mcu:'F405', pair:'sbbls35', stack:'SpeedyBee F405 Mini BLS 35A 20×20 stack', src:'https://team-blacksheep.com/products/product:7306' },
+  { id:'blitzf7mini', name:'iFlight BLITZ Mini F7 flight controller', pat:'20', size:[30.5,27,null], g:5, cells:[2,6], uarts:6, mcu:'F722', pair:'blitze55', stack:'iFlight BLITZ Mini F7 + E55 stack', src:'https://rotorgeeks.com/iflight-blitz-mini-f7-e55-flight-stack' },
+  { id:'kakuteh7', name:'Holybro Kakute H7 V2 flight controller', pat:'30.5', size:[35,35,null], g:8, cells:[2,8], uarts:5, mcu:'H743', pair:'tekko50', stack:'Holybro Kakute H7 V2 + Tekko32 F4 50A stack', note:'6 UARTs, one used by Bluetooth.', src:'https://docs.px4.io/v1.14/en/flight_controller/kakuteh7v2' },
+  { id:'takerse', name:'GEPRC TAKER F722 SE flight controller', pat:'25.5', size:[31.7,31.5,null], g:6, cells:[2,6], uarts:6, mcu:'F722', pair:'takere55', stack:'GEPRC TAKER F722 BL32 E55A SE stack', src:'https://rcdrone.top/products/geprc-taker-f722-se-flight-controller' }
 ];
 var BP_ESC_PARTS = [
   { id:'aio', name:'Built into the flight controller', builtin:true, g:0 },
-  { id:'e20', name:'20A 4-in-1 ESC, 20×20', pat:'20', board:27, h:5, g:6, amps:20, cells:[2,4] },
-  { id:'e35', name:'35A 4-in-1 ESC, 20×20', pat:'20', board:27, h:6, g:8, amps:35, cells:[3,6] },
-  { id:'e45s', name:'45A 4-in-1 ESC, 20×20', pat:'20', board:29, h:6, g:9, amps:45, cells:[3,6] },
-  { id:'e45', name:'45A 4-in-1 ESC, 25.5×25.5', pat:'25.5', board:32, h:6, g:12, amps:45, cells:[3,6] },
-  { id:'e55', name:'55A 4-in-1 ESC, 30.5×30.5', pat:'30.5', board:38, h:7, g:15, amps:55, cells:[3,6] },
-  { id:'e65', name:'65A 4-in-1 ESC, 30.5×30.5', pat:'30.5', board:42, h:8, g:20, amps:65, cells:[3,8] }
+  { id:'sbbls55', name:'SpeedyBee BLS 55A 4-in-1 ESC', pat:'30.5', size:[45.6,44,8], g:23.5, amps:55, cells:[3,6], src:'https://www.getfpv.com/electronics/stacks/speedybee-f405-v4-stack-f4-v4-fc-55a-blheli-s-esc-30x30.html' },
+  { id:'sbbls35', name:'SpeedyBee BLS 35A Mini V2 4-in-1 ESC', pat:'20', size:[35,35,5.5], g:7.2, amps:35, cells:[3,6], src:'https://www.defiancerc.com/products/speedy-bee-f405-mini-blheli_s-35a-20x20-stack' },
+  { id:'blitze55', name:'iFlight BLITZ Mini E55 4-in-1 ESC', pat:'20', size:[35,42,null], g:11.3, amps:55, cells:[2,6], src:'https://shop.iflight.com/BLITZ-Mini-E55-4-IN-1-2-6S-ESC-Pro1663' },
+  { id:'tekko50', name:'Holybro Tekko32 F4 50A 4-in-1 ESC', pat:'30.5', size:[45,37,6], g:13.8, amps:50, cells:null, src:'https://holybro.com/products/kakute-h7-v2-stacks' },
+  { id:'takere55', name:'GEPRC TAKER E55A BL32 4-in-1 ESC', pat:'25.5', size:null, g:9.6, amps:55, cells:[2,6], src:'https://rcdrone.top/products/geprc-taker-f722-bl32-e55a-se-flight-controller-stack-25-5x25-5mm-f722-fc-55a-32bit-esc-for-2-6s-racing-fpv-drones' }
 ];
 var BP_CAM_PARTS = [
-  { id:'c14a', name:'Analog nano camera, 14 mm', sys:'analog', w:14, g:3 },
-  { id:'c19a', name:'Analog micro camera, 19 mm', sys:'analog', w:19, g:6 },
-  { id:'c22a', name:'Analog full-size camera, 22 mm', sys:'analog', w:22, g:12 },
-  { id:'chd', name:'Digital HD camera, 19 mm', sys:'hd', w:19, g:8 },
-  { id:'chdl', name:'Digital HD lite camera, 14 mm', sys:'hdlite', w:14, g:4 }
+  { id:'ratel2', name:'Caddx Ratel 2 (micro)', sys:'analog', w:19, size:[19,19,20], g:5.9, src:'https://www.getfpv.com/drone-brands/caddxfpv/caddx-ratel-2-micro-starlight-1200tvl-low-latency-fpv-camera.html' },
+  { id:'phx2nano', name:'RunCam Phoenix 2 Nano', sys:'analog', w:14, size:[14,14,22], g:5, src:'https://shop.runcam.com/runcam-phoenix-2-nano/' },
+  { id:'o4cam', name:'DJI O4 Air Unit camera', sys:'o4', w:14, size:[13.44,12.36,16.5], g:3.1, note:'DJI lists 8.2 g with camera and 5.1 g without, so the camera is about 3.1 g.', src:'https://www.dji.com/o4-air-unit/specs' },
+  { id:'o4procam', name:'DJI O4 Air Unit Pro camera', sys:'o4pro', w:20, size:[25.55,20,23.3], g:16.4, note:'Weight includes the coax cable. Records 4K/120.', src:'https://store.dji.com/product/dji-o4-air-unit-pro-camera-module?vid=180711' },
+  { id:'wsprocam', name:'Walksnail Avatar HD Pro camera', sys:'ws', w:19, size:[19,19,24], g:9.5, src:'https://www.caddxfpv.com/products/walksnail-avatar-hd-pro-kit-dual-antenna' },
+  { id:'wsv2cam', name:'Walksnail Avatar HD V2 camera', sys:'ws', w:19, size:[19,19,22], g:7.5, src:'https://oscarliang.com/walksnail-avatar-hd-pro-v2-kit' }
 ];
 var BP_VTX_PARTS = [
   { id:'aio', name:'Analog VTX built into the AIO', builtin:true, sys:'analog', g:0, cells:[1,1] },
-  { id:'vtxan', name:'Analog nano VTX, 400 mW', sys:'analog', mnt:'free', h:4, g:2, cells:[1,6] },
-  { id:'vtxa', name:'Analog VTX 20×20, up to 1 W', sys:'analog', mnt:'20', h:5, g:5, cells:[2,6] },
-  { id:'vtxhdl', name:'Digital HD lite air unit', sys:'hdlite', mnt:'free', h:8, g:10, cells:[1,4] },
-  { id:'vtxhd', name:'Digital HD air unit', sys:'hd', mnt:'rear', h:12, g:28, cells:[2,6] }
+  { id:'pro32nano', name:'TBS Unify Pro32 Nano 5G8', sys:'analog', mnt:'free', size:[15,13,2], g:1, cells:[1,3], note:'3–13 V input.', src:'https://www.getfpv.com/fpv/video-transmitters/tbs-unify-pro32-nano-5g8.html' },
+  { id:'tankmini', name:'RushFPV Tank Mini 800 mW', sys:'analog', mnt:'20', size:[28,28,3.3], g:5.4, cells:[2,8], note:'7–36 V input. Weight with cover (4.46 g without).', src:'https://www.racedayquads.com/collections/all-video-transmitters/products/rush-fpv-tank-mini-25-800mw-20x20-5-8ghz-vtx-mmcx?aff=2' },
+  { id:'o4vtx', name:'DJI O4 Air Unit (transmitter)', sys:'o4', mnt:'free', size:[30,30,6], g:5.1, cells:[1,3], note:'3.7–13.2 V input. Antenna 0.75 g.', src:'https://www.dji.com/o4-air-unit/specs' },
+  { id:'o4provtx', name:'DJI O4 Air Unit Pro (transmitter)', sys:'o4pro', mnt:'rear', size:[33.5,33.5,13], g:15.6, cells:[2,6], note:'7.4–26.4 V input. Each antenna 2.1 g.', src:'https://www.dji.com/o4-air-unit/specs' },
+  { id:'wsv2vtx', name:'Walksnail Avatar V2 VTX (32 GB)', sys:'ws', mnt:'20', size:[33,33,10.5], g:17.6, cells:[2,6], note:'6–25.2 V input. 20×20 mounting holes.', src:'https://rotorriot.com/products/avatar-hd-pro-kit-32gb-w-gyro?aff=3' }
 ];
 var BP_RX_PARTS = [
   { id:'aio', name:'ELRS built into the AIO', builtin:true, band:'2.4 GHz', g:0 },
-  { id:'rx24', name:'ELRS 2.4 GHz nano receiver', band:'2.4 GHz', g:1 },
-  { id:'rx24d', name:'ELRS 2.4 GHz diversity receiver', band:'2.4 GHz', g:2 },
-  { id:'rx900', name:'ELRS 900 MHz receiver', band:'900 MHz', g:2.5 }
+  { id:'rp1', name:'RadioMaster RP1 V2 (ELRS 2.4 GHz)', band:'2.4 GHz', size:[13,11,3], g:2.2, note:'Weight includes the T antenna.', src:'https://openelab.io/es/products/holybro-elrs-receivers-series' },
+  { id:'rp2', name:'RadioMaster RP2 V2 (ELRS 2.4 GHz)', band:'2.4 GHz', size:[13,11,7], g:0.55, note:'Built-in ceramic antenna.', src:'https://openelab.io/es/products/holybro-elrs-receivers-series' },
+  { id:'rp3', name:'RadioMaster RP3 V2 diversity (ELRS 2.4 GHz)', band:'2.4 GHz', size:[22,13,4], g:4.6, note:'Weight includes both antennas.', src:'https://racedayquads.com/collections/all/products/radiomaster-rp3-2-4ghz-elrs-diversity-receiver' },
+  { id:'bfnano915', name:'BetaFPV ELRS Nano 915 MHz', band:'900 MHz', size:[12,19,null], g:0.7, note:'Receiver only. The antenna adds a little.', src:'https://pyrodrone.com/products/betafpv-elrs-nano-receiver-915mhz' }
 ];
 var BP_GPS_PARTS = [
   { id:'none', name:'No GPS', none:true, g:0 },
-  { id:'gps15', name:'M10 GPS, 15×15 mm', size:15, compass:false, g:5 },
-  { id:'gps20', name:'M10 GPS with compass, 20×20 mm', size:20, compass:true, g:10 }
+  { id:'m100mini', name:'HGLRC M100 Mini GPS', size:[15,15,5.2], compass:false, g:2.6, src:'https://www.hglrc.com/products/hglrc-m100_mini-gps' }
 ];
 var BP_BAT_PARTS = [
-  { id:'b1s300', name:'1S 300 mAh LiPo', chem:'lipo', cells:1, mah:300, dims:[55,12,9], g:8, maxA:10, conn:'BT2.0' },
-  { id:'b2s450', name:'2S 450 mAh LiPo', chem:'lipo', cells:2, mah:450, dims:[56,18,13], g:26, maxA:20, conn:'XT30' },
-  { id:'b4s650', name:'4S 650 mAh LiPo', chem:'lipo', cells:4, mah:650, dims:[58,30,22], g:80, maxA:45, conn:'XT30' },
-  { id:'b4s850', name:'4S 850 mAh LiPo', chem:'lipo', cells:4, mah:850, dims:[62,32,27], g:95, maxA:55, conn:'XT30' },
-  { id:'b6s1100', name:'6S 1100 mAh LiPo', chem:'lipo', cells:6, mah:1100, dims:[72,34,32], g:175, maxA:70, conn:'XT60' },
-  { id:'b6s1300', name:'6S 1300 mAh LiPo', chem:'lipo', cells:6, mah:1300, dims:[75,35,38], g:210, maxA:80, conn:'XT60' },
-  { id:'b6s1500', name:'6S 1500 mAh LiPo', chem:'lipo', cells:6, mah:1500, dims:[80,36,42], g:240, maxA:90, conn:'XT60' },
-  { id:'b6s2200', name:'6S 2200 mAh LiPo', chem:'lipo', cells:6, mah:2200, dims:[105,35,48], g:340, maxA:110, conn:'XT60' },
-  { id:'bli4s', name:'4S1P 18650 Li-ion, 3000 mAh', chem:'liion', cells:4, mah:3000, p:1, cell:'18650', dims:[67,37,37], g:200, maxA:25, conn:'XT30' },
-  { id:'bli6s', name:'6S1P 21700 Li-ion, 4500 mAh', chem:'liion', cells:6, mah:4500, p:1, cell:'21700', dims:[72,64,43], g:450, maxA:45, conn:'XT60' },
-  { id:'bli6s2p', name:'6S2P 21700 Li-ion, 9000 mAh', chem:'liion', cells:6, mah:9000, p:2, cell:'21700', dims:[72,86,64], g:900, maxA:90, conn:'XT60' }
+  { id:'lava550', name:'BetaFPV LAVA 1S 550 mAh (LiHV)', chem:'lipo', cells:1, mah:550, dims:[68,15.5,6.7], g:14, maxA:41, conn:'BT2.0', note:'75C.', src:'https://betafpv.com/collections/all/products/lava-1s-550mah-75c-battery-4pcs' },
+  { id:'tat4s650', name:'Tattu R-Line 4S 650 mAh 95C', chem:'lipo', cells:4, mah:650, dims:[61,31,25], g:82, maxA:62, conn:'XT30', src:'https://www.progressiverc.com/products/tattu-r-line-4s-650mah-95c' },
+  { id:'tat6s650', name:'Tattu R-Line 6S 650 mAh 95C', chem:'lipo', cells:6, mah:650, dims:[62,31,36], g:115, maxA:62, conn:'XT30', src:'https://www.adorama.com/ta6506s1pt30.html' },
+  { id:'tat6s1200', name:'Tattu R-Line V5 6S 1200 mAh 150C', chem:'lipo', cells:6, mah:1200, dims:[78,40,34], g:197, maxA:180, conn:'XT60', src:'https://rcvisions.com/products/tattu-r-line-5-0-6s-lipo-battery-150c-22-2v-1200mah-w-xt-60-connector' },
+  { id:'tat6s1400', name:'Tattu R-Line V5 6S 1400 mAh 150C', chem:'lipo', cells:6, mah:1400, dims:[78,42,39], g:222, maxA:210, conn:'XT60', src:'https://www.readymaderc.com/products/details/tattu-rline-v5-1400-6s-150c-xt60' },
+  { id:'tat6s2200', name:'Tattu R-Line V5 6S 2200 mAh 150C', chem:'lipo', cells:6, mah:2200, dims:[106.3,34.2,49], g:346, maxA:330, conn:'XT60', src:'https://www.readymaderc.com/products/details/86770-tattu-r-line-version-5-0-2200mah-6s-150c-22-2v-lipo-battery-pack-with-xt60-plug' },
+  { id:'fwp45b', name:'Flywoo Explorer 6S1P Molicel P45B 4500 mAh', chem:'liion', cells:6, mah:4500, p:1, cell:'21700', dims:[72,64,43], g:440, est:['g','dims'], maxA:45, conn:'XT60', note:'Flywoo doesn\'t list weight or size. Estimated from six 70 g P45B cells (45 A each) plus wiring.', src:'https://www.unmannedtechshop.co.uk/products/flywoo-explorer-molicell-p45b-21700-6s1p-4500mah-lionpack-battery' }
 ];
 var BP_ACT_PARTS = [
   { id:'none', name:'No action camera', none:true, g:0 },
-  { id:'naked', name:'Naked action camera', cls:'small', dims:[40,30,26], g:30 },
-  { id:'thumb', name:'Thumb-size action camera', cls:'small', dims:[52,26,24], g:35 },
-  { id:'full', name:'Full-size action camera', cls:'full', dims:[71,50,34], g:155 }
+  { id:'naked', name:'Naked action camera (typical)', cls:'small', dims:[40,30,26], g:30, typical:true },
+  { id:'full', name:'Full-size action camera (typical)', cls:'full', dims:[71,50,34], g:155, typical:true }
 ];
 var BP_CATS = [
   { k:'frame', label:'Frame', list:BP_FRAMES },
@@ -1823,21 +1937,24 @@ var BP_CATS = [
   { k:'act', label:'Action camera', list:BP_ACT_PARTS }
 ];
 var BP_TEMPLATES = [
-  { label:'Tiny whoop', p:{ frame:'fw75', motor:'m0802', prop:'p40', fc:'fcw', esc:'aio', cam:'c14a', vtx:'aio', rx:'aio', gps:'none', bat:'b1s300', act:'none' }, fly:'freestyle' },
-  { label:'2" toothpick', p:{ frame:'f2tp', motor:'m1103', prop:'p2', fc:'fctp', esc:'aio', cam:'c14a', vtx:'vtxan', rx:'aio', gps:'none', bat:'b2s450', act:'none' }, fly:'freestyle' },
-  { label:'2.5" cinewhoop', p:{ frame:'f25cw', motor:'m1404', prop:'p25', fc:'fc20f4', esc:'e35', cam:'chdl', vtx:'vtxhdl', rx:'rx24', gps:'none', bat:'b4s650', act:'none' }, fly:'freestyle' },
-  { label:'3" freestyle', p:{ frame:'f3fs', motor:'m1505', prop:'p3', fc:'fc20f4', esc:'e35', cam:'c19a', vtx:'vtxa', rx:'rx24', gps:'none', bat:'b4s650', act:'none' }, fly:'freestyle' },
-  { label:'3.5" cinewhoop', p:{ frame:'f35cw', motor:'m2004', prop:'p35', fc:'fc20f7', esc:'e45s', cam:'chd', vtx:'vtxhd', rx:'rx24', gps:'none', bat:'b4s850', act:'naked' }, fly:'freestyle' },
-  { label:'5" freestyle', p:{ frame:'f5x', motor:'m2207', prop:'p5b', fc:'fc30f7', esc:'e55', cam:'chd', vtx:'vtxhd', rx:'rx24', gps:'none', bat:'b6s1300', act:'naked' }, fly:'freestyle' },
-  { label:'5" race', p:{ frame:'f5r', motor:'m2207', prop:'p5c', fc:'fc30f4', esc:'e55', cam:'c19a', vtx:'vtxa', rx:'rx24', gps:'none', bat:'b6s1100', act:'none' }, fly:'freestyle' },
-  { label:'6" freestyle', p:{ frame:'f6', motor:'m2507', prop:'p6', fc:'fc30f7', esc:'e55', cam:'chd', vtx:'vtxhd', rx:'rx24', gps:'gps15', bat:'b6s1500', act:'naked' }, fly:'freestyle' },
-  { label:'7" long range', p:{ frame:'f7lr', motor:'m2806', prop:'p7', fc:'fc30f7', esc:'e55', cam:'chd', vtx:'vtxhd', rx:'rx900', gps:'gps20', bat:'bli6s', act:'naked' }, fly:'cruise' },
-  { label:'10" long range', p:{ frame:'f10lr', motor:'m3115', prop:'p10', fc:'fc30f7', esc:'e65', cam:'chd', vtx:'vtxhd', rx:'rx900', gps:'gps20', bat:'bli6s2p', act:'none' }, fly:'cruise' }
+  { label:'Tiny whoop', p:{ frame:'met75pro', motor:'bf1102', prop:'gf1811', fc:'matrix1s', esc:'aio', cam:'phx2nano', vtx:'aio', rx:'aio', gps:'none', bat:'lava550', act:'none' }, fly:'freestyle' },
+  { label:'3" toothpick', p:{ frame:'twigxl', motor:'x2_1404', prop:'gf3018', fc:'sbaio', esc:'aio', cam:'ratel2', vtx:'tankmini', rx:'rp2', gps:'none', bat:'tat4s650', act:'none' }, fly:'freestyle' },
+  { label:'5" Source One', p:{ frame:'so1v5', motor:'x2_2207a', prop:'gf51466', fc:'sbv4', esc:'sbbls55', cam:'wsprocam', vtx:'wsv2vtx', rx:'rp1', gps:'none', bat:'tat6s1400', act:'none' }, fly:'freestyle' },
+  { label:'5" Nazgul', p:{ frame:'evoq5x', motor:'x2_2207a', prop:'gf51466', fc:'blitzf7mini', esc:'blitze55', cam:'o4procam', vtx:'o4provtx', rx:'rp3', gps:'m100mini', bat:'tat6s1200', act:'none' }, fly:'freestyle' },
+  { label:'7" long range', p:{ frame:'chim7', motor:'bh2806', prop:'hq7', fc:'kakuteh7', esc:'tekko50', cam:'o4procam', vtx:'o4provtx', rx:'bfnano915', gps:'m100mini', bat:'fwp45b', act:'none' }, fly:'cruise' }
 ];
+/* Fill in what the 3D view and checks need from each part's listed size */
+(function(){
+  function boardOf(it){ return it.size ? Math.max(it.size[0], it.size[1]) : it.pat==='30.5' ? 37 : it.pat==='25.5' ? 32 : it.pat==='20' ? 28 : 28; }
+  BP_FC_PARTS.forEach(function(it){ it.board = boardOf(it); it.h = it.size && it.size[2] ? it.size[2] : null; });
+  BP_ESC_PARTS.forEach(function(it){ if (it.builtin) return; it.board = boardOf(it); it.h = it.size && it.size[2] ? it.size[2] : null; });
+  BP_VTX_PARTS.forEach(function(it){ if (it.builtin) return; it.h = it.size[2]; });
+})();
 
 /* Build Planner: compatibility, part picker and 3D */
 var BP_MOTORS = {
   '0802':   { dia:8,  sh:2,   nom:{kv:19000, c:1, p:1.6, thr:38} },
+  '1102':   { dia:11, sh:2,   nom:{kv:22000, c:1, p:1.6, thr:46} },
   '1103':   { dia:11, sh:3,   nom:{kv:8000, c:2, p:2,   thr:140} },
   '1404':   { dia:14, sh:4,   nom:{kv:4600, c:4, p:3,   thr:420} },
   '1505':   { dia:15, sh:5,   nom:{kv:3600, c:4, p:3,   thr:560} },
@@ -1866,11 +1983,11 @@ function bpSweep(u, shape){ return (BP_SHAPES[shape] || BP_SHAPES.standard).swee
 function bpTwist(rmm, pitch){ return Math.min(0.95, Math.atan(pitch/(2*Math.PI*Math.max(0.1, rmm/25.4)))); }
 
 /* ---------- state ---------- */
-var bp = load('bp2', null);
+var bp = load('bp3', null);
 function bpFind(list, id){ for (var i=0; i<list.length; i++) if (list[i].id===id) return list[i]; return null; }
 function bpCat(k){ for (var i=0; i<BP_CATS.length; i++) if (BP_CATS[i].k===k) return BP_CATS[i]; }
 function bpTemplate(i){ var T = BP_TEMPLATES[i], p = {}; for (var k in T.p) p[k] = T.p[k]; return p; }
-if (!bp || !bp.parts){ bp = { parts:bpTemplate(5), flying:'freestyle', mcol:'black', pcol:'red', tcol:'lime' }; }
+if (!bp || !bp.parts){ bp = { parts:bpTemplate(2), flying:'freestyle', mcol:'black', pcol:'red', tcol:'lime' }; }
 BP_CATS.forEach(function(c){ if (!bpFind(c.list, bp.parts[c.k])) bp.parts[c.k] = c.list[0].id; });
 var bpUI = { mode:'list', cat:null, cand:null, fitOnly:false };
 var bp3 = { started:false, ready:false, spin:true, props:true, labels:false, explode:0, exTarget:0, focus:null };
@@ -1882,7 +1999,7 @@ function bpGet(parts){
   D.cells = D.bat.cells;
   D.stackPat = fc.pat;
   D.board = Math.max(fc.board, D.escX.board || 0);
-  D.vtxInStack = !D.vtx.builtin && D.vtx.mnt==='20' && fc.pat==='20';
+  D.vtxInStack = !D.vtx.builtin && D.vtx.mnt==='20' && fc.pat==='20' && D.vtx.sys==='analog';
   return D;
 }
 
@@ -1891,6 +2008,7 @@ function bpEval(parts){
   var D = bpGet(parts), F = D.frame, Mp = D.motor, Pp = D.prop, M = BP_MOTORS[Mp.st], SH = BP_SHAPES[Pp.shape] || BP_SHAPES.standard;
   var C = [], cells = D.cells;
   function add(level, cats, title, text){ C.push({ level:level, cats:cats, title:title, text:text }); }
+  function nl(cats, what, part){ add('info', cats, what+' not listed', 'The maker of the '+part+' doesn\'t list this, so check it yourself before you buy.'); }
   var styleK = 1, frameG = F.g;
   var motorsG = Mp.g*4, propG = Pp.g*4, fcG = D.fc.g, escG = D.escX.g;
   var elecG = D.cam.g + D.vtx.g + D.rx.g + D.gps.g + D.act.g;
@@ -1899,7 +2017,9 @@ function bpEval(parts){
   var vScale = (Mp.kv*cells)/(M.nom.kv*M.nom.c);
   var thrScale = Math.max(0.2, Math.min(1.8, vScale*vScale)) * Math.max(0.4, Math.min(1.6, Math.pow(Pp.d/M.nom.p, 2))) * (Pp.blades===2 ? 0.85 : Pp.blades===4 ? 1.08 : 1) * SH.thr;
   var thrust = M.nom.thr*thrScale, twr = thrust*4/auw;
-  var estA = Mp.maxA * Math.max(0.3, Math.min(2, Math.pow(thrScale, 1.5))) * SH.amp, peakA = estA*4;
+  /* Full-throttle current: the motor's listed max on its biggest recommended prop, scaled for prop size, cells and blades */
+  var propK = Math.pow(Pp.d/Mp.pr[1], 2.5), cellK = Math.pow(cells/Mp.cells[1], 1.5), bladeK = Pp.blades===2 ? 0.85 : Pp.blades===4 ? 1.1 : 1;
+  var estA = (Mp.maxA || Mp.maxAest) * Math.max(0.3, Math.min(2.5, propK*cellK*bladeK)) * SH.amp, peakA = estA*4;
   var wh = cells*(D.bat.chem==='lipo' ? 3.7 : 3.6)*D.bat.mah/1000, usable = wh*(D.bat.chem==='lipo' ? 0.8 : 0.85);
   var mult = bp.flying==='cruise' ? 1.3 : (F.fly || 2.2);
   var minutes = usable/(auw/(F.eff*SH.eff)*mult)*60;
@@ -1926,15 +2046,18 @@ function bpEval(parts){
     else if (D.esc.pat !== D.fc.pat) add('problem', ['fc','esc'], 'ESC and flight controller don\'t stack', 'The ESC is '+bpPatTxt(D.esc.pat)+' but the flight controller is '+bpPatTxt(D.fc.pat)+'.');
     else add('ok', ['fc','esc'], 'ESC stacks with the flight controller', 'Both are '+bpPatTxt(D.fc.pat)+'.');
   }
-  var boards = [D.fc.h], stackH;
-  if (!D.esc.builtin && !(D.fc.aio && D.fc.aio.esc)) boards.push(D.esc.h);
+  var boards = [D.fc.h || 6], stackH, hGuess = !D.fc.h;
+  if (!D.esc.builtin && !(D.fc.aio && D.fc.aio.esc)){ boards.push(D.esc.h || 6); if (!D.esc.h) hGuess = true; }
   if (D.vtxInStack) boards.push(D.vtx.h);
   stackH = boards.reduce(function(a,b){ return a+b; }, 0) + boards.length*2.5 + 1;
-  if (stackH > F.so) add('problem', ['frame','fc','esc','vtx'], 'Stack is too tall for the frame', 'The stack needs about '+Math.round(stackH)+' mm, but the frame has '+F.so+' mm between plates.');
-  else add('ok', ['frame','fc','esc','vtx'], 'Stack height fits', 'About '+Math.round(stackH)+' mm of the frame\'s '+F.so+' mm.');
+  var lim = F.stackH || F.so, limTxt = F.stackH ? 'a max stack height of '+F.stackH+' mm' : F.so+' mm between plates';
+  if (!lim) add('info', ['frame','fc','esc','vtx'], 'Stack height not listed', 'Your stack is about '+Math.round(stackH)+' mm tall'+(hGuess?' (board height estimated)':'')+'. The frame maker doesn\'t list how much fits.');
+  else if (stackH > lim) add('problem', ['frame','fc','esc','vtx'], 'Stack is too tall for the frame', 'The stack needs about '+Math.round(stackH)+' mm, but the frame has '+limTxt+'.');
+  else add('ok', ['frame','fc','esc','vtx'], 'Stack height fits', 'About '+Math.round(stackH)+' mm'+(hGuess?' (some board heights estimated)':'')+', within '+limTxt+'.');
   if (!D.esc.builtin || (D.fc.aio && D.fc.aio.esc)){
     var amps = D.escX.amps;
-    if (estA > amps) add('problem', ['esc','motor','prop','bat'], 'ESC is too small', 'Each motor can pull about '+Math.round(estA)+' A at full throttle, more than the '+amps+' A ESC.');
+    if (estA > amps*2) add('problem', ['esc','motor','prop','bat'], 'ESC is too small', 'Each motor can pull about '+Math.round(estA)+' A at full throttle, far more than the '+amps+' A ESC.');
+    else if (estA > amps) add('check', ['esc','motor','prop','bat'], 'ESC will be pushed on full throttle', 'Each motor can pull about '+Math.round(estA)+' A in short bursts, above the '+amps+' A rating. Fine for short punches, watch the heat.');
     else if (estA > amps*0.85) add('check', ['esc','motor','prop','bat'], 'ESC has little headroom', 'About '+Math.round(estA)+' A per motor at full throttle, close to '+amps+' A.');
     else add('ok', ['esc','motor','prop','bat'], 'ESC can handle the motors', 'About '+Math.round(estA)+' A per motor at full throttle, within '+amps+' A.');
   }
@@ -1942,31 +2065,40 @@ function bpEval(parts){
   if (cells > Mp.cells[1]) add('problem', ['bat','motor'], 'Too many cells for these motors', Mp.kv+'KV motors are made for '+bpCellsTxt(Mp.cells)+'. On '+cells+'S they can overheat or burn out.');
   else if (cells < Mp.cells[0]) add('check', ['bat','motor'], 'Low voltage for these motors', Mp.kv+'KV motors are made for '+bpCellsTxt(Mp.cells)+'. On '+cells+'S the build will feel weak.');
   else add('ok', ['bat','motor'], 'Battery suits the motors', cells+'S matches '+Mp.kv+'KV.');
-  var escCells = D.escX.cells || [1,8];
-  if (cells < escCells[0] || cells > escCells[1]) add('problem', ['bat','esc','fc'], 'Battery voltage is wrong for the ESC', 'The '+(D.esc.builtin?'AIO':'ESC')+' takes '+bpCellsTxt(escCells)+'. This battery is '+cells+'S.');
+  var escCells = D.escX.cells;
+  if (!escCells) nl(['bat','esc'], 'ESC voltage range', 'ESC');
+  else if (cells < escCells[0] || cells > escCells[1]) add('problem', ['bat','esc','fc'], 'Battery voltage is wrong for the ESC', 'The '+(D.esc.builtin?'AIO':'ESC')+' takes '+bpCellsTxt(escCells)+'. This battery is '+cells+'S.');
   if (!D.esc.builtin && (cells < D.fc.cells[0] || cells > D.fc.cells[1])) add('problem', ['bat','fc'], 'Battery voltage is wrong for the flight controller', 'It takes '+bpCellsTxt(D.fc.cells)+'. This battery is '+cells+'S.');
   if (!D.vtx.builtin && (cells < D.vtx.cells[0] || cells > D.vtx.cells[1])) add('problem', ['bat','vtx'], 'Battery voltage is wrong for the video transmitter', 'It takes '+bpCellsTxt(D.vtx.cells)+'. This battery is '+cells+'S.');
   /* camera and video */
-  if (D.cam.w > Math.max.apply(null, F.camW)) add('problem', ['frame','cam'], 'Camera is too wide for the frame', 'The camera is '+D.cam.w+' mm wide. The frame\'s camera mount is '+F.camW.join(' or ')+' mm.');
-  else if (F.camW.indexOf(D.cam.w)===-1) add('check', ['frame','cam'], 'Camera needs adapter plates', 'A '+D.cam.w+' mm camera in a '+F.camW.join(' or ')+' mm mount needs side adapters.');
+  if (!F.camW) add('info', ['frame','cam'], 'Camera mount size not listed', 'The frame maker doesn\'t list a camera width. This camera is '+D.cam.w+' mm wide'+(D.cam.size?' ('+D.cam.size.join('×')+' mm)':'')+'.');
+  else if (D.cam.w > Math.max.apply(null, F.camW) + 2) add('problem', ['frame','cam'], 'Camera is too wide for the frame', 'The camera is '+D.cam.w+' mm wide. The frame\'s camera mount is '+F.camW.join(' or ')+' mm.');
+  else if (F.camW.indexOf(D.cam.w)===-1) add('check', ['frame','cam'], 'Camera needs adapters', 'A '+D.cam.w+' mm camera in a '+F.camW.join(' or ')+' mm mount needs adapter plates or a printed mount.');
   else add('ok', ['frame','cam'], 'Camera fits the mount', D.cam.w+' mm camera matches the frame.');
-  if (D.cam.w > F.so + 2) add('problem', ['frame','cam'], 'Camera is too tall for the frame', 'The camera is '+D.cam.w+' mm tall, but there\'s only '+F.so+' mm between plates.');
+  if (F.so && D.cam.w > F.so + 2) add('problem', ['frame','cam'], 'Camera is too tall for the frame', 'The camera is '+D.cam.w+' mm tall, but there\'s only '+F.so+' mm between plates.');
   if (D.vtx.builtin && !(D.fc.aio && D.fc.aio.vtx)) add('problem', ['fc','vtx'], 'No video transmitter', 'This flight controller has no built-in VTX. Pick one.');
   if (D.cam.sys !== D.vtx.sys) add('problem', ['cam','vtx'], 'Camera and video transmitter don\'t match', 'A '+bpSysTxt(D.cam.sys)+' camera needs a '+bpSysTxt(D.cam.sys)+' transmitter. This one is '+bpSysTxt(D.vtx.sys)+'.');
   else add('ok', ['cam','vtx'], 'Camera and video transmitter match', 'Both are '+bpSysTxt(D.cam.sys)+'.');
   if (!D.vtx.builtin){
-    if (D.vtx.mnt==='20' && F.stack.indexOf('20')===-1) add('check', ['frame','vtx'], 'No 20×20 spot for the VTX', 'This frame has no 20×20 holes. You\'ll need an adapter or a printed mount.');
-    if (D.vtx.mnt==='rear' && D.vtx.h + 2 > F.so) add('problem', ['frame','vtx'], 'Air unit is too tall for the frame', 'It needs about '+(D.vtx.h+2)+' mm, but the frame has '+F.so+' mm between plates.');
+    var vm = F.vtxMnt || F.stack;
+    if (D.vtx.mnt==='20' && vm.indexOf('20')===-1) add('check', ['frame','vtx'], 'No 20×20 spot for the VTX', 'This frame\'s VTX holes are '+vm.map(bpPatTxt).join(' or ')+'. You\'ll need an adapter or a printed mount.');
+    var vlim = F.vtxMaxH || F.so;
+    if (D.vtx.mnt==='rear' || D.vtx.mnt==='20'){
+      if (vlim && D.vtx.h + 2 > vlim) add('problem', ['frame','vtx'], 'Video transmitter is too tall for the frame', 'It is '+D.vtx.h+' mm tall, but the frame has '+(F.vtxMaxH ? 'room for '+F.vtxMaxH+' mm' : F.so+' mm between plates')+'.');
+      else if (vlim) add('ok', ['frame','vtx'], 'Video transmitter fits', D.vtx.size.join('×')+' mm, within '+vlim+' mm of height.');
+    }
   }
   if (D.rx.builtin && !(D.fc.aio && D.fc.aio.rx)) add('problem', ['fc','rx'], 'No receiver', 'This flight controller has no built-in receiver. Pick one.');
   var uartNeed = (D.rx.builtin ? 0 : 1) + (D.vtx.builtin ? 0 : 1) + (D.gps.none ? 0 : 1);
-  if (uartNeed > D.fc.uarts) add('problem', ['fc','rx','vtx','gps'], 'Not enough UARTs', 'You need '+uartNeed+' UARTs (receiver, video, GPS) but the board has '+D.fc.uarts+'.');
+  if (D.fc.uarts==null){ if (uartNeed) add('info', ['fc','rx','vtx','gps'], 'UART count not listed', 'You need '+uartNeed+' UART'+(uartNeed>1?'s':'')+'. Check the board\'s wiring diagram.'); }
+  else if (uartNeed > D.fc.uarts) add('problem', ['fc','rx','vtx','gps'], 'Not enough UARTs', 'You need '+uartNeed+' UARTs (receiver, video, GPS) but the board has '+D.fc.uarts+'.');
   else if (uartNeed) add('ok', ['fc','rx','vtx','gps'], 'Enough UARTs', uartNeed+' of '+D.fc.uarts+' UARTs used.');
   if (D.rx.band==='2.4 GHz' && F.cls==='Long range') add('check', ['rx','frame'], 'Consider 900 MHz for long range', '2.4 GHz works, but 900 MHz gets through trees and distance better.');
-  if (!D.gps.none && !F.gpsMount) add('check', ['gps','frame'], 'No GPS mount on this frame', 'You\'ll need a printed mount to hold the GPS away from the video antenna.');
+  if (!D.gps.none && F.gpsMount===false) add('check', ['gps','frame'], 'No GPS mount on this frame', 'You\'ll need a printed mount to hold the GPS away from the video antenna.');
   /* battery */
   var bd = D.bat.dims, bm = F.batMax;
-  if (F.bat==='bottom'){
+  if (!bm) add('info', ['bat','frame'], 'Battery space not listed', 'The frame maker doesn\'t list battery space. This pack is '+bd.join('×')+' mm'+(D.bat.est?' (estimated)':'')+'.');
+  else if (F.bat==='bottom'){
     if (bd[0] > bm[0] || bd[1] > bm[1] || bd[2] > bm[2]) add('problem', ['bat','frame'], 'Battery won\'t fit the battery bay', bd.join('×')+' mm pack, bay is '+bm.join('×')+' mm.');
     else add('ok', ['bat','frame'], 'Battery fits the bay', bd.join('×')+' mm pack in a '+bm.join('×')+' mm bay.');
   } else {
@@ -1975,12 +2107,13 @@ function bpEval(parts){
     else if (bd[0] > bm[0]) add('check', ['bat','frame'], 'Battery hangs over the plate', 'The '+bd[0]+' mm pack overhangs the '+bm[0]+' mm top plate a little.');
     else add('ok', ['bat','frame'], 'Battery fits the top plate', bd[0]+'×'+bd[1]+' mm pack on a '+bm[0]+'×'+bm[1]+' mm space.');
   }
-  var burstA = D.bat.maxA*(D.bat.chem==='lipo' ? 2 : 1);
-  if (burstA < peakA*0.35) add('problem', ['bat'], 'Battery can\'t supply enough current', 'Full throttle pulls about '+Math.round(peakA)+' A. This pack is good for about '+burstA+' A in bursts.');
-  else if (burstA < peakA*0.6 && bp.flying==='freestyle') add('check', ['bat'], 'Battery will sag on punch-outs', 'Full throttle pulls about '+Math.round(peakA)+' A. This pack is good for about '+burstA+' A in bursts. Fine for cruising.');
+  var burstA = D.bat.maxA;
+  if (burstA < peakA*0.35) add('problem', ['bat'], 'Battery can\'t supply enough current', 'Full throttle pulls about '+Math.round(peakA)+' A. This pack is rated for about '+burstA+' A.');
+  else if (burstA < peakA*0.6 && bp.flying==='freestyle') add('check', ['bat'], 'Battery will sag on punch-outs', 'Full throttle pulls about '+Math.round(peakA)+' A. This pack is rated for about '+burstA+' A. Fine for cruising.');
   /* action camera */
   if (!D.act.none){
-    if (BP_ACT_RANK[D.act.cls] > BP_ACT_RANK[F.act]) add('problem', ['act','frame'], F.act==='none' ? 'No action camera mount' : 'Action camera is too big for this frame', F.act==='none' ? 'This frame isn\'t made to carry an action camera.' : 'This frame can carry a naked or small action camera, not a full-size one.');
+    if (F.act==null) add('info', ['act','frame'], 'Action camera mount not listed', 'The frame maker doesn\'t list an action camera mount. Most freestyle frames take a printed mount.');
+    else if (BP_ACT_RANK[D.act.cls] > BP_ACT_RANK[F.act]) add('problem', ['act','frame'], F.act==='none' ? 'No action camera mount' : 'Action camera is too big for this frame', F.act==='none' ? 'This frame isn\'t made to carry an action camera.' : 'This frame can carry a naked or small action camera, not a full-size one.');
     else add('ok', ['act','frame'], 'Action camera mounts', 'Sits on a printed mount at the front of the top plate.');
   }
   /* power */
@@ -1988,14 +2121,14 @@ function bpEval(parts){
   else if (twr < 3) add('check', ['motor','prop','bat','act','frame'], 'Gentle flyer', 'About '+twr.toFixed(1)+':1 thrust to weight. Fine for cruising, slow for freestyle.');
   else if (twr > 15) add('check', ['motor','prop','bat'], 'Very punchy', 'About '+twr.toFixed(1)+':1 thrust to weight. Great for racing, touchy to fly smooth.');
   else add('ok', ['motor','prop','bat','act','frame'], 'Good power', 'About '+twr.toFixed(1)+':1 thrust to weight.');
-  var order = { problem:0, check:1, ok:2 };
+  var order = { problem:0, check:1, info:2, ok:3 };
   C.sort(function(a,b){ return order[a.level] - order[b.level]; });
   return { D:D, checks:C, auw:Math.round(auw), dry:Math.round(dry), thrust:thrust, twr:twr, minutes:minutes, estA:estA, peakA:peakA, wh:wh, stackH:stackH, hardware:hardware };
 }
-function bpMountTxt(m){ return m==='whoop' ? 'whoop-motor' : m+'×'+m+' mm'; }
-function bpPatTxt(p){ return p==='26w' ? '26×26 whoop' : p+'×'+p+' mm'; }
-function bpCellsTxt(c){ return c[0]===c[1] ? c[0]+'S' : c[0]+'–'+c[1]+'S'; }
-function bpSysTxt(s){ return s==='hd' ? 'digital HD' : s==='hdlite' ? 'digital HD lite' : 'analog'; }
+function bpMountTxt(m){ return m==='whoop' ? '3-hole whoop' : m+'×'+m+' mm'; }
+function bpPatTxt(p){ return p==='26w' ? '25.5/26 mm whoop' : p+'×'+p+' mm'; }
+function bpCellsTxt(c){ if (!c) return 'Not listed'; return c[0]===c[1] ? c[0]+'S' : c[0]+'–'+c[1]+'S'; }
+function bpSysTxt(s){ return s==='o4' ? 'DJI O4' : s==='o4pro' ? 'DJI O4 Pro' : s==='ws' ? 'Walksnail Avatar' : 'analog'; }
 function bpWorst(checks, cat){
   var w = 'ok', why = null;
   checks.forEach(function(c){
@@ -2009,9 +2142,10 @@ function bpWith(cat, id){
   var p = {}; for (var k in bp.parts) p[k] = bp.parts[k]; p[cat] = id;
   if (cat==='fc'){
     var fc = bpFind(BP_FC_PARTS, id), aio = fc.aio || {};
-    if (aio.esc) p.esc = 'aio'; else if (p.esc==='aio') p.esc = (bpFind(BP_ESC_PARTS, bpPickFit('esc', p)) || {}).id || 'e35';
-    if (aio.rx) p.rx = 'aio'; else if (p.rx==='aio') p.rx = 'rx24';
-    if (aio.vtx) p.vtx = 'aio'; else if (p.vtx==='aio') p.vtx = 'vtxan';
+    if (fc.pair) p.esc = fc.pair;
+    else if (aio.esc) p.esc = 'aio'; else if (p.esc==='aio') p.esc = (bpFind(BP_ESC_PARTS, bpPickFit('esc', p)) || {}).id || 'sbbls35';
+    if (aio.rx) p.rx = 'aio'; else if (p.rx==='aio') p.rx = 'rp1';
+    if (aio.vtx) p.vtx = 'aio'; else if (p.vtx==='aio') p.vtx = 'pro32nano';
   }
   return p;
 }
@@ -2025,36 +2159,41 @@ function bpPickFit(cat, base){
 function bpSpecs(cat, it){
   if (it.builtin) return [['Type','Built into the AIO flight controller']];
   if (it.none) return [['Type','Not included']];
+  var NL = 'Not listed', est = it.est || [];
+  function mm(a){ return a ? a.map(function(x){ return x==null ? '?' : x; }).join(' × ')+' mm' : NL; }
+  function pr(r){ return r[0]===r[1] ? r[0]+'"' : r[0]+'–'+r[1]+'"'; }
+  function g(v, each){ return v==null ? NL : (est.indexOf('g')!==-1 ? '≈' : '')+v+' g'+(each?' each':''); }
   switch (cat){
-    case 'frame': return [['Class',it.cls],['Layout',BP_STYLES[it.style]],['Wheelbase',it.wb+' mm'],['Props',it.pr[0]===it.pr[1]?it.pr[0]+'"':it.pr.join('–')+'"'],['Motor mount',it.mount.map(bpMountTxt).join(', ')],['Stack mounts',it.stack.map(bpPatTxt).join(', ')],['Camera mount',it.camW.join(' or ')+' mm'],['Space between plates',it.so+' mm'],['Battery space',it.batMax[0]+'×'+it.batMax[1]+' mm'+(it.bat==='bottom'?' bay':' top plate')],['Action camera',it.act==='none'?'No':it.act==='small'?'Naked or small':'Up to full size'],['GPS mount',it.gpsMount?'Yes':'No'],['Weight',it.g+' g']];
-    case 'motor': return [['Stator',it.st],['KV',it.kv+'KV'],['Battery',bpCellsTxt(it.cells)],['Mount',bpMountTxt(it.mount)],['Shaft',it.shaft],['Props',it.pr[0]===it.pr[1]?it.pr[0]+'"':it.pr.join('–')+'"'],['Max current',it.maxA+' A'],['Weight',it.g+' g each']];
-    case 'prop': return [['Size',it.d+'"'],['Pitch',it.pitch+'"'],['Blades',it.blades],['Shape',BP_SHAPES[it.shape].label],['Fits shafts',it.fits.join(', ')],['Weight',it.g+' g each']];
-    case 'fc': return [['Mount',bpPatTxt(it.pat)],['Board size',it.board+' mm'],['Height',it.h+' mm'],['Processor',it.mcu],['UARTs',it.uarts],['Power',bpCellsTxt(it.cells)],['Built in',it.aio?[it.aio.esc?it.aio.esc+'A ESC':null,it.aio.rx?'ELRS':null,it.aio.vtx?'analog VTX':null].filter(Boolean).join(', '):'Nothing extra'],['Weight',it.g+' g']];
-    case 'esc': return [['Mount',bpPatTxt(it.pat)],['Current',it.amps+' A per motor'],['Battery',bpCellsTxt(it.cells)],['Board size',it.board+' mm'],['Height',it.h+' mm'],['Weight',it.g+' g']];
-    case 'cam': return [['System',bpSysTxt(it.sys)],['Width',it.w+' mm'],['Weight',it.g+' g']];
-    case 'vtx': return [['System',bpSysTxt(it.sys)],['Mount',it.mnt==='20'?'20×20 mm':it.mnt==='rear'?'Rear of frame':'Anywhere (tape or strap)'],['Power',bpCellsTxt(it.cells)],['Height',it.h+' mm'],['Weight',it.g+' g']];
-    case 'rx': return [['Band',it.band],['Connection','1 UART'],['Weight',it.g+' g']];
-    case 'gps': return [['Size',it.size+'×'+it.size+' mm'],['Compass',it.compass?'Yes':'No'],['Connection','1 UART'],['Weight',it.g+' g']];
-    case 'bat': return [['Type',it.chem==='lipo'?'LiPo':'Li-ion ('+it.cell+' cells)'],['Voltage',it.cells+'S, '+(it.cells*(it.chem==='lipo'?3.7:3.6)).toFixed(1)+' V'],['Capacity',it.mah+' mAh'],['Energy',(it.cells*(it.chem==='lipo'?3.7:3.6)*it.mah/1000).toFixed(1)+' Wh'],['Size',it.dims.join('×')+' mm'],['Max current','about '+it.maxA+' A'],['Connector',it.conn],['Weight',it.g+' g']];
-    case 'act': return [['Size',it.dims.join('×')+' mm'],['Class',it.cls==='full'?'Full size':'Small'],['Weight',it.g+' g']];
+    case 'frame': return [['Class',it.cls],['Layout',BP_STYLES[it.style]],['Wheelbase',it.wb+' mm'],['Props',pr(it.pr)],['Motor mount',it.mount.map(bpMountTxt).join(', ')],['Stack mounts',it.stack.map(bpPatTxt).join(', ')],['VTX mounts',it.vtxMnt?it.vtxMnt.map(bpPatTxt).join(', '):NL],['Camera width',it.camW?it.camW.join(' or ')+' mm':NL],['Height for the stack',it.stackH?it.stackH+' mm max':it.so?it.so+' mm standoffs':NL],['Battery space',it.batMax?it.batMax.join(' × ')+' mm':NL],['Action camera mount',it.act==null?NL:it.act==='none'?'No':it.act==='small'?'Small':'Yes'],['Weight',g(it.g)]];
+    case 'motor': return [['Stator',it.st],['KV',it.kv+'KV'],['Battery',bpCellsTxt(it.cells)],['Mount',bpMountTxt(it.mount)],['Shaft',it.shaft],['Props',(it.prEst?'≈':'')+pr(it.pr)],['Max current',it.maxA!=null?it.maxA+' A':'Not listed (≈'+it.maxAest+' A used)'],['Size',it.size||NL],['Weight',g(it.g,true)]];
+    case 'prop': return [['Size',it.d+'"'],['Pitch',it.pitch+'"'],['Blades',it.blades],['Shape',BP_SHAPES[it.shape].label],['Fits shafts',it.fits.join(', ')],['Weight',g(it.g,true)]];
+    case 'fc': return [['Mount',bpPatTxt(it.pat)],['Size',mm(it.size)],['Processor',it.mcu],['UARTs',it.uarts==null?NL:it.uarts],['Power',bpCellsTxt(it.cells)],['Built in',it.aio?[it.aio.esc?it.aio.esc+'A ESC':null,it.aio.rx?'ELRS receiver':null,it.aio.vtx?'analog VTX':null].filter(Boolean).join(', '):'Nothing extra'],['Sold as',it.stack||'Board only'],['Weight',g(it.g)]];
+    case 'esc': return [['Mount',bpPatTxt(it.pat)],['Current',it.amps+' A per motor'],['Battery',bpCellsTxt(it.cells)],['Size',mm(it.size)],['Weight',g(it.g)]];
+    case 'cam': return [['System',bpSysTxt(it.sys)],['Width class',it.w+' mm'],['Size',mm(it.size)],['Weight',g(it.g)]];
+    case 'vtx': return [['System',bpSysTxt(it.sys)],['Mount',it.mnt==='20'?'20×20 mm holes':it.mnt==='rear'?'Rear of frame':'Anywhere (tape or strap)'],['Power',bpCellsTxt(it.cells)],['Size',mm(it.size)],['Weight',g(it.g)]];
+    case 'rx': return [['Band',it.band],['Connection','1 UART'],['Size',mm(it.size)],['Weight',g(it.g)]];
+    case 'gps': return [['Size',mm(it.size)],['Compass',it.compass?'Yes':'No'],['Connection','1 UART'],['Weight',g(it.g)]];
+    case 'bat': return [['Type',it.chem==='lipo'?'LiPo':'Li-ion ('+it.cell+' cells)'],['Voltage',it.cells+'S, '+(it.cells*(it.chem==='lipo'?3.7:3.6)).toFixed(1)+' V'],['Capacity',it.mah+' mAh'],['Energy',(it.cells*(it.chem==='lipo'?3.7:3.6)*it.mah/1000).toFixed(1)+' Wh'],['Size',(est.indexOf('dims')!==-1?'≈':'')+mm(it.dims)],['Rated current','about '+it.maxA+' A'],['Connector',it.conn],['Weight',g(it.g)]];
+    case 'act': return [['Size','≈'+mm(it.dims)],['Weight','≈'+it.g+' g']];
   }
   return [];
 }
 function bpKey(cat, it){
   if (it.builtin) return 'Part of the AIO';
   if (it.none) return 'Not included';
+  var est = it.est && it.est.indexOf('dims')!==-1 ? '≈' : '';
   switch (cat){
-    case 'frame': return it.wb+' mm · '+BP_STYLES[it.style]+' · '+it.pr[1]+'" props';
+    case 'frame': return it.wb+' mm · '+it.pr[1]+'" props · '+it.mount.map(bpMountTxt).join('/');
     case 'motor': return bpCellsTxt(it.cells)+' · '+it.shaft+' shaft · '+bpMountTxt(it.mount);
-    case 'prop': return it.blades+'-blade · '+BP_SHAPES[it.shape].label+' · '+it.fits.join('/');
-    case 'fc': return bpPatTxt(it.pat)+' · '+it.uarts+' UARTs';
-    case 'esc': return bpPatTxt(it.pat)+' · '+bpCellsTxt(it.cells);
-    case 'cam': return bpSysTxt(it.sys)+' · '+it.w+' mm';
-    case 'vtx': return bpSysTxt(it.sys)+' · '+bpCellsTxt(it.cells);
-    case 'rx': return it.band;
-    case 'gps': return it.compass ? 'With compass' : 'GPS only';
-    case 'bat': return it.dims.join('×')+' mm · '+it.conn;
-    case 'act': return it.dims.join('×')+' mm';
+    case 'prop': return it.blades+'-blade · '+it.pitch+'" pitch · '+it.fits.join('/');
+    case 'fc': return bpPatTxt(it.pat)+(it.size?' · '+it.size[0]+'×'+it.size[1]+' mm':'')+(it.aio?' · AIO':'');
+    case 'esc': return it.amps+' A · '+bpPatTxt(it.pat)+' · '+bpCellsTxt(it.cells);
+    case 'cam': return bpSysTxt(it.sys)+' · '+it.size.join('×')+' mm';
+    case 'vtx': return bpSysTxt(it.sys)+' · '+it.size.join('×')+' mm';
+    case 'rx': return it.band+' · '+it.size.filter(function(x){ return x!=null; }).join('×')+' mm';
+    case 'gps': return it.size.join('×')+' mm';
+    case 'bat': return est+it.dims.join('×')+' mm · '+it.conn;
+    case 'act': return 'Typical size and weight';
   }
   return '';
 }
@@ -2193,8 +2332,8 @@ function bpEscSVG(D){
 
 /* ---------- UI ---------- */
 function bpBadge(level){
-  var b = el('span', 'badge', level==='ok' ? 'Fits' : level==='check' ? 'Check' : 'Won\'t fit');
-  b.style.background = level==='ok' ? '#2a3a1a' : level==='check' ? '#FFB454' : '#FF6B6B'; b.style.color = level==='ok' ? '#B8F13A' : '#14161a';
+  var b = el('span', 'badge', level==='ok' ? 'Fits' : level==='check' ? 'Check' : level==='info' ? 'Info' : 'Won\'t fit');
+  b.style.background = level==='ok' ? '#2a3a1a' : level==='check' ? '#FFB454' : level==='info' ? '#2a303a' : '#FF6B6B'; b.style.color = level==='ok' ? '#B8F13A' : level==='info' ? '#c7cdd6' : '#14161a';
   return b;
 }
 function bpFmtMin(m){ return m < 10 ? m.toFixed(1) : String(Math.round(m)); }
@@ -2207,8 +2346,8 @@ function bpTiles(box, R){
 function bpCheckList(box, checks){
   box.innerHTML = '';
   checks.forEach(function(c){
-    var d = el('div', 'finding '+(c.level==='ok' ? 'info' : c.level)), h = el('div','ftitle');
-    h.appendChild(bpBadge(c.level==='ok' ? 'ok' : c.level)); h.lastChild.textContent = c.level==='ok' ? 'OK' : c.level==='check' ? 'Check' : 'Problem';
+    var d = el('div', 'finding '+(c.level==='ok' || c.level==='info' ? 'info' : c.level)), h = el('div','ftitle');
+    h.appendChild(bpBadge(c.level)); h.lastChild.textContent = c.level==='ok' ? 'OK' : c.level==='check' ? 'Check' : c.level==='info' ? 'Info' : 'Problem';
     h.appendChild(document.createTextNode(' '+c.title)); d.appendChild(h); d.appendChild(el('div','sdetail',c.text)); box.appendChild(d);
   });
 }
@@ -2265,13 +2404,17 @@ function bpRenderPick(box, R){
 }
 function bpRenderDetail(box, R){
   var c = bpCat(bpUI.cat), it = bpFind(c.list, bpUI.cand), p2 = bpWith(c.k, it.id), R2 = bpEval(p2), st = bpWorst(R2.checks, c.k), cur = bp.parts[c.k]===it.id;
-  var back = el('button', 'btn bpback', '← All '+c.label.toLowerCase().replace(/^esc$/,'ESCs').replace(/^gps$/,'GPS units'));
+  var PL = { frame:'frames', motor:'motors', prop:'props', fc:'flight controllers', esc:'ESCs', cam:'FPV cameras', vtx:'video transmitters', rx:'receivers', gps:'GPS units', bat:'batteries', act:'action cameras' };
+  var back = el('button', 'btn bpback', '← All '+PL[c.k]);
   back.addEventListener('click', function(){ bpGo('pick', c.k); }); box.appendChild(back);
   var head = el('div', 'bphead'), th = el('span', 'bpthumb xl'); th.innerHTML = bpThumb(c.k, it); head.appendChild(th);
   var ht = el('div'); ht.appendChild(el('div', 'bprow-cat', c.label)); ht.appendChild(el('h2', 'bph', it.name)); var bl = el('div', 'bpopt-why'); bl.appendChild(bpBadge(st.level)); bl.appendChild(document.createTextNode(st.level==='ok' ? ' Fits your build' : st.level==='check' ? ' Fits, with things to check' : ' Won\'t fit your build as it is')); ht.appendChild(bl); head.appendChild(ht);
   box.appendChild(head);
   box.appendChild(el('p', 'sub', 'Shown in the 3D view above, highlighted in your build.'));
+  if (it.note) box.appendChild(el('p', 'bpnote', it.note));
+  if (it.typical) box.appendChild(el('p', 'bpnote', 'Typical size and weight for this kind of camera, not a specific model.'));
   var sp = el('div', 'kv'); bpSpecs(c.k, it).forEach(function(r){ var row = el('div','kvrow'); row.appendChild(el('span','k',r[0])); row.appendChild(el('span','v2',String(r[1]))); sp.appendChild(row); }); box.appendChild(sp);
+  if (it.src){ var sl = el('p', 'sub'); sl.appendChild(document.createTextNode('Specs from ')); var la = el('a', null, it.src.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]); la.href = it.src; la.target = '_blank'; la.rel = 'noopener'; sl.appendChild(la); sl.appendChild(document.createTextNode('. "Not listed" means the maker doesn\'t publish it.')); box.appendChild(sl); }
   box.appendChild(el('h3', 'bph3', 'With this part'));
   var tl = el('div', 'grid g3'); bpTiles(tl, R2);
   [[R2.auw - R.auw, ' g'], [R2.twr - R.twr, ''], [R2.minutes - R.minutes, ' min']].forEach(function(d, i){ if (Math.abs(d[0]) < 0.05) return; tl.children[i].querySelector('.s').textContent = (d[0] > 0 ? '+' : '−')+(i===0 ? Math.round(Math.abs(d[0])) : Math.abs(d[0]).toFixed(1))+d[1]+' vs now'; });
@@ -2285,7 +2428,7 @@ function bpRenderDetail(box, R){
   row.appendChild(use); row.appendChild(cancel); box.appendChild(row);
 }
 function bpRender(){
-  save('bp2', bp);
+  save('bp3', bp);
   var R = bpEval(bp.parts), D = R.D;
   bpPills('bp-tpl', BP_TEMPLATES.map(function(t, i){ return { v:i, label:t.label }; }), -1, function(i){ bp.parts = bpTemplate(i); bp.flying = BP_TEMPLATES[i].fly; bpGo('list'); });
   bpPills('bp-fly', [{v:'freestyle',label:'Freestyle'},{v:'cruise',label:'Cruising / long range'}], bp.flying, function(v){ bp.flying = v; bpRender(); });
@@ -2429,7 +2572,7 @@ function bpBuild(parts){
       var lip = mesh(new T.TorusGeometry(R+3, 1.4, 8, 48), new T.MeshStandardMaterial({color:0x2a2f36, roughness:0.6}), frame, p[0], t + h - 1, p[1]); lip.rotation.x = Math.PI/2;
     });
   }
-  var soH = F.so, topY = t + soH, topT = Math.max(1.2, t*0.5), plateL = whoop ? bodyL : Math.max(bodyL*0.92, F.batMax[0]*0.85), plateZ = -bodyL*0.04;
+  var soH = F.so || (F.stackH ? F.stackH + 8 : whoop ? 10 : Math.max(15, Math.min(30, wb*0.11))), topY = t + soH, topT = Math.max(1.2, t*0.5), plateL = whoop ? bodyL : Math.max(bodyL*0.92, (F.batMax ? F.batMax[0] : D.bat.dims[0])*0.85), plateZ = -bodyL*0.04;
   var topG = grp('frame', R*1.2 + 40);
   if (!whoop){
     [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ mesh(new T.CylinderGeometry(2, 2, soH, 12), alu, frame, q[0]*(bodyW/2-3), t + soH/2, q[1]*(bodyL/2-4)); });
@@ -2446,8 +2589,8 @@ function bpBuild(parts){
     if (kind==='esc'){ for (var k=0;k<8;k++) mesh(new T.BoxGeometry(size*0.13, 1.2, size*0.11), chip, g, (k%4-1.5)*size*0.2, yy+1.4, -2 + (k<4?-1:1)*size*0.22); }
     else { mesh(new T.BoxGeometry(size*0.3, 1.4, size*0.3), chip, g, 0, yy+1.5, -2); mesh(new T.BoxGeometry(size*0.14, 1.2, size*0.14), chip, g, size*0.25, yy+1.4, -2-size*0.2); }
   }
-  if (!D.esc.builtin){ pcbBoard(escG, (D.esc.board||D.board)+2, y, D.esc.h, 'esc'); y += D.esc.h + 2.5; }
-  pcbBoard(fcG, D.fc.board + 2, y, D.fc.h, 'fc'); var fcY = y; y += D.fc.h + 2.5;
+  if (!D.esc.builtin){ pcbBoard(escG, (D.esc.board||D.board)+2, y, D.esc.h||6, 'esc'); y += (D.esc.h||6) + 2.5; }
+  pcbBoard(fcG, D.fc.board + 2, y, D.fc.h||6, 'fc'); var fcY = y; y += (D.fc.h||6) + 2.5;
   if (!whoop){
     var cap = mesh(new T.CylinderGeometry(4, 4, 13, 16), new T.MeshStandardMaterial({color:0x2b6cb0, roughness:0.5}), escG, -bodyW*0.25, t + 5, -bodyL/2 + 2); cap.rotation.x = Math.PI/2;
     var leadL = Math.max(30, wb*0.16);
@@ -2458,23 +2601,23 @@ function bpBuild(parts){
   /* FPV camera, between the plates at the front */
   var camG = grp('cam', R*0.3 + 25, R*0.3 + 20), cw = D.cam.w, cy = t + Math.max(cw/2 + 1, Math.min(soH/2, cw/2 + 4));
   var camPivot = new T.Group(); camPivot.position.set(0, cy, bodyL/2 - cw*0.4); camG.add(camPivot); camPivot.rotation.x = -(whoop ? 15 : 25)*Math.PI/180;
-  mesh(new T.BoxGeometry(cw, cw, cw*0.95), dark, camPivot);
+  var cs3 = D.cam.size || [cw,cw,cw]; mesh(new T.BoxGeometry(Math.min(cs3[1]||cw, cw+2), Math.min(cs3[0], cw*1.4), Math.min(cs3[2]*0.9, cw*1.3)), dark, camPivot);
   var lens = mesh(new T.CylinderGeometry(cw*0.34, cw*0.38, cw*0.55, 24), new T.MeshStandardMaterial({color:0x0d0f12, roughness:0.3}), camPivot, 0, 0, cw*0.7); lens.rotation.x = Math.PI/2;
   mesh(new T.CircleGeometry(cw*0.26, 24), new T.MeshStandardMaterial({color:0x2a4b8f, metalness:0.9, roughness:0.05}), camPivot, 0, 0, cw*0.98);
-  [-1,1].forEach(function(sx){ mesh(new T.BoxGeometry(2.5, cw*1.2, cw), tpu, camG, sx*(Math.max(cw, F.camW[0])/2 + 1.4), cy, bodyL/2 - cw*0.4); });
+  [-1,1].forEach(function(sx){ mesh(new T.BoxGeometry(2.5, cw*1.2, cw), tpu, camG, sx*(Math.max(cw, F.camW ? F.camW[0] : cw)/2 + 1.4), cy, bodyL/2 - cw*0.4); });
 
   /* video transmitter */
   var vtxG = grp('vtx', R*0.5 + 35);
   if (!D.vtx.builtin){
     var V = D.vtx;
     if (V.sys!=='analog'){
-      var vz = V.mnt==='rear' ? -bodyL/2 + 16 : -bodyL*0.1, vy = V.mnt==='rear' ? t + V.h/2 + 1 : y + V.h/2, vs = V.sys==='hd' ? 26 : 18;
+      var vz = V.mnt==='rear' ? -bodyL/2 + 16 : -bodyL*0.1, vy = V.mnt==='rear' ? t + V.h/2 + 1 : y + V.h/2, vs = Math.max(14, V.size[0]*0.85);
       mesh(new T.BoxGeometry(vs, V.h, vs), new T.MeshStandardMaterial({color:0x3a3f47, metalness:0.6, roughness:0.35}), vtxG, 0, vy, vz);
       for (var f=0; f<5; f++) mesh(new T.BoxGeometry(vs*0.85, 1.5, 1), alu, vtxG, 0, vy + V.h/2 + 0.6, vz - vs*0.3 + f*vs*0.15);
       [-1,1].forEach(function(sx){ var a = mesh(new T.CylinderGeometry(1.4,1.4,32,10), dark, vtxG, sx*(bodyW/2 - 2), topY + 14, -bodyL/2 + 2); a.rotation.z = sx*0.5; a.rotation.x = -0.35; });
     } else {
-      if (D.vtxInStack) mesh(new T.BoxGeometry(22, V.h, 22), pcb, vtxG, 0, y + V.h/2, -2);
-      else mesh(new T.BoxGeometry(14, V.h, 18), pcb, vtxG, 0, t + 3, -bodyL/2 + 10);
+      if (D.vtxInStack) mesh(new T.BoxGeometry(V.size[0], V.h, V.size[1]), pcb, vtxG, 0, y + V.h/2, -2);
+      else mesh(new T.BoxGeometry(V.size[0], Math.max(1.5, V.h), V.size[1]), pcb, vtxG, 0, t + 3, -bodyL/2 + V.size[1]/2 + 4);
       var mast = mesh(new T.CylinderGeometry(1.3,1.3,30,10), dark, vtxG, 0, topY + 12, -bodyL/2 - 2); mast.rotation.x = -0.45;
       var capTip = mesh(new T.CylinderGeometry(5.5,5.5,9,20), new T.MeshStandardMaterial({color:0xd93a3a, roughness:0.4}), vtxG, 0, topY + 26, -bodyL/2 - 9); capTip.rotation.x = -0.45;
     }
@@ -2575,6 +2718,542 @@ function bpCopy(btn){
   document.getElementById('bp-view-side').addEventListener('click', function(){ bp3.rx=0.12; bp3.ry=-Math.PI/2; bp3.zoom=1; bp3.auto=false; });
   document.getElementById('bp-copy').addEventListener('click', function(e){ bpCopy(e.currentTarget); });
   bpRender();
+})();
+
+/* ====================================================================
+   Extra tools: Airflow, Crash Check, Camera View, Wiring Guide, Motor Inside
+   ==================================================================== */
+
+/* ---------- Shared 3D viewer ---------- */
+function fx3d(o){
+  var V = { started:false, ready:false, rx:o.rx==null?0.5:o.rx, ry:o.ry==null?-0.7:o.ry, zoom:1, auto:o.auto!==false, dist:o.dist||400, onFrame:null, onTap:null };
+  V.start = function(){
+    if (V.started) return; V.started = true;
+    var st = o.status ? document.getElementById(o.status) : null;
+    if (st) st.textContent = 'Loading 3D view…';
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').then(function(T){
+      var box = document.getElementById(o.box), r = new T.WebGLRenderer({antialias:true, alpha:true});
+      r.setPixelRatio(Math.min(window.devicePixelRatio||1, 2)); r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.4;
+      box.appendChild(r.domElement);
+      var scene = new T.Scene(), cam = new T.PerspectiveCamera(o.fov||35, 1, 0.5, 50000);
+      scene.add(new T.HemisphereLight(0xe6eeff, 0x3a3025, 1.5)); scene.add(new T.AmbientLight(0xffffff, 0.35));
+      var d1 = new T.DirectionalLight(0xffffff, 2.2); d1.position.set(300,500,400); scene.add(d1);
+      var d2 = new T.DirectionalLight(0xb8f13a, 0.45); d2.position.set(-400,200,-300); scene.add(d2);
+      var root = new T.Group(); scene.add(root);
+      V.T = T; V.r = r; V.scene = scene; V.cam = cam; V.root = root; V.box = box;
+      function size(){ var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; r.setSize(w, h); cam.aspect = w/h; cam.updateProjectionMatrix(); V.w = w; V.h = h; if (V.onResize) V.onResize(w, h); }
+      new ResizeObserver(size).observe(box); size();
+      if (!o.noControls){
+        var pts = {}, pinch = null, down = null, moved = false; r.domElement.style.touchAction = 'none';
+        r.domElement.addEventListener('pointerdown', function(e){ pts[e.pointerId] = {x:e.clientX, y:e.clientY}; down = {x:e.clientX, y:e.clientY}; moved = false; r.domElement.setPointerCapture(e.pointerId); });
+        r.domElement.addEventListener('pointermove', function(e){
+          if (!pts[e.pointerId]) return; var ids = Object.keys(pts);
+          if (down && Math.hypot(e.clientX-down.x, e.clientY-down.y) > 6){ moved = true; V.auto = false; }
+          if (ids.length===1 && moved){ V.ry += (e.clientX-pts[e.pointerId].x)*0.01; V.rx += (e.clientY-pts[e.pointerId].y)*0.01; V.rx = Math.max(-1.5, Math.min(1.5, V.rx)); }
+          pts[e.pointerId] = {x:e.clientX, y:e.clientY};
+          if (ids.length===2){ var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x-b.x, a.y-b.y); if (pinch) V.zoom = Math.max(0.3, Math.min(3, V.zoom*pinch/d)); pinch = d; moved = true; }
+        });
+        r.domElement.addEventListener('pointerup', function(e){
+          var single = Object.keys(pts).length===1; delete pts[e.pointerId]; pinch = null;
+          if (single && !moved && V.onTap){
+            var rect = r.domElement.getBoundingClientRect(), ray = new T.Raycaster();
+            ray.setFromCamera(new T.Vector2(((e.clientX-rect.left)/rect.width)*2-1, -((e.clientY-rect.top)/rect.height)*2+1), cam);
+            V.onTap(ray);
+          }
+        });
+        r.domElement.addEventListener('pointercancel', function(e){ delete pts[e.pointerId]; pinch = null; });
+        r.domElement.addEventListener('wheel', function(e){ e.preventDefault(); V.zoom = Math.max(0.3, Math.min(3, V.zoom*(e.deltaY>0?1.1:0.9))); }, {passive:false});
+      }
+      V.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var last = performance.now();
+      function loop(now){
+        requestAnimationFrame(loop);
+        var dt = Math.min(0.05, (now-last)/1000); last = now;
+        if (document.getElementById(o.view).hidden) return;
+        if (V.auto && !V.reduce && !o.noControls) V.ry += 0.003;
+        if (V.onFrame) V.onFrame(dt, now/1000);
+        if (V.render) V.render();
+        else { root.rotation.set(V.rx, V.ry, 0); cam.position.set(0, 0, V.dist*V.zoom); cam.lookAt(0,0,0); r.render(scene, cam); }
+      }
+      o.init(V); V.ready = true; requestAnimationFrame(loop);
+      if (st) st.textContent = o.hint || 'Drag to spin. Pinch or scroll to zoom.';
+    }).catch(function(){ if (st) st.textContent = 'The 3D view couldn\'t load here. The rest of the tool still works.'; });
+  };
+  return V;
+}
+function fxClear(g){
+  g.traverse(function(o){ if (o.geometry) o.geometry.dispose(); if (o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ if (m.map) m.map.dispose(); m.dispose(); }); } });
+  while (g.children.length) g.remove(g.children[0]);
+}
+function fxLabel(T, text, accent){
+  var c = document.createElement('canvas'); c.width = 512; c.height = 96; var x = c.getContext('2d');
+  x.font = '700 42px Inter, sans-serif'; var w = Math.min(500, x.measureText(text).width + 36);
+  x.fillStyle = 'rgba(13,16,21,0.9)'; x.strokeStyle = accent || '#B8F13A'; x.lineWidth = 3;
+  x.beginPath(); if (x.roundRect) x.roundRect((512-w)/2, 14, w, 64, 14); else x.rect((512-w)/2, 14, w, 64); x.fill(); x.stroke();
+  x.fillStyle = '#EEF1F5'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 47);
+  var s = new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c), depthTest:false, transparent:true})); s.renderOrder = 30;
+  return s;
+}
+function fxMotorPos(style, wb){
+  var h = wb/(2*Math.SQRT2);
+  if (style==='stretch') return [[-h*0.86, h*1.16],[h*0.86, h*1.16],[-h*0.86,-h*1.16],[h*0.86,-h*1.16]];
+  if (style==='deadcat') return [[-h*1.22, h*0.78],[h*1.22, h*0.78],[-h*0.82,-h*1.12],[h*0.82,-h*1.12]];
+  return [[-h, h],[h, h],[-h,-h],[h,-h]];
+}
+/* A simple quad model used by Airflow and Crash Check. Front is +z. Returns parts by zone. */
+function fxQuad(T, g, o){
+  var wb = o.wb, R = o.prop*25.4/2, t = 4, mp = fxMotorPos(o.style, wb), Z = {};
+  function mat(c, extra){ var m = new T.MeshStandardMaterial(Object.assign({color:c, roughness:0.55, metalness:0.2}, extra||{})); return m; }
+  function add(zone, geo, m, x, y, z){ var me = new T.Mesh(geo, m.clone()); me.position.set(x||0, y||0, z||0); me.userData.zone = zone; g.add(me); (Z[zone] = Z[zone] || []).push(me); return me; }
+  var carbon = mat(0x30343b), bodyL = Math.max(70, wb*0.42), bodyW = 46;
+  add('bottom', new T.BoxGeometry(bodyW, t, bodyL), carbon, 0, t/2, 0);
+  mp.forEach(function(p, i){
+    var len = Math.hypot(p[0], p[1]) - 2, ang = Math.atan2(p[0], p[1]);
+    var arm = add('arm', new T.BoxGeometry(Math.max(7, wb*0.045), t, len), carbon, p[0]/2, t/2, p[1]/2); arm.rotation.y = ang;
+    add('motor', new T.CylinderGeometry(wb*0.06, wb*0.06, wb*0.055, 28), mat(0x23272e, {metalness:0.7, roughness:0.3}), p[0], t + wb*0.03, p[1]);
+    if (o.style==='duct'){ var d = add('arm', new T.CylinderGeometry(R+3, R+3, R*0.5, 40, 1, true), mat(0x1d2126, {side:T.DoubleSide}), p[0], t + R*0.22, p[1]); }
+  });
+  var so = Math.max(18, wb*0.11);
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(q){ add('side', new T.CylinderGeometry(2, 2, so, 10), mat(0xb8bec8, {metalness:0.8, roughness:0.3}), q[0]*(bodyW/2-3), t + so/2, q[1]*(bodyL/2-4)); });
+  add('side', new T.BoxGeometry(32, 10, 32), mat(0x14181f), 0, t + 8, -2);
+  add('top', new T.BoxGeometry(bodyW, 2, bodyL*0.9), carbon, 0, t + so + 1, -bodyL*0.04);
+  add('top', new T.BoxGeometry(36, 34, bodyL*0.85), mat(0x272b33), 0, t + so + 19, -bodyL*0.06);
+  add('top', new T.BoxGeometry(37, 14, bodyL*0.5), mat(0xB8F13A, {roughness:0.7}), 0, t + so + 19, -bodyL*0.06);
+  add('front', new T.BoxGeometry(19, 19, 18), mat(0x1a1d22), 0, t + so*0.55, bodyL/2 - 6);
+  var lens = add('front', new T.CylinderGeometry(6.5, 7, 9, 20), mat(0x0d0f12, {roughness:0.3}), 0, t + so*0.55, bodyL/2 + 6); lens.rotation.x = Math.PI/2;
+  var ant = add('rear', new T.CylinderGeometry(1.4, 1.4, 34, 8), mat(0x1a1d22), 0, t + so + 12, -bodyL/2 - 8); ant.rotation.x = -0.6;
+  add('rear', new T.CylinderGeometry(5.5, 5.5, 9, 18), mat(0xd93a3a), 0, t + so + 25, -bodyL/2 - 18).rotation.x = -0.6;
+  add('rear', new T.BoxGeometry(26, 10, 22), mat(0x3a3f47, {metalness:0.5}), 0, t + 6, -bodyL/2 + 14);
+  return { Z:Z, mp:mp, R:R, top: t + so + 36, hubY: t + wb*0.06 };
+}
+
+/* ====================================================================
+   2. Crash Check
+   ==================================================================== */
+var CR = { zone:null, speed:'medium', surface:'grass', done:{} };
+var CR_ZONES = {
+  prop:   'Props',
+  motor:  'Motor',
+  arm:    'Arm',
+  front:  'Front / camera',
+  top:    'Top / battery',
+  bottom: 'Bottom plate',
+  rear:   'Back / antennas',
+  side:   'Stack / body'
+};
+var CR_ITEMS = {
+  prop: [
+    ['Chipped, cracked or bent blades', 'Look along each blade edge. Replace any prop with a nick or bend. Never fly a damaged prop.', 3],
+    ['Bent motor shaft', 'Spin the motor slowly by hand and watch the prop tip. A wobble means a bent shaft.', 2],
+    ['Loose prop nut', 'Check it is tight. A loose prop can fly off at full throttle.', 2],
+    ['Bell rubbing the stator', 'Spin by hand and feel for scraping or a gritty spot.', 1]
+  ],
+  motor: [
+    ['Bent shaft', 'Spin it with a prop on and watch for wobble. Bent shafts cause shaking and hot motors.', 3],
+    ['Dirt or grass in the magnets', 'Look between the bell and stator. Blow it out or pick it out carefully.', 2],
+    ['Gritty or noisy bearings', 'Spin by hand. It should feel smooth and coast freely.', 2],
+    ['Bell loose on the shaft', 'Wiggle the bell up and down. Play means a loose clip or set screw.', 1],
+    ['Damaged windings', 'Look for scraped copper. A motor that gets very hot or smells burnt needs replacing.', 1],
+    ['Motor wires pulled or cut', 'Follow each wire to the ESC. Check the insulation where it rubs the arm.', 1]
+  ],
+  arm: [
+    ['Cracked arm', 'Bend the arm gently and listen for crunching. Look for split layers along the edges and around screw holes.', 3],
+    ['Loose arm screws', 'Check the screws holding the arms between the plates.', 2],
+    ['Motor screws loose', 'Tighten them. Make sure they aren\'t long enough to touch the windings.', 2],
+    ['Cut motor wires', 'Check where the wires run along the arm.', 1]
+  ],
+  front: [
+    ['Camera angle moved', 'Check the camera tilt against your usual setting.', 3],
+    ['Lens cracked or knocked out of focus', 'Look at the glass and check the picture in your goggles.', 2],
+    ['Camera mount or side plates', 'Look for torn TPU or bent plates.', 2],
+    ['Camera cable unplugged', 'Check the plug, or the coax cable on digital systems.', 1],
+    ['Front standoffs bent', 'Look along the standoffs. Replace bent ones.', 1]
+  ],
+  top: [
+    ['Dented or puffed battery', 'Don\'t charge a dented or swollen LiPo. Put it somewhere fireproof, watch it, then discharge and recycle it.', 3],
+    ['Battery lead or XT60 pulled', 'Check the solder joints on the pads and the plug.', 2],
+    ['Cracked top plate', 'Look around the screw holes and the battery strap slots.', 1],
+    ['Battery strap cut', 'A worn strap can let the battery fly off.', 1],
+    ['Action camera mount', 'Check the TPU mount and screws.', 1]
+  ],
+  bottom: [
+    ['Cracked bottom plate', 'Look for cracks around the arm screws and edges.', 2],
+    ['Something hit the ESC', 'Look under the stack for scraped or missing small parts.', 2],
+    ['Battery pad or strap slots', 'Check for wear.', 1],
+    ['Receiver antenna', 'Make sure it\'s still in its tube and not cut.', 1]
+  ],
+  rear: [
+    ['Video antenna bent or broken', 'Replace it. Never power the VTX without an antenna, it can burn out.', 3],
+    ['Antenna cable popped off', 'Check the small U.FL plug on the VTX. Press it back on firmly.', 2],
+    ['Receiver antennas', 'Check they are still in their tubes and not cut.', 2],
+    ['VTX or air unit hit', 'Look for cracks in the case or heatsink.', 1],
+    ['GPS mount', 'Check the GPS is still attached and its wires are fine.', 1]
+  ],
+  side: [
+    ['Capacitor knocked off', 'Check the big capacitor at the battery pads. Without it, voltage spikes can kill the ESC.', 3],
+    ['Stack shifted or grommets torn', 'Check the boards sit level and nothing touches the frame.', 2],
+    ['Small parts knocked off the boards', 'Look closely at both boards for missing or scraped parts.', 2],
+    ['Pinched wires', 'Look where wires pass between plates and standoffs.', 1],
+    ['Burnt smell from the ESC', 'If you smell burning, don\'t plug in again until you find the cause.', 1]
+  ]
+};
+var CR_ALWAYS = [
+  ['Spin every motor by hand', 'All four should feel the same and spin freely.'],
+  ['Plug in with a smoke stopper', 'Use a smoke stopper or fuse for the first power-up after a hard crash.'],
+  ['Test motors with props off', 'In Betaflight\'s Motors tab, spin each motor slowly and listen.'],
+  ['Hover test', 'Hover low and close for 10 seconds. Land if it shakes, drifts or a motor gets hot.']
+];
+var crV = fx3d({ box:'cr-3d', view:'view-cr', status:'cr-status', ry:-0.6, rx:0.45, init:crInit, hint:'Tap the part of the quad that hit, or pick it below.' });
+function crInit(V){ V.craft = new V.T.Group(); V.root.add(V.craft); var Q = fxQuad(V.T, V.craft, { wb:225, prop:5, style:'x' }); V.Z = Q.Z; V.craft.position.y = -40; V.dist = 650;
+  var pm = new V.T.MeshStandardMaterial({color:0xd93a3a, roughness:0.4, side:V.T.DoubleSide});
+  Q.mp.forEach(function(p, i){ var pg = new V.T.Group(); pg.position.set(p[0], Q.hubY, p[1]); V.craft.add(pg);
+    if (typeof bpBladeGeo==='function'){ var geo = bpBladeGeo(V.T, Q.R, 4, 4, 'standard', [-1,1,1,-1][i]); for (var b=0; b<3; b++){ var bl = new V.T.Mesh(geo, pm); bl.rotation.y = b*Math.PI*2/3; bl.userData.zone = 'prop'; pg.add(bl); (V.Z.prop = V.Z.prop || []).push(bl); } } });
+  V.onTap = function(ray){ var hit = ray.intersectObjects(V.craft.children, true); for (var i=0; i<hit.length; i++){ var o = hit[i].object; while (o && !o.userData.zone) o = o.parent; if (o){ CR.zone = o.userData.zone; CR.done = {}; crRender(); return; } } };
+  crPaint();
+}
+function crPaint(){
+  var V = crV; if (!V.ready && !V.Z) return;
+  Object.keys(V.Z).forEach(function(z){ V.Z[z].forEach(function(m){
+    if (!m.userData.c0) m.userData.c0 = m.material.color.getHex();
+    var on = CR.zone===z;
+    m.material.emissive = new V.T.Color(on ? 0x6a8f12 : 0x000000);
+    m.material.color.setHex(on ? 0xB8F13A : (CR.zone ? 0x3a3f47 : m.userData.c0));
+  }); });
+}
+function crRender(){
+  bpPills('cr-zones', Object.keys(CR_ZONES).map(function(k){ return {v:k, label:CR_ZONES[k]}; }), CR.zone, function(v){ CR.zone = v; CR.done = {}; crRender(); });
+  bpPills('cr-speed', [{v:'slow',label:'Slow tumble'},{v:'medium',label:'Medium'},{v:'fast',label:'Full speed'}], CR.speed, function(v){ CR.speed = v; crRender(); });
+  bpPills('cr-surface', [{v:'grass',label:'Grass / dirt'},{v:'hard',label:'Concrete / rock'},{v:'tree',label:'Tree / branches'},{v:'water',label:'Water'}], CR.surface, function(v){ CR.surface = v; crRender(); });
+  var out = document.getElementById('cr-out'); out.innerHTML = '';
+  if (CR.surface==='water'){
+    var w = el('div', 'finding problem'); var h = el('div','ftitle'); var b = el('span','badge','First'); h.appendChild(b); h.appendChild(document.createTextNode(' Water: unplug the battery now')); w.appendChild(h);
+    w.appendChild(el('div','sdetail','Don\'t plug it back in to check. Remove the battery, shake out the water, and let everything dry for at least a day somewhere warm. Salt or dirty water: rinse the boards with 99% isopropyl alcohol first. A wet LiPo can be dangerous, so put it somewhere fireproof and recycle it if it puffs.'));
+    out.appendChild(w);
+  }
+  if (!CR.zone){ out.appendChild(el('p', 'sub', 'Tap where the quad hit to get a checklist.')); if (crV.ready) crPaint(); return; }
+  var boost = CR.speed==='fast' ? 1 : CR.speed==='slow' ? -1 : 0, items = CR_ITEMS[CR.zone].map(function(x){ var lv = x[2] + boost;
+    if (CR.surface==='hard' && /Cracked|Bent|bent|shaft/.test(x[0])) lv += 1;
+    if (CR.surface==='tree' && /prop|Prop|antenna|Antenna|Arm|arm/.test(x[0])) lv += 1;
+    if (CR.surface==='grass' && /Dirt|grass/.test(x[0])) lv += 1;
+    return { t:x[0], d:x[1], lv:Math.max(1, Math.min(3, lv)) }; });
+  items.sort(function(a,b){ return b.lv - a.lv; });
+  out.appendChild(el('h3', 'bph3', 'Check these first: '+CR_ZONES[CR.zone].toLowerCase()));
+  items.concat(CR_ALWAYS.map(function(x){ return {t:x[0], d:x[1], lv:0}; })).forEach(function(it, i){
+    if (it.lv===0 && (i===0 || items.length===i)) out.appendChild(el('h3', 'bph3', 'Then, after every hard crash'));
+    var key = CR.zone+'|'+it.t, row = el('label', 'crrow'+(CR.done[key]?' done':'')), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!CR.done[key];
+    cb.addEventListener('change', function(){ CR.done[key] = cb.checked; row.className = 'crrow'+(cb.checked?' done':''); });
+    row.appendChild(cb);
+    var tx = el('span', 'crtx'), hd = el('span', 'crt');
+    if (it.lv){ var bd = el('span', 'badge', it.lv===3 ? 'Likely' : it.lv===2 ? 'Check' : 'Maybe'); bd.style.background = it.lv===3 ? '#FF9F43' : it.lv===2 ? '#B8F13A' : '#2a303a'; bd.style.color = it.lv===1 ? '#c7cdd6' : '#14161a'; hd.appendChild(bd); hd.appendChild(document.createTextNode(' ')); }
+    hd.appendChild(document.createTextNode(it.t)); tx.appendChild(hd); tx.appendChild(el('span', 'crd', it.d)); row.appendChild(tx); out.appendChild(row);
+  });
+  if (crV.ready) crPaint();
+}
+crRender();
+
+/* ====================================================================
+   Wiring Guide
+   ==================================================================== */
+var WG = load('wg2', { board:'stack', cells:'6', rx:'elrs', video:'analog', gps:'none', buzzer:true, led:false });
+var wgStep = 0, wgTimer = null;
+var WG_RX = { elrs:'ExpressLRS (CRSF)', tbs:'TBS Crossfire / Tracer (CRSF)', sbus:'FrSky (SBUS)' };
+var WG_VIDEO = { analog:'Analog camera + VTX', o4:'DJI O4 Air Unit', o4pro:'DJI O4 Pro', ws:'Walksnail Avatar' };
+var WC = { pwr:'#ff4d4d', gnd:'#9aa3af', tx:'#ffd23f', rx:'#4aa8ff', vid:'#ffb454', mot:'#b18cff', i2c:'#3fd9b0', led:'#3fd9b0', bat:'#ff4d4d', batn:'#5b6270' };
+/* pad positions on the 400 × 650 diagram */
+var WGP = {
+  fc: { g5:[140,150], gG:[152,150], T4:[164,150], R4:[176,150], r5:[224,150], rG:[236,150], R2:[248,150], T2:[260,150],
+        c5:[130,186], cG:[130,200], CAM:[130,214], SDA:[130,244], SCL:[130,258],
+        vP:[270,186], vG:[270,200], V3:[270,214], V4:[270,228], BZp:[142,320], BZn:[166,320], l5:[226,320], lG:[240,320], LED:[254,320], esc:[200,320] },
+  gps: { VCC:[18,95], GND:[39,95], TX:[60,95], RX:[80,95], SDA:[100,95], SCL:[121,95] },
+  rx: [[292,95],[316,95],[340,95],[364,95]],
+  cam: { '5V':[105,186], GND:[105,200], VID:[105,214] },
+  vtx: [[295,186],[295,200],[295,214],[295,228]],
+  bz: { '+':[90,300], '−':[90,314] },
+  led: { '5V':[310,300], GND:[310,312], DIN:[310,324] },
+  esc: [200,380],
+  mpad: { 4:[[110,402],[110,414],[110,426]], 3:[[110,494],[110,506],[110,518]], 2:[[290,402],[290,414],[290,426]], 1:[[290,494],[290,506],[290,518]] },
+  motor: { 4:[42,414], 3:[42,506], 2:[358,414], 1:[358,506] },
+  bat: { p:[176,540], n:[224,540] },
+  xt: { p:[182,592], n:[218,592] }
+};
+function wgNames(){
+  var dig = WG.video!=='analog';
+  return {
+    rx: WG.rx==='sbus' ? ['5V','GND','SBUS','S.P'] : WG.rx==='tbs' ? ['5V','GND','CH1','CH2'] : ['5V','GND','TX','RX'],
+    fcRx: WG.rx==='sbus' ? ['5V','G','SBUS','T3'] : ['5V','G','R2','T2'],
+    vtx: dig ? ['VIN','GND','TX','RX'] : ['VIN','GND','VID','SA'],
+    fcV: dig ? [WG.video==='o4' ? '9V' : 'VBAT','G','R1','T1'] : ['VBAT','G','VTX','T1']
+  };
+}
+function wgW(a, b, c, w, from, to, d){ return { a:a, b:b, c:c, w:w||2, from:from, to:to, d:d }; }
+function wgSteps(){
+  var aio = WG.board==='aio', N = wgNames(), P = WGP, S = [], F = P.fc, six = WG.cells==='6';
+  var bp = aio ? 'AIO BAT+' : 'ESC BAT+', bn = aio ? 'AIO BAT−' : 'ESC BAT−';
+  S.push({ t:'Battery lead and capacitor', cap:true,
+    d:'Solder the XT60 lead to the big battery pads: red to BAT+, black to BAT−. Then solder a low-ESR capacitor across the same pads. Its stripe marks the − leg. Keep the legs short. For '+WG.cells+'S use a '+(six ? '35 V' : '25 V or 35 V')+' cap, around 1000 µF.',
+    w:[ wgW(P.xt.p, P.bat.p, WC.bat, 3.2, 'XT60 + (red wire)', bp), wgW(P.xt.n, P.bat.n, WC.batn, 3.2, 'XT60 − (black wire)', bn),
+        wgW(null, null, null, 0, 'Capacitor + (long leg)', bp), wgW(null, null, null, 0, 'Capacitor − (stripe side)', bn) ] });
+  var mw = [];
+  [4,2,3,1].forEach(function(m){ var c = P.motor[m], left = c[0] < 200; P.mpad[m].forEach(function(p, k){ mw.push(wgW([c[0] + (left ? 15 : -15), c[1] - 10 + k*10], p, WC.mot, 1.6, k===0 ? 'Motor '+m+' wires (3)' : null, k===0 ? (aio ? 'AIO' : 'ESC')+' M'+m+' pads, any order' : null)); }); });
+  S.push({ t:'Motor wires', d:'Each motor has three wires. Solder them to the three pads in that motor\'s corner, in any order. If a motor spins the wrong way, flip it in the ESC app (Bluejay, BLHeli or AM32) instead of swapping wires. Betaflight order: M1 rear right, M2 front right, M3 rear left, M4 front left.', w:mw });
+  if (!aio) S.push({ t:'ESC to flight controller', d:'Plug the 8-pin cable between the ESC and the flight controller. It carries battery voltage, ground, current sensor, telemetry and the four motor signals. Check the pin order matches on both boards. Mixing brands sometimes needs a re-pinned cable.', w:[ wgW(P.esc, F.esc, '#c7cdd6', 5, 'ESC 8-pin plug', 'FC ESC port (VBAT, GND, CUR, TLM, M1–M4)') ] });
+  var rxName = WG.rx==='sbus' ? 'FrSky receiver' : WG.rx==='tbs' ? 'Crossfire / Tracer RX' : 'ELRS receiver';
+  var rxW = [ wgW(P.rx[0], F.r5, WC.pwr, 2, rxName+' 5V', 'FC 5V'), wgW(P.rx[1], F.rG, WC.gnd, 2, rxName+' GND', 'FC G') ];
+  if (WG.rx==='sbus'){ rxW.push(wgW(P.rx[2], F.R2, WC.tx, 2, 'Receiver SBUS', 'FC SBUS pad (UART2 RX)')); rxW.push(wgW(P.rx[3], F.T2, WC.rx, 2, 'Receiver S.Port (telemetry)', 'FC T3 (UART3 TX)')); }
+  else if (WG.rx==='tbs'){ rxW.push(wgW(P.rx[2], F.R2, WC.tx, 2, 'RX CH1 (set to CRSF TX)', 'FC R2 (UART2 RX)')); rxW.push(wgW(P.rx[3], F.T2, WC.rx, 2, 'RX CH2 (set to CRSF RX)', 'FC T2 (UART2 TX)')); }
+  else { rxW.push(wgW(P.rx[2], F.R2, WC.tx, 2, 'Receiver TX', 'FC R2 (UART2 RX)')); rxW.push(wgW(P.rx[3], F.T2, WC.rx, 2, 'Receiver RX', 'FC T2 (UART2 TX)')); }
+  var rxText = WG.rx==='sbus' ? 'FrSky receivers send SBUS on one wire to the SBUS pad, which Betaflight inverts for you. The S.Port wire is optional and gives telemetry on a TX pad. Your radio needs a FrSky module.'
+    : WG.rx==='tbs' ? 'Crossfire and Tracer nano receivers use their CH1 and CH2 pins for CRSF. In TBS Agent, set CH1 to CRSF TX and CH2 to CRSF RX (the default on most). TX and RX cross over to the FC. Your radio needs a TBS Crossfire or Tracer module.'
+    : 'ExpressLRS receivers speak CRSF over two wires that cross over: the receiver\'s TX goes to the FC\'s RX pad, and its RX goes to the TX pad. Power from 5V only. Your radio needs an ELRS module on the same band (2.4 GHz or 900 MHz).';
+  S.push({ t:'Receiver: '+WG_RX[WG.rx], d:rxText, w:rxW });
+  if (WG.video==='analog'){
+    S.push({ t:'FPV camera', d:'Camera 5V and ground to the CAM group, and the yellow video wire to the CAM pad. The flight controller adds the on-screen display and sends video on to the VTX.', w:[ wgW(P.cam['5V'], F.c5, WC.pwr, 2, 'Camera 5V', 'FC 5V'), wgW(P.cam.GND, F.cG, WC.gnd, 2, 'Camera GND', 'FC G'), wgW(P.cam.VID, F.CAM, WC.vid, 2, 'Camera video', 'FC CAM (video in)') ] });
+    S.push({ t:'Video transmitter', d:'Power the VTX from VBAT if it is rated for '+WG.cells+'S, otherwise use a 9V or 5V pad that matches it. Video comes from the FC\'s VTX pad. SmartAudio or Tramp goes on a TX pad, here T1, so you can change channel and power from the OSD. Never power a VTX without its antenna.', w:[ wgW(P.vtx[0], F.vP, WC.pwr, 2.2, 'VTX VIN', 'FC VBAT'), wgW(P.vtx[1], F.vG, WC.gnd, 2.2, 'VTX GND', 'FC G'), wgW(P.vtx[2], F.V3, WC.vid, 2, 'VTX video in', 'FC VTX (video out)'), wgW(P.vtx[3], F.V4, WC.tx, 2, 'VTX SmartAudio / Tramp', 'FC T1 (UART1 TX)') ] });
+  } else {
+    var vn = WG_VIDEO[WG.video], volt = WG.video==='o4' ? 'The O4 Air Unit takes 3.7–13.2 V, so on '+WG.cells+'S it must run from a 9V pad, never straight from the battery.' : WG.video==='o4pro' ? 'The O4 Pro takes 7.4–26.4 V, so it can run from VBAT on '+WG.cells+'S.' : 'The Walksnail V2 VTX takes 6–25.2 V, so it can run from VBAT on '+WG.cells+'S.';
+    S.push({ t:'Digital air unit', d:'Use the plug-in cable to the FC\'s HD port if it has one, or solder four wires: power, ground, and two crossed signal wires to UART1 for the on-screen display. '+volt+' Never power it without its antenna.', w:[ wgW(P.vtx[0], F.vP, WC.pwr, 2.2, vn+' VIN', 'FC '+(WG.video==='o4' ? '9V' : 'VBAT')), wgW(P.vtx[1], F.vG, WC.gnd, 2.2, vn+' GND', 'FC G'), wgW(P.vtx[2], F.V3, WC.tx, 2, vn+' TX', 'FC R1 (UART1 RX)'), wgW(P.vtx[3], F.V4, WC.rx, 2, vn+' RX', 'FC T1 (UART1 TX)') ] });
+    S.push({ t:'Camera to air unit', d:'The digital camera plugs into the air unit with its own cable, not into the flight controller. Seat it firmly, keep it away from props, and only plug or unplug it with the power off.', w:[ wgW([58,236], [342,252], WC.vid, 2.6, 'Camera cable', vn+' camera port', 'M 58 236 C 58 360, 342 360, 342 252') ] });
+  }
+  if (WG.gps!=='none'){
+    var gw = [ wgW(P.gps.VCC, F.g5, WC.pwr, 2, 'GPS VCC', 'FC 5V'), wgW(P.gps.GND, F.gG, WC.gnd, 2, 'GPS GND', 'FC G'), wgW(P.gps.TX, F.R4, WC.tx, 2, 'GPS TX', 'FC R4 (UART4 RX)'), wgW(P.gps.RX, F.T4, WC.rx, 2, 'GPS RX', 'FC T4 (UART4 TX)') ];
+    if (WG.gps==='compass'){ gw.push(wgW(P.gps.SDA, F.SDA, WC.i2c, 1.8, 'GPS SDA (compass)', 'FC SDA', 'M 100 95 C 100 150, 118 244, 130 244')); gw.push(wgW(P.gps.SCL, F.SCL, WC.i2c, 1.8, 'GPS SCL (compass)', 'FC SCL', 'M 121 95 C 121 160, 124 258, 130 258')); }
+    S.push({ t:'GPS'+(WG.gps==='compass' ? ' with compass' : ''), d:'Power and ground, then cross the signal wires: GPS TX to the FC\'s RX pad, GPS RX to its TX pad.'+(WG.gps==='compass' ? ' The compass uses SDA to SDA and SCL to SCL, which do not cross.' : '')+' Mount the GPS facing the sky, away from the video antenna.', w:gw });
+  }
+  if (WG.buzzer) S.push({ t:'Buzzer', d:'Buzzer + to BZ+ and − to BZ−. It helps you find a downed quad and beeps for low battery.', w:[ wgW(P.bz['+'], F.BZp, WC.pwr, 2, 'Buzzer +', 'FC BZ+'), wgW(P.bz['−'], F.BZn, WC.gnd, 2, 'Buzzer −', 'FC BZ−') ] });
+  if (WG.led) S.push({ t:'LED strip', d:'5V, ground and the data input (DIN) to the LED pad. The arrow on the strip points away from the flight controller.', w:[ wgW(P.led['5V'], F.l5, WC.pwr, 2, 'LED 5V', 'FC 5V'), wgW(P.led.GND, F.lG, WC.gnd, 2, 'LED GND', 'FC G'), wgW(P.led.DIN, F.LED, WC.led, 2, 'LED DIN', 'FC LED') ] });
+  S.push({ t:'First power-up', d:'Check every joint with a magnifier for bridges and stray strands. Props off. Plug in through a smoke stopper or fuse the first time. If anything smokes or gets hot, unplug right away.', w:[] });
+  S.push({ t:'Set up Betaflight', d:'Connect over USB and set the ports shown in the Betaflight ports list. Choose the receiver protocol, check motor order and direction with props off, and set up failsafe before the first flight.', w:[] });
+  return S;
+}
+function wgSvg(S, upto){
+  var aio = WG.board==='aio', dig = WG.video!=='analog', N = wgNames(), P = WGP, F = P.fc, o = '';
+  function txt(x, y, t, s, f, a, w){ return '<text x="'+x+'" y="'+y+'" font-size="'+(s||10)+'" font-weight="'+(w||600)+'" fill="'+(f||'#c7cdd6')+'" text-anchor="'+(a||'middle')+'" font-family="Inter, sans-serif">'+t+'</text>'; }
+  function pad(p, label, side, big){ var w = big ? 16 : 10, h = big ? 10 : 8, s = '<rect x="'+(p[0]-w/2)+'" y="'+(p[1]-h/2)+'" width="'+w+'" height="'+h+'" rx="2" fill="#d4a93c"/>';
+    if (side==='below') s += txt(p[0], p[1]+14, label, 8.5, '#e6c55a');
+    else if (side==='above') s += txt(p[0], p[1]-8, label, 8.5, '#e6c55a');
+    else if (side==='left') s += txt(p[0]-9, p[1]+3, label, 8.5, '#e6c55a', 'end');
+    else s += txt(p[0]+9, p[1]+3, label, 8.5, '#e6c55a', 'start');
+    return s; }
+  function box(x1, y1, x2, y2, title, sub, off){ return '<rect x="'+x1+'" y="'+y1+'" width="'+(x2-x1)+'" height="'+(y2-y1)+'" rx="9" fill="'+(off ? '#101318' : '#1b2029')+'" stroke="'+(off ? '#2a303a' : '#4a525e')+'"/>'+txt((x1+x2)/2, y1+16, title, 11.5, off ? '#5b6270' : '#EEF1F5', 'middle', 700)+(sub ? txt((x1+x2)/2, y1+29, sub, 9, '#9AA3AF') : ''); }
+  /* boards */
+  if (aio){ o += '<rect x="110" y="150" width="180" height="390" rx="12" fill="#131820" stroke="#B8F13A" stroke-width="1.6"/>' + txt(200, 236, 'AIO board', 14, '#EEF1F5', 'middle', 700) + txt(200, 252, 'FC + ESC on one board', 9.5, '#9AA3AF') + '<line x1="118" y1="350" x2="282" y2="350" stroke="#2a303a" stroke-dasharray="4 4"/>' + txt(200, 452, 'ESC section', 10, '#9AA3AF'); }
+  else {
+    o += '<rect x="130" y="150" width="140" height="170" rx="10" fill="#131820" stroke="#B8F13A" stroke-width="1.6"/>' + txt(200, 232, 'Flight', 13, '#EEF1F5', 'middle', 700) + txt(200, 247, 'controller', 13, '#EEF1F5', 'middle', 700);
+    o += '<rect x="110" y="380" width="180" height="160" rx="10" fill="#151a21" stroke="#4a525e" stroke-width="1.4"/>' + txt(200, 440, '4-in-1 ESC', 13, '#EEF1F5', 'middle', 700) + txt(200, 455, 'motors + battery', 9.5, '#9AA3AF');
+    o += '<rect x="178" y="376" width="44" height="9" rx="2" fill="#e8e3d0"/>' + txt(200, 397, '8-pin to FC', 8.5, '#c7cdd6');
+    o += '<rect x="178" y="315" width="44" height="9" rx="2" fill="#e8e3d0"/>' + txt(200, 310, 'ESC port', 8.5, '#c7cdd6');
+  }
+  /* FC pads */
+  [['g5','5V'],['gG','G'],['T4','T4'],['R4','R4']].forEach(function(x){ o += pad(F[x[0]], x[1], 'below'); });
+  ['r5','rG','R2','T2'].forEach(function(k, i){ o += pad(F[k], N.fcRx[i], 'below'); });
+  [['c5','5V'],['cG','G'],['CAM','CAM']].forEach(function(x){ o += pad(F[x[0]], x[1], 'right'); });
+  if (WG.gps==='compass'){ o += pad(F.SDA, 'SDA', 'right') + pad(F.SCL, 'SCL', 'right'); }
+  ['vP','vG','V3','V4'].forEach(function(k, i){ o += pad(F[k], N.fcV[i], 'left'); });
+  o += pad(F.BZp, 'BZ+', 'above') + pad(F.BZn, 'BZ−', 'above');
+  o += pad(F.l5, '5V', 'above') + pad(F.lG, 'G', 'above') + pad(F.LED, 'LED', 'above');
+  /* ESC pads */
+  [4,2,3,1].forEach(function(m){ var left = P.mpad[m][0][0] < 200; P.mpad[m].forEach(function(p, k){ o += pad(p, k===1 ? 'M'+m : '', left ? 'right' : 'left'); }); });
+  o += pad(P.bat.p, 'BAT+', 'above', true) + pad(P.bat.n, 'BAT−', 'above', true);
+  /* peripherals */
+  var gOff = WG.gps==='none';
+  o += box(4, 22, 134, 95, 'GPS', gOff ? 'not used' : WG.gps==='compass' ? 'with compass' : 'M10', gOff);
+  if (!gOff) [['VCC'],['GND'],['TX'],['RX']].concat(WG.gps==='compass' ? [['SDA'],['SCL']] : []).forEach(function(x){ o += pad(P.gps[x[0]], x[0], 'above'); });
+  o += box(270, 22, 392, 95, 'Receiver', WG.rx==='sbus' ? 'FrSky SBUS' : WG.rx==='tbs' ? 'Crossfire / Tracer' : 'ELRS');
+  P.rx.forEach(function(p, i){ o += pad(p, N.rx[i], 'above'); });
+  o += box(10, 168, 105, 250, 'Camera', dig ? 'digital' : 'analog');
+  if (!dig) ['5V','GND','VID'].forEach(function(k){ o += pad(P.cam[k], k, 'left'); });
+  o += box(295, 165, 392, 262, dig ? 'Air unit' : 'VTX', dig ? WG_VIDEO[WG.video].replace('DJI ','') : 'analog');
+  P.vtx.forEach(function(p, i){ o += pad(p, N.vtx[i], 'right'); });
+  o += box(10, 282, 90, 330, 'Buzzer', '', !WG.buzzer); if (WG.buzzer){ o += pad(P.bz['+'], '+', 'left') + pad(P.bz['−'], '−', 'left'); }
+  o += box(310, 282, 392, 336, 'LED strip', '', !WG.led); if (WG.led){ ['5V','GND','DIN'].forEach(function(k){ o += pad(P.led[k], k, 'right'); }); }
+  [4,2,3,1].forEach(function(m){ var c = P.motor[m]; o += '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="18" fill="#22262d" stroke="#8c94a1"/>'+txt(c[0], c[1]+4, 'M'+m, 11, '#EEF1F5', 'middle', 700); });
+  o += txt(42, 444, 'front left', 8.5, '#9AA3AF') + txt(358, 444, 'front right', 8.5, '#9AA3AF') + txt(42, 536, 'rear left', 8.5, '#9AA3AF') + txt(358, 536, 'rear right', 8.5, '#9AA3AF');
+  o += '<rect x="166" y="592" width="68" height="34" rx="6" fill="#f2c230"/>' + txt(200, 614, 'XT60', 11.5, '#1a1408', 'middle', 800);
+  o += pad(P.xt.p, '+', 'right', true) + pad(P.xt.n, '−', 'left', true);
+  o += txt(200, 642, 'Battery plug', 9, '#9AA3AF');
+  /* wires */
+  S.forEach(function(s, i){
+    if (i > upto) return;
+    s.w.forEach(function(w){
+      if (!w.a) return;
+      var a = w.a, b = w.b, d = w.d;
+      if (!d){ if (Math.abs(b[0]-a[0]) > Math.abs(b[1]-a[1])){ var mx = (a[0]+b[0])/2; d = 'M'+a[0]+' '+a[1]+' C '+mx+' '+a[1]+', '+mx+' '+b[1]+', '+b[0]+' '+b[1]; } else { var my = (a[1]+b[1])/2; d = 'M'+a[0]+' '+a[1]+' C '+a[0]+' '+my+', '+b[0]+' '+my+', '+b[0]+' '+b[1]; } }
+      o += '<path class="'+(i===upto ? 'wg-now' : 'wg-old')+'" d="'+d+'" stroke="'+w.c+'" stroke-width="'+w.w+'" fill="none" stroke-linecap="round"/>';
+    });
+    if (s.cap){
+      o += '<g class="'+(i===upto ? 'wg-pop' : 'wg-old')+'"><line x1="176" y1="545" x2="190" y2="566" stroke="#c7cdd6" stroke-width="1.4"/><line x1="224" y1="545" x2="210" y2="566" stroke="#c7cdd6" stroke-width="1.4"/>';
+      o += '<rect x="186" y="560" width="28" height="20" rx="8" fill="#2b6cb0"/><rect x="206" y="560" width="8" height="20" rx="3" fill="#cfd8e3"/>';
+      o += txt(244, 574, 'Capacitor', 9.5, '#EEF1F5', 'start', 700) + txt(244, 586, '1000 µF '+(WG.cells==='6' ? '35 V' : '25–35 V'), 8.5, '#9AA3AF', 'start') + txt(156, 574, '+ long leg', 8.5, '#9AA3AF', 'end') + txt(156, 586, 'stripe = −', 8.5, '#9AA3AF', 'end') + '</g>';
+    }
+  });
+  return '<svg viewBox="0 0 400 650" width="100%" role="img" aria-label="Wiring diagram">'+o+'</svg>';
+}
+function wgRender(){
+  save('wg2', WG);
+  bpPills('wg-board', [{v:'stack',label:'Stack (FC + ESC)'},{v:'aio',label:'AIO board'}], WG.board, function(v){ WG.board = v; wgStep = 0; wgRender(); });
+  bpPills('wg-cells', [{v:'4',label:'4S'},{v:'6',label:'6S'}], WG.cells, function(v){ WG.cells = v; wgRender(); });
+  bpPills('wg-rx', Object.keys(WG_RX).map(function(k){ return {v:k, label:WG_RX[k]}; }), WG.rx, function(v){ WG.rx = v; wgRender(); });
+  bpPills('wg-video', Object.keys(WG_VIDEO).map(function(k){ return {v:k, label:WG_VIDEO[k]}; }), WG.video, function(v){ WG.video = v; wgStep = 0; wgRender(); });
+  bpPills('wg-gps', [{v:'none',label:'No GPS'},{v:'gps',label:'GPS'},{v:'compass',label:'GPS + compass'}], WG.gps, function(v){ WG.gps = v; wgStep = 0; wgRender(); });
+  var ex = document.getElementById('wg-extra'); ex.innerHTML = '';
+  [['buzzer','Buzzer'],['led','LED strip']].forEach(function(x){ var b = el('button','pill',x[1]); b.setAttribute('aria-pressed', WG[x[0]]?'true':'false'); b.addEventListener('click', function(){ WG[x[0]] = !WG[x[0]]; wgStep = 0; wgRender(); }); ex.appendChild(b); });
+  wgShow();
+}
+function wgShow(){
+  var S = wgSteps(); wgStep = Math.max(0, Math.min(S.length-1, wgStep));
+  var box = document.getElementById('wg-svg'); box.innerHTML = wgSvg(S, wgStep);
+  box.querySelectorAll('.wg-now').forEach(function(p){ var L = p.getTotalLength ? p.getTotalLength() : 300; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset 1.1s ease'; requestAnimationFrame(function(){ p.style.strokeDashoffset = 0; }); });
+  var s = S[wgStep];
+  document.getElementById('wg-stepnum').textContent = 'Step '+(wgStep+1)+' of '+S.length;
+  document.getElementById('wg-title').textContent = s.t;
+  document.getElementById('wg-text').textContent = s.d;
+  var tb = document.getElementById('wg-table'); tb.innerHTML = '';
+  var rows = s.w.filter(function(w){ return w.from; });
+  if (rows.length){
+    var hd = el('div', 'wgtr wgth'); hd.appendChild(el('span', null, 'From')); hd.appendChild(el('span', null, '')); hd.appendChild(el('span', null, 'To')); tb.appendChild(hd);
+    rows.forEach(function(w){ var r = el('div', 'wgtr'), a = el('span'), dot = el('i', 'wgdot'); dot.style.background = w.c || '#c7cdd6'; a.appendChild(dot); a.appendChild(document.createTextNode(w.from)); r.appendChild(a); r.appendChild(el('span', 'wgar', '→')); r.appendChild(el('span', null, w.to)); tb.appendChild(r); });
+  }
+  tb.hidden = !rows.length;
+  document.getElementById('wg-prev').disabled = wgStep===0;
+  document.getElementById('wg-next').textContent = wgStep===S.length-1 ? 'Start over' : 'Next step';
+  var list = document.getElementById('wg-steps'); list.innerHTML = '';
+  S.forEach(function(x, i){ var b = el('button', 'wgli'+(i===wgStep?' on':'')+(i<wgStep?' done':''), (i+1)+'. '+x.t); b.addEventListener('click', function(){ wgStop(); wgStep = i; wgShow(); }); list.appendChild(b); });
+  var ports = document.getElementById('wg-ports'); ports.innerHTML = '';
+  var dig = WG.video!=='analog', pr = [];
+  pr.push(['UART2', 'Serial RX on. Receiver tab: '+(WG.rx==='sbus' ? 'SBUS' : 'CRSF')]);
+  if (WG.rx==='sbus') pr.push(['UART3', 'Telemetry: SmartPort']);
+  pr.push(['UART1', dig ? 'Peripherals: VTX (MSP) + MSP DisplayPort' : 'Peripherals: VTX (SmartAudio or IRC Tramp)']);
+  if (WG.gps!=='none') pr.push(['UART4', 'Sensor input: GPS'+(WG.gps==='compass' ? ' (compass on I2C)' : '')]);
+  if (WG.led) pr.push(['LED pad', 'Turn on the LED_STRIP feature']);
+  pr.push(['Motors', 'Bidirectional DShot on, for RPM filtering']);
+  pr.forEach(function(r){ var row = el('div','kvrow'); row.appendChild(el('span','k',r[0])); row.appendChild(el('span','v2',r[1])); ports.appendChild(row); });
+}
+function wgStop(){ if (wgTimer){ clearInterval(wgTimer); wgTimer = null; document.getElementById('wg-play').textContent = 'Play all'; } }
+(function(){
+  document.getElementById('wg-prev').addEventListener('click', function(){ wgStop(); wgStep--; wgShow(); });
+  document.getElementById('wg-next').addEventListener('click', function(){ wgStop(); var n = wgSteps().length; wgStep = wgStep >= n-1 ? 0 : wgStep+1; wgShow(); });
+  document.getElementById('wg-play').addEventListener('click', function(e){
+    if (wgTimer){ wgStop(); return; }
+    e.currentTarget.textContent = 'Pause'; wgStep = 0; wgShow();
+    wgTimer = setInterval(function(){ var n = wgSteps().length; if (wgStep >= n-1 || document.getElementById('view-wg').hidden){ wgStop(); return; } wgStep++; wgShow(); }, 3000);
+  });
+  wgRender();
+})();
+
+/* ====================================================================
+   5. Motor Inside
+   ==================================================================== */
+var MT = { size:'2207', explode:0.6, spin:true, labels:true, part:null };
+var MT_SIZES = {
+  '1103':   { D:11, H:3,   N:9,  P:12, shaft:1.5, m5:false, label:'1103 (tiny)' },
+  '1404':   { D:14, H:4,   N:9,  P:12, shaft:1.5, m5:false, label:'1404 (3")' },
+  '2207':   { D:22, H:7,   N:12, P:14, shaft:5,   m5:true,  label:'2207 (5")' },
+  '2806.5': { D:28, H:6.5, N:12, P:14, shaft:5,   m5:true,  label:'2806.5 (7")' }
+};
+var MT_PARTS = {
+  nut:     { name:'Prop nut', what:'Holds the prop on the threaded top of the shaft.', wear:'Threads strip if overtightened. Nylon lock nuts lose grip after many uses.', check:'It should tighten smoothly and hold. Replace nylon locks that spin on easily.' },
+  bell:    { name:'Bell', what:'The outer can that spins. The magnets are glued inside it and the prop sits on top.', wear:'Bends or cracks in crashes. A bent bell rubs the stator.', check:'Spin by hand. It should run true with no scraping. Look for dents and cracks.' },
+  magnets: { name:'Magnets', what:'Curved magnets glued inside the bell. The stator\'s electromagnets push and pull on them to make it spin.', wear:'Can chip, crack or come unglued after hard hits. Dirt and metal bits stick to them.', check:'Look inside for cracked or loose magnets. Clean out grass, sand and metal bits.' },
+  shaft:   { name:'Shaft', what:'Steel or titanium rod through the middle. It turns with the bell and carries the prop.', wear:'Bends in crashes. This is the most common motor damage.', check:'Spin with a prop on and watch the tip. Any wobble means a bent shaft. Most motors have replacement shafts.' },
+  bearings:{ name:'Bearings', what:'Two small ball bearings, top and bottom, let the shaft spin smoothly inside the stator.', wear:'Dirt, water and crashes make them gritty, noisy or loose.', check:'Spin by hand. It should feel smooth and coast a while. Grinding or a gritty spot means new bearings.', steps:['Remove the clip at the bottom of the shaft.', 'Pull the bell straight up and off. The magnets will resist, so hold the base firmly.', 'Push the old bearings out of the stator with a small punch or bearing tool.', 'Press the new bearings in straight. Push on the outer ring only.', 'Refit the bell and clip, and check it spins freely with no up-and-down play.'] },
+  stator:  { name:'Stator', what:'The fixed iron core with arms (teeth), made from thin stacked layers. Copper wire is wound around each tooth to make electromagnets.', wear:'Teeth can bend in hard hits. The layers can rust if it gets wet.', check:'Look for bent teeth or rust. A rubbing stator shows as shiny marks.' },
+  windings:{ name:'Windings', what:'Enamelled copper wire wound around each stator tooth. The ESC switches current through them to spin the motor.', wear:'Coating scrapes off from debris or long screws, causing shorts. Overheating darkens them.', check:'Look for scraped copper, dark burnt patches or a burnt smell. A shorted motor gets very hot fast.' },
+  base:    { name:'Base', what:'Bolts to the arm and holds the stator. The mounting holes set the bolt pattern, like 16×16 mm.', wear:'Cracks if the arm hits hard. Stripped threads from screws that are too long or too tight.', check:'Use screws that don\'t reach the windings. Check for cracks around the holes.' },
+  clip:    { name:'Clip', what:'A small C-clip or E-clip at the bottom of the shaft that keeps the bell on.', wear:'Can pop off after crashes, so the bell lifts.', check:'If the bell lifts or has up-and-down play, check the clip is in its groove.' },
+  wires:   { name:'Motor wires', what:'Three wires from the windings to the ESC.', wear:'Insulation rubs through on the arm, or wires pull loose at the solder joint.', check:'Check insulation along the arm and the joints at the ESC pads.' }
+};
+var mtV = fx3d({ box:'mt-3d', view:'view-mt', status:'mt-status', rx:0.45, ry:-0.6, init:mtInit, hint:'Drag to spin. Tap a part to learn about it.' });
+function mtInit(V){ V.motor = new V.T.Group(); V.root.add(V.motor); mtBuild(); V.onFrame = mtFrame;
+  V.onTap = function(ray){ var hit = ray.intersectObjects(V.motor.children, true); for (var i=0; i<hit.length; i++){ var o = hit[i].object; while (o && !o.userData.part) o = o.parent; if (o){ MT.part = o.userData.part; mtRender(); return; } } };
+}
+function mtLathe(T, pts, seg){ pts = pts.concat([pts[0]]); return new T.LatheGeometry(pts.map(function(p){ return new T.Vector2(p[0], p[1]); }), seg||48); }
+function mtBuild(){
+  var V = mtV, T = V.T, g = V.motor; fxClear(g);
+  var S = MT_SIZES[MT.size], u = S.D, R = S.D/2, H = S.H, ro = R + u*0.17, rb = R + u*0.06;
+  V.groups = {}; V.offs = {};
+  function grp(k, off){ var gg = new T.Group(); gg.userData.part = k; g.add(gg); V.groups[k] = gg; V.offs[k] = off; return gg; }
+  function M(c, o){ var m = Object.assign({color:c, roughness:0.4, metalness:0.6}, o||{}); m.metalness = Math.min(m.metalness, 0.35); m.roughness = Math.max(m.roughness, 0.35); return new T.MeshStandardMaterial(m); }
+  var hi = function(k, c){ return MT.part===k ? 0xB8F13A : c; };
+  var baseY = -H*0.9;
+  /* stator: core + teeth with laminations look */
+  var st = grp('stator', 0), lam = M(hi('stator',0x8a9099), {metalness:0.8, roughness:0.35});
+  st.add(new T.Mesh(mtLathe(T, [[R*0.32,-H/2],[R*0.5,-H/2],[R*0.5,H/2],[R*0.32,H/2]]), lam));
+  for (var i=0; i<S.N; i++){
+    var a = i/S.N*Math.PI*2, tooth = new T.Group(); tooth.rotation.y = a; st.add(tooth);
+    var arm = new T.Mesh(new T.BoxGeometry(R*0.48, H, R*0.16), lam); arm.position.x = R*0.72; tooth.add(arm);
+    var tip = new T.Mesh(new T.BoxGeometry(R*0.08, H, Math.PI*2*R/S.N*0.8), lam); tip.position.x = R*0.97; tooth.add(tip);
+  }
+  for (var l=0; l<6; l++){ var ln = new T.Mesh(new T.TorusGeometry(R*0.995, 0.04*u/5, 4, 64), M(0x3a3f47)); ln.rotation.x = Math.PI/2; ln.position.y = -H/2 + (l+0.5)*H/6; st.add(ln); }
+  var wd = grp('windings', 0), cu = M(hi('windings',0xc77b3a), {metalness:0.75, roughness:0.3});
+  for (var j=0; j<S.N; j++){ var a2 = j/S.N*Math.PI*2, wg = new T.Group(); wg.rotation.y = a2; wd.add(wg); var coil = new T.Mesh(new T.BoxGeometry(R*0.34, H*1.25, R*0.26), cu); coil.position.x = R*0.72; wg.add(coil); }
+  /* bearings */
+  var br = grp('bearings', 0), bm = M(hi('bearings',0xdfe3ea), {metalness:0.9, roughness:0.2}), bh = Math.max(1.2, H*0.32);
+  [H/2 + bh/2 + 0.3, -H/2 - bh/2 - 0.3].forEach(function(y, k){
+    var b = new T.Group(); b.position.y = y; b.userData.by = y; br.add(b);
+    b.add(new T.Mesh(mtLathe(T, [[S.shaft/2+0.05,-bh/2],[R*0.3,-bh/2],[R*0.3,bh/2],[S.shaft/2+0.05,bh/2]]), bm));
+    var balls = new T.Mesh(new T.TorusGeometry((S.shaft/2 + R*0.3)/2, bh*0.32, 8, 24), M(0x2b2f36)); balls.rotation.x = Math.PI/2; b.add(balls);
+  });
+  /* base */
+  var bs = grp('base', -1), bmat = M(hi('base',0x2a2e35), {metalness:0.5, roughness:0.45});
+  bs.add(new T.Mesh(mtLathe(T, [[S.shaft/2+0.3, baseY-H*0.25],[ro*0.95, baseY-H*0.25],[ro*0.95, baseY],[R*0.55, baseY],[R*0.4, -H/2],[S.shaft/2+0.3, -H/2]]), bmat));
+  for (var h2=0; h2<4; h2++){ var a3 = h2*Math.PI/2 + Math.PI/4, hole = new T.Mesh(new T.CylinderGeometry(u*0.05, u*0.05, H*0.3, 12), M(0x0d0f12)); hole.position.set(Math.cos(a3)*R*0.75, baseY - H*0.12, Math.sin(a3)*R*0.75); bs.add(hole); }
+  var wr = grp('wires', -1);
+  [0xd93a3a, 0x222222, 0x2f7de1].forEach(function(c, k){ var w = new T.Mesh(new T.CylinderGeometry(u*0.035, u*0.035, u*1.1, 10), M(hi('wires',c), {metalness:0.1, roughness:0.6})); w.rotation.z = Math.PI/2; w.position.set(ro + u*0.45, baseY - H*0.12, (k-1)*u*0.09); wr.add(w); });
+  /* spinning parts: bell, magnets, shaft, nut */
+  var bell = grp('bell', 1), bmat2 = M(hi('bell',0xd93a3a), {metalness:0.7, roughness:0.3});
+  bell.add(new T.Mesh(mtLathe(T, [[rb, -H/2-0.3],[ro, -H/2-0.3],[ro, H/2+bh+1.2],[S.shaft/2+0.6, H/2+bh+1.2],[S.shaft/2+0.6, H/2+bh+0.6],[rb, H/2+bh+0.6]]), bmat2));
+  for (var v=0; v<6; v++){ var slot = new T.Mesh(new T.BoxGeometry(R*0.5, 0.2, R*0.18), M(0x0d0f12)); var a4 = v/6*Math.PI*2; slot.position.set(Math.cos(a4)*R*0.6, H/2+bh+1.25, Math.sin(a4)*R*0.6); slot.rotation.y = -a4; bell.add(slot); }
+  var mg = grp('magnets', 0.75), mm = M(hi('magnets',0x6b7380), {metalness:0.85, roughness:0.25});
+  for (var p=0; p<S.P; p++){ var a5 = (p+0.5)/S.P*Math.PI*2, mgn = new T.Mesh(new T.BoxGeometry(u*0.06, H*1.05, Math.PI*2*rb/S.P*0.82), mm); mgn.position.set(Math.cos(a5)*(rb - u*0.03), 0, Math.sin(a5)*(rb - u*0.03)); mgn.rotation.y = -a5; mg.add(mgn); }
+  var sh = grp('shaft', 1.35), shm = M(hi('shaft',0xb8bec8), {metalness:0.9, roughness:0.25});
+  var shL = H*2.6 + (S.m5 ? u*0.5 : u*0.25);
+  var shm2 = new T.Mesh(new T.CylinderGeometry(S.shaft/2, S.shaft/2, shL, 18), shm); shm2.position.y = shL/2 - H*1.1; sh.add(shm2);
+  var cl = grp('clip', -1.7); var clip = new T.Mesh(new T.TorusGeometry(S.shaft/2 + 0.25, 0.22, 6, 18, Math.PI*1.6), M(hi('clip',0x1a1d22))); clip.rotation.x = Math.PI/2; clip.position.y = -H*1.05; cl.add(clip);
+  if (S.m5){ var nt = grp('nut', 2.2); var nut = new T.Mesh(new T.CylinderGeometry(u*0.16, u*0.16, u*0.18, 6), M(hi('nut',0xb8bec8))); nut.position.y = shL - H*1.1 - u*0.12; nt.add(nut); }
+  V.spinners = [bell, mg, sh]; if (V.groups.nut) V.spinners.push(V.groups.nut);
+  V.unit = u*1.1; V.dist = u*9;
+  /* labels */
+  V.labels = [];
+  if (MT.labels){
+    Object.keys(V.groups).forEach(function(k){
+      var s = fxLabel(T, MT_PARTS[k].name, MT.part===k ? '#FF9F43' : '#B8F13A'), sc = u*1.7; s.scale.set(sc, sc*96/512, 1);
+      var side = ['bell','shaft','nut','bearings','clip'].indexOf(k) >= 0 ? -1 : 1;
+      s.position.set(side*(ro + u*0.9), k==='bearings' ? H*0.6 : k==='windings' ? H*0.6 : k==='stator' ? -H*0.4 : 0, 0);
+      if (k==='nut') s.position.y = shL - H*1.1;
+      V.groups[k].add(s); V.labels.push(s);
+    });
+  }
+  mtFrame(0);
+}
+function mtFrame(dt){
+  var V = mtV; if (!V.groups) return;
+  Object.keys(V.groups).forEach(function(k){ V.groups[k].position.y = V.offs[k]*V.unit*MT.explode*1.6; });
+  var br = V.groups.bearings; br.children.forEach(function(b){ if (b.userData.by != null) b.position.y = b.userData.by + Math.sign(b.userData.by)*V.unit*MT.explode*0.5; });
+  if (MT.spin && !V.reduce) V.spinners.forEach(function(s){ s.rotation.y += dt*6; });
+}
+function mtRender(){
+  bpPills('mt-size', Object.keys(MT_SIZES).map(function(k){ return {v:k, label:MT_SIZES[k].label}; }), MT.size, function(v){ MT.size = v; mtRender(); });
+  bpPills('mt-parts', Object.keys(MT_PARTS).filter(function(k){ return k!=='nut' || MT_SIZES[MT.size].m5; }).map(function(k){ return {v:k, label:MT_PARTS[k].name}; }), MT.part, function(v){ MT.part = v; mtRender(); });
+  document.getElementById('mt-explode').value = Math.round(MT.explode*100);
+  document.getElementById('mt-spin').setAttribute('aria-pressed', MT.spin ? 'true' : 'false');
+  document.getElementById('mt-labels').setAttribute('aria-pressed', MT.labels ? 'true' : 'false');
+  var S = MT_SIZES[MT.size], box = document.getElementById('mt-info'); box.innerHTML = '';
+  box.appendChild(el('p', 'sub', MT.size+' means a '+S.D+' mm wide, '+S.H+' mm tall stator. This size is usually '+S.N+'N'+S.P+'P: '+S.N+' stator teeth and '+S.P+' magnets.'));
+  if (!MT.part){ box.appendChild(el('p', 'sub', 'Tap a part in the 3D view or pick one above.')); }
+  else {
+    var P = MT_PARTS[MT.part], c = el('div', 'card');
+    c.appendChild(el('h2', 'bph', P.name));
+    [['What it does', P.what], ['What goes wrong', P.wear], ['How to check', P.check]].forEach(function(r){ var d = el('div'); d.appendChild(el('div', 'label', r[0])); d.appendChild(el('p', 'mtp', r[1])); c.appendChild(d); });
+    if (P.steps){ var d2 = el('div'); d2.appendChild(el('div', 'label', 'How to swap bearings')); var ol = el('ol', 'mtol'); P.steps.forEach(function(s){ ol.appendChild(el('li', null, s)); }); d2.appendChild(ol); c.appendChild(d2); }
+    box.appendChild(c);
+  }
+  if (mtV.ready) mtBuild();
+}
+(function(){
+  document.getElementById('mt-explode').addEventListener('input', function(e){ MT.explode = (+e.target.value)/100; });
+  document.getElementById('mt-spin').addEventListener('click', function(){ MT.spin = !MT.spin; mtRender(); });
+  document.getElementById('mt-labels').addEventListener('click', function(){ MT.labels = !MT.labels; mtRender(); });
+  mtRender();
 })();
 </script>
 </body>

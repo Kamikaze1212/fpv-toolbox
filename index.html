@@ -72,7 +72,7 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;margin:0}
   <div class="wrap">
     <div>
       <h1>Free tools for <span>FPV pilots</span></h1>
-      <p>Fix a quad that won't fly, charge your packs right, check a motor combo, wire a Li-ion pack in 3D, read your Betaflight settings, find a lost quad and plan a whole build in 3D. All free, all in your browser.</p>
+      <p>Fix a quad that won't fly, charge your packs right, check a motor combo, wire a Li-ion pack in 3D, read your Betaflight settings, find a lost quad, plan a build in 3D, wire it step by step and see inside a motor. All free, all in your browser.</p>
       <div class="ctas">
         <a class="btn go" href="toolbox.html">Open the toolbox</a>
         <a class="btn" href="#tools">See every tool</a>
@@ -271,6 +271,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
      desc:'Charge current plus full, storage and landing voltages for any LiPo or LiHV pack.'},
     {name:'Motor Calc', cat:'Build', status:'live', href:'toolbox.html#motors', icon:'motor',
      desc:'RPM, pitch speed and prop tip speed for your motor, battery and props, with a heat check.'},
+    {name:'Crash Check', cat:'Fix', status:'new', href:'toolbox.html#crash', icon:'alert',
+     desc:'Tap where your quad hit and get a checklist of what usually breaks, most likely first.'},
+    {name:'Wiring Guide', cat:'Build', status:'new', href:'toolbox.html#wiring', icon:'plug',
+     desc:'An animated, step-by-step wiring diagram for your parts, ending with your Betaflight port setup.'},
+    {name:'Motor Inside', cat:'Learn', status:'new', href:'toolbox.html#motor-inside', icon:'cog',
+     desc:'Take a brushless motor apart in 3D. Tap each part to learn what wears out and how to swap bearings.'},
     {name:'More tools on the way', cat:'All', status:'soon', href:'', icon:'plus',
      desc:'Long range, group flying and setup tools are in the works. Check back soon.'}
   ];
@@ -282,6 +288,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     motor:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M5 19l2.8-2.8M16.2 7.8 19 5"/>',
     pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
     quad:'<circle cx="5.5" cy="5.5" r="3"/><circle cx="18.5" cy="5.5" r="3"/><circle cx="5.5" cy="18.5" r="3"/><circle cx="18.5" cy="18.5" r="3"/><path d="M7.6 7.6l2.4 2.4M16.4 7.6 14 10M7.6 16.4l2.4-2.4M16.4 16.4 14 14"/><rect x="10" y="10" width="4" height="4" rx="1"/>',
+    wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/>',
+    alert:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>',
+    eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"/>',
+    cog:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
     plus:'<path d="M12 5v14M5 12h14"/>'
   };
   const cats = ['All', ...new Set(TOOLS.filter(t => t.cat !== 'All').map(t => t.cat))];
