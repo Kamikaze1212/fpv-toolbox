@@ -14,8 +14,8 @@ html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,syst
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:16px 20px 48px}
-.tabs{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:8px;z-index:5}
-.tab{flex:none;scroll-snap-align:start;min-height:44px;border:none;border-radius:10px;background:transparent;font-weight:600;font-size:14px;padding:0 14px;white-space:nowrap;color:var(--muted)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:8px;z-index:5}
+.tab{flex:1 0 auto;scroll-snap-align:start;min-height:44px;border:none;border-radius:10px;background:transparent;font-weight:600;font-size:14px;padding:0 10px;white-space:nowrap;color:var(--muted)}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--bg)}
 .view{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px 28px;align-items:start;margin-top:22px}
 .vhead{grid-column:1/-1;max-width:760px}
@@ -295,7 +295,7 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
     <div class="vhead">
       <div class="kicker">MOTOR CALC</div>
       <h1>Will this combo fly well?</h1>
-      <p class="lead">Enter your motor KV, battery and props. See RPM, speed, and whether it's likely to run hot.</p>
+      <p class="lead">Pick your battery first, then a motor KV and prop that suit it. See RPM, speed, and whether it's likely to run hot.</p>
     </div>
     <div class="vcol">
     <div>
@@ -303,16 +303,14 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
       <select id="mpreset"></select>
       <div class="sub" style="margin-top:6px">Typical examples. Check the KV on your own motors.</div>
     </div>
+    <div><div class="label">Battery cells</div><div class="grid g6" id="mcells"></div></div>
     <div>
       <label for="kvin" class="label" style="display:block">Motor KV</label>
-      <div class="sub" style="margin-bottom:6px">5" to 10" quads</div>
+      <div class="sub" id="kvrange" style="margin-bottom:6px"></div>
       <div class="grid g4" id="kvs" style="margin-bottom:10px"></div>
-      <div class="sub" style="margin-bottom:6px">Micros, toothpicks and whoops</div>
-      <div class="grid g4" id="kvs2" style="margin-bottom:8px"></div>
       <input type="number" id="kvin" min="100" max="40000" step="50" inputmode="numeric" aria-describedby="kvhint">
       <div class="sub" id="kvhint" style="margin-top:6px">It's on the motor or its listing, e.g. 2306 2450KV.</div>
     </div>
-    <div><div class="label">Battery cells</div><div class="grid g6" id="mcells"></div></div>
     <div><div class="label">Prop size</div><div class="grid g4" id="props"></div></div>
     <div>
       <label for="pitchin" class="label" style="display:block">Prop pitch (inches)</label>
@@ -626,6 +624,7 @@ details.bpsec .in{display:flex;flex-direction:column;gap:14px;padding:4px 0 18px
     <div id="mt-info" aria-live="polite"></div>
     </div>
   </section>
+
 
 
   <p class="foot"><span class="credit">Made by <strong>KamiFPV</strong></span><br>General guidance for hobby use. Always follow your charger, battery and motor makers' instructions.</p>
@@ -1028,15 +1027,36 @@ var MPRESETS = [
   {label:'8" long range · 6S · about 1100KV', kv:1100, cells:6, prop:8, pitch:4.5},
   {label:'10" long range · 6S · about 900KV', kv:900, cells:6, prop:10, pitch:5.0}
 ];
+/* Sensible KV and prop ranges for each cell count */
+var MLIM = {
+  1:{kv:[14000,30000], prop:[1.22,2],   def:{kv:25000,prop:1.22,pitch:1.0}, use:'1S whoops and micros'},
+  2:{kv:[8000,19000],  prop:[1.57,3],   def:{kv:14000,prop:1.57,pitch:1.2}, use:'2S whoops and toothpicks'},
+  3:{kv:[4000,8000],   prop:[2,3.5],    def:{kv:5500,prop:3,pitch:3.0},     use:'3S toothpicks and micros'},
+  4:{kv:[1300,5500],   prop:[2.5,7],    def:{kv:2450,prop:5,pitch:4.0},     use:'4S cinewhoops, 3" to 5" freestyle and small long range'},
+  5:{kv:[1100,3000],   prop:[3.5,7],    def:{kv:1950,prop:5,pitch:4.0},     use:'5S freestyle and long range'},
+  6:{kv:[700,3000],    prop:[3,10],     def:{kv:1950,prop:5,pitch:4.0},     use:'6S 3" HD through 10" long range'}
+};
+var KV_ALL = [700,900,1100,1300,1500,1750,1950,2050,2450,2750,3000,3600,4000,4600,5500,6000,7000,8000,11000,14000,17000,19000,22000,25000,27000,30000];
+function mLim(){ return MLIM[motor.cells] || MLIM[4]; }
+function mFit(){
+  var L = mLim(), changed = false;
+  if (motor.kv < L.kv[0] || motor.kv > L.kv[1]){ motor.kv = L.def.kv; changed = true; }
+  if (motor.prop < L.prop[0] || motor.prop > L.prop[1]){ motor.prop = L.def.prop; motor.pitch = L.def.pitch; changed = true; }
+  if (changed){ document.getElementById('kvin').value = motor.kv; document.getElementById('pitchin').value = motor.pitch; }
+  return changed;
+}
 function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
 function renderMotor(){
   save('motor',motor);
   var pickKv = function(i){ motor.kv=i.v; document.getElementById('kvin').value=i.v; document.getElementById('mpreset').value=''; renderMotor(); };
   var kvOn = function(i){ return i.v===motor.kv; };
-  pills('kvs',[900,1100,1300,1500,1750,1950,2450,2750].map(function(n){return{v:n,label:String(n)};}),kvOn,pickKv);
-  pills('kvs2',[3000,3600,4600,5500,8000,11000,14000,19000,22000,25000,27000].map(function(n){return{v:n,label:String(n)};}),kvOn,pickKv);
-  pills('mcells',[1,2,3,4,5,6].map(function(n){return{v:n,label:n+'S'};}),function(i){return i.v===motor.cells;},function(i){motor.cells=i.v;renderMotor();});
-  pills('props',PROPS,function(i){return i.v===motor.prop;},function(i){motor.prop=i.v;renderMotor();});
+  var L = mLim();
+  pills('mcells',[1,2,3,4,5,6].map(function(n){return{v:n,label:n+'S'};}),function(i){return i.v===motor.cells;},function(i){motor.cells=i.v;mFit();document.getElementById('mpreset').value='';renderMotor();});
+  pills('kvs',KV_ALL.filter(function(n){return n>=L.kv[0]&&n<=L.kv[1];}).map(function(n){return{v:n,label:String(n)};}),kvOn,pickKv);
+  pills('props',PROPS.filter(function(p){return p.v>=L.prop[0]&&p.v<=L.prop[1];}),function(i){return i.v===motor.prop;},function(i){motor.prop=i.v;renderMotor();});
+  var ki = document.getElementById('kvin'); ki.min = L.kv[0]; ki.max = L.kv[1];
+  var kh = document.getElementById('kvhint'); kh.textContent = "It's on the motor or its listing, e.g. 2306 2450KV."; kh.style.color = ''; ki.value = motor.kv;
+  document.getElementById('kvrange').textContent = 'Showing '+fmt(L.kv[0])+' to '+fmt(L.kv[1])+'KV, the usual range for '+L.use+'.';
   var full = motor.cells*4.2, nominal = motor.cells*3.7;
   var noLoad = motor.kv*full;
   var loaded = motor.kv*nominal*0.85;
@@ -1060,8 +1080,6 @@ function renderMotor(){
     text='A good mix of punch and efficiency. Common for cinematic builds and cruising.'; }
   else { v.className='verdict mild'; title='Mild';
     text='Efficient and cool running, but it may feel soft. For more punch, go up in KV or cells.'; }
-  if (motor.cells===1 && motor.kv<8000) text += ' Heads up: that KV is very low for 1S. Whoop motors are usually well above 10,000KV.';
-  if (motor.cells>=4 && motor.kv>8000) text += ' Heads up: that KV is meant for 1S or 2S. On '+motor.cells+'S it could burn out the motors.';
   document.getElementById('vtitle').textContent=title;
   document.getElementById('vtext').textContent=text;
 }
@@ -1079,7 +1097,12 @@ function renderMotor(){
 })();
 document.getElementById('kvin').value = motor.kv;
 document.getElementById('pitchin').value = motor.pitch;
-document.getElementById('kvin').addEventListener('input',function(e){ var n=parseInt(e.target.value,10); if(n>=100&&n<=40000){motor.kv=n;renderMotor();} });
+mFit();
+document.getElementById('kvin').addEventListener('input',function(e){
+  var n=parseInt(e.target.value,10), L=mLim(), h=document.getElementById('kvhint');
+  if (n>=L.kv[0]&&n<=L.kv[1]){ motor.kv=n; h.textContent="It's on the motor or its listing, e.g. 2306 2450KV."; h.style.color=''; renderMotor(); }
+  else if (n>=100){ h.textContent='On '+motor.cells+'S, use a motor between '+fmt(L.kv[0])+' and '+fmt(L.kv[1])+'KV. Change the battery first for anything else.'; h.style.color='var(--warnText)'; }
+});
 document.getElementById('pitchin').addEventListener('input',function(e){ var n=parseFloat(e.target.value); if(n>=0.5&&n<=8){motor.pitch=n;renderMotor();} });
 renderMotor();
 
