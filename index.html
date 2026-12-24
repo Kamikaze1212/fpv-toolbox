@@ -5,65 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KamiFPV: free tools for FPV pilots</title>
 <meta name="description" content="Free tools for FPV pilots by KamiFPV: 3D build planner, wiring guide, troubleshooter, battery helpers, motor calculator, Betaflight CLI reader and lost quad finder.">
-<meta name="claude:search" content="Home page for KamiFPV, a free collection of web tools for FPV drone pilots. A full-screen 3D night flight through a wireframe valley with an OSD-style HUD, tools shown as waypoints on a flight path, and a 3D Li-ion pack you can spin and change.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#06080b;--line:rgba(255,255,255,.12);--lime:#B8F13A;--text:#EEF1F5;--muted:#A3ACB9;--dim:#7d8693}
+:root{--bg:#151316;--line:rgba(247,242,245,.12);--lime:#FF3D8B;--text:#F6F1F4;--muted:#B5B1B4;--dim:#908d90}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
-#sky{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 70% at 50% 62%,#1b2a12 0%,#0b1109 35%,#06080b 70%)}
+#sky{position:fixed;inset:0;z-index:0;background:radial-gradient(120% 70% at 50% 62%,#2a272a 0%,#19171a 35%,#151316 70%)}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block}
-.vig{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
-.hud{position:fixed;inset:0;z-index:3;pointer-events:none;font:700 15px 'JetBrains Mono',monospace;color:#fff;text-shadow:0 0 4px #000}
-.hud .c{position:absolute;width:26px;height:26px;border-color:rgba(184,241,58,.7);border-style:solid}
+.vig{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(20,18,21,.65) 100%)}
+.hud{position:fixed;inset:0;z-index:3;pointer-events:none;font:700 15px 'JetBrains Mono',monospace;color:#f7f2f5;text-shadow:0 0 4px #141215}
+.hud .c{position:absolute;width:26px;height:26px;border-color:rgba(255,61,139,.7);border-style:solid}
 .hud .c1{left:18px;top:18px;border-width:2px 0 0 2px}.hud .c2{right:18px;top:18px;border-width:2px 2px 0 0}.hud .c3{left:18px;bottom:18px;border-width:0 0 2px 2px}.hud .c4{right:18px;bottom:18px;border-width:0 2px 2px 0}
 .hud .l{position:absolute;left:34px;top:50%;transform:translateY(-50%);display:grid;gap:10px}
 .hud .r{position:absolute;right:34px;top:50%;transform:translateY(-50%);display:grid;gap:10px;justify-items:end}
 .hud small{display:block;font-size:11px;color:var(--lime);letter-spacing:.14em}
-.thrbar{width:8px;height:140px;border:1px solid rgba(255,255,255,.5);position:relative;margin-top:4px}
+.thrbar{width:8px;height:140px;border:1px solid rgba(247,242,245,.5);position:relative;margin-top:4px}
 .thrbar i{position:absolute;left:0;right:0;bottom:0;background:var(--lime)}
 header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 28px}
 .logo{text-decoration:none;color:var(--text);font:700 22px 'Space Grotesk',sans-serif}.logo b{color:var(--lime)}
-.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:14px;background:var(--lime);color:#0D1015;text-decoration:none;font-weight:700;font-size:16px}
-.btn.ghost{background:rgba(6,8,11,.5);color:var(--text);border:1px solid var(--line);backdrop-filter:blur(6px)}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:14px;background:var(--lime);color:#1D1B1E;text-decoration:none;font-weight:700;font-size:16px}
+.btn.ghost{background:rgba(21,19,22,.5);color:var(--text);border:1px solid var(--line);backdrop-filter:blur(6px)}
 main{position:relative;z-index:5}
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 24px 80px}
 .kick{font:500 14px 'JetBrains Mono',monospace;letter-spacing:.2em;color:var(--lime)}
-.hero h1{font:700 clamp(46px,9vw,124px)/0.95 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:18px 0 0;text-shadow:0 10px 60px rgba(0,0,0,.6)}
+.hero h1{font:700 clamp(46px,9vw,124px)/0.95 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:18px 0 0;text-shadow:0 10px 60px rgba(20,18,21,.6)}
 .hero h1 span{color:var(--lime)}
-.hero p{max-width:34em;font-size:clamp(17px,2vw,20px);line-height:1.55;color:#d3d9e1;margin:22px 0 32px}
+.hero p{max-width:34em;font-size:clamp(17px,2vw,20px);line-height:1.55;color:#e0dbde;margin:22px 0 32px}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .scroll{margin-top:60px;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.2em;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
 .scroll i{width:2px;height:46px;background:linear-gradient(var(--lime),transparent);animation:drop 1.8s ease-in-out infinite}
 @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .route{max-width:1100px;margin:0 auto;padding:40px 24px 60px;position:relative}
-.route:before{content:"";position:absolute;left:50%;top:150px;bottom:80px;border-left:2px dashed rgba(184,241,58,.35)}
+.route:before{content:"";position:absolute;left:50%;top:150px;bottom:80px;border-left:2px dashed rgba(255,61,139,.35)}
 .route h2{text-align:center;font:700 clamp(34px,5vw,60px) 'Space Grotesk',sans-serif;margin:12px 0 70px}
-.wp{position:relative;width:calc(50% - 40px);margin-bottom:40px;padding:28px;border-radius:22px;background:rgba(10,13,18,.62);border:1px solid var(--line);backdrop-filter:blur(10px);text-decoration:none;color:var(--text);display:block;opacity:0;transform:translateY(40px) scale(.97);transition:opacity .7s,transform .7s,border-color .2s}
+.wp{position:relative;width:calc(50% - 40px);margin-bottom:40px;padding:28px;border-radius:22px;background:rgba(26,24,27,.62);border:1px solid var(--line);backdrop-filter:blur(10px);text-decoration:none;color:var(--text);display:block;opacity:0;transform:translateY(40px) scale(.97);transition:opacity .7s,transform .7s,border-color .2s}
 .wp.in{opacity:1;transform:none}
 .wp:hover{border-color:var(--lime)}
 .wp:nth-of-type(odd){margin-right:auto}.wp:nth-of-type(even){margin-left:auto}
-.wp:after{content:"";position:absolute;top:36px;width:16px;height:16px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 6px rgba(184,241,58,.18),0 0 24px var(--lime)}
+.wp:after{content:"";position:absolute;top:36px;width:16px;height:16px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 6px rgba(255,61,139,.18),0 0 24px var(--lime)}
 .wp:nth-of-type(odd):after{right:-49px}.wp:nth-of-type(even):after{left:-49px}
 .wp small{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.16em;color:var(--lime)}
 .wp b{display:block;font:700 28px 'Space Grotesk',sans-serif;margin:8px 0}
-.wp p{margin:0;color:#c4cbd4;line-height:1.5}
+.wp p{margin:0;color:#d2cdd0;line-height:1.5}
 .wp .go{display:inline-block;margin-top:14px;color:var(--lime);font-weight:700}
 .li{max-width:1100px;margin:0 auto;padding:40px 24px 40px}
-.li .box{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:36px;border-radius:26px;background:rgba(10,13,18,.62);border:1px solid var(--line);backdrop-filter:blur(10px)}
-.li .stage{position:relative;aspect-ratio:1/1;border-radius:20px;background:radial-gradient(circle at 50% 45%,rgba(184,241,58,.08),rgba(0,0,0,.25) 70%);border:1px solid var(--line);overflow:hidden;touch-action:pan-y;cursor:grab}
+.li .box{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding:36px;border-radius:26px;background:rgba(26,24,27,.62);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.li .stage{position:relative;aspect-ratio:1/1;border-radius:20px;background:radial-gradient(circle at 50% 45%,rgba(255,61,139,.08),rgba(20,18,21,.25) 70%);border:1px solid var(--line);overflow:hidden;touch-action:pan-y;cursor:grab}
 .li canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .li .tip{position:absolute;left:14px;bottom:12px;font:500 12px 'JetBrains Mono',monospace;color:var(--dim)}
 .li h2{font:700 clamp(30px,4vw,48px)/1.05 'Space Grotesk',sans-serif;margin:12px 0 0}
 .li h2 span{color:var(--lime)}
-.li p{color:#c4cbd4;font-size:17px;line-height:1.55;margin:14px 0 20px}
+.li p{color:#d2cdd0;font-size:17px;line-height:1.55;margin:14px 0 20px}
 .lipills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.lipills button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;color:#C9D0D9;font:700 15px 'JetBrains Mono',monospace;cursor:pointer}
-.lipills button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0D1015}
+.lipills button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;color:#D7D2D5;font:700 15px 'JetBrains Mono',monospace;cursor:pointer}
+.lipills button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#1D1B1E}
 .listats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
-.listats div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.2)}
+.listats div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(20,18,21,.2)}
 .listats small{display:block;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--lime)}
 .listats b{font:700 22px 'JetBrains Mono',monospace}
 @media (max-width:860px){.li .box{grid-template-columns:1fr;padding:22px}}
@@ -71,9 +70,9 @@ main{position:relative;z-index:5}
 .land h2{font:700 clamp(40px,7vw,96px)/1 'Space Grotesk',sans-serif;margin:16px 0 26px}
 .land h2 span{color:var(--lime)}
 footer{position:relative;z-index:5;text-align:center;color:var(--dim);font-size:14px;padding:0 0 110px}
-.switch{flex-wrap:nowrap;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;gap:4px;padding:6px;border-radius:16px;background:rgba(15,18,24,.92);border:1px solid var(--line);backdrop-filter:blur(8px);font:600 13px Inter,sans-serif;max-width:calc(100vw - 24px);overflow-x:auto}
+.switch{flex-wrap:nowrap;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;gap:4px;padding:6px;border-radius:16px;background:rgba(31,29,32,.92);border:1px solid var(--line);backdrop-filter:blur(8px);font:600 13px Inter,sans-serif;max-width:calc(100vw - 24px);overflow-x:auto}
 .switch a{color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:10px;white-space:nowrap}
-.switch a.on{background:var(--lime);color:#0D1015}
+.switch a.on{background:var(--lime);color:#1D1B1E}
 @media (max-width:760px){.hud .l,.hud .r{display:none}.route:before{left:24px}.wp{width:auto;margin-left:40px!important;margin-right:0!important}.wp:after{left:-25px!important;right:auto!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.wp{opacity:1;transform:none}}
 </style>
@@ -152,7 +151,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').t
   const cv=document.getElementById('gl');
   const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
   r.setPixelRatio(Math.min(devicePixelRatio,2));
-  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x06080b,40,230);
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x151316,40,230);
   const cam=new THREE.PerspectiveCamera(80,1,.1,400);
   // terrain
   const W=240,D=320,SX=90,SZ=120;
@@ -161,15 +160,15 @@ import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js').t
   function h(x,z){const v=Math.abs(x);const valley=Math.min(1,Math.pow(v/38,1.6));
     const n=Math.sin(x*.09+z*.05)*4+Math.sin(z*.13-x*.04)*3+Math.sin(x*.21+z*.17)*1.6+Math.sin(z*.031)*6;
     return valley*(18+n*1.6)+n*.35+(v>70?(v-70)*.5:0)}
-  const mat=new THREE.MeshBasicMaterial({color:0xB8F13A,wireframe:true,transparent:true,opacity:.26});
+  const mat=new THREE.MeshBasicMaterial({color:0xFF3D8B,wireframe:true,transparent:true,opacity:.26});
   const land=new THREE.Mesh(geo,mat);land.position.z=-D/2+30;scene.add(land);
-  const solid=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x06080b,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));solid.position.copy(land.position);scene.add(solid);
+  const solid=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x151316,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));solid.position.copy(land.position);scene.add(solid);
   // stars
   const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<900;i++){sp.push((Math.random()-.5)*600,40+Math.random()*160,-50-Math.random()*300)}
   sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
-  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.9,transparent:true,opacity:.7,fog:false})));
+  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xF7F2F5,size:.9,transparent:true,opacity:.7,fog:false})));
   // gates (waypoints in the valley)
-  const gates=[];for(let i=0;i<6;i++){const g=new THREE.Mesh(new THREE.TorusGeometry(5,.25,8,40),new THREE.MeshBasicMaterial({color:0xB8F13A,transparent:true,opacity:.9}));g.userData.z=-30-i*50;gates.push(g);scene.add(g)}
+  const gates=[];for(let i=0;i<6;i++){const g=new THREE.Mesh(new THREE.TorusGeometry(5,.25,8,40),new THREE.MeshBasicMaterial({color:0xFF3D8B,transparent:true,opacity:.9}));g.userData.z=-30-i*50;gates.push(g);scene.add(g)}
   let travel=0,mx=0,my=0,roll=0,yaw=0,last=performance.now(),thr=.15;
   addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
   function size(){r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -203,11 +202,11 @@ function liPack(THREE){
   const cv=document.getElementById('liCv'),stage=document.getElementById('liStage');
   const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,200);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x223018,1.4));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(8,14,10);scene.add(dl);
+  scene.add(new THREE.HemisphereLight(0xFFFFFF,0x223018,1.4));const dl=new THREE.DirectionalLight(0xFFFFFF,1.6);dl.position.set(8,14,10);scene.add(dl);
   const root=new THREE.Group();scene.add(root);
-  const COL=[0x3b82f6,0x14b8a6,0x8b5cf6,0xf59e0b,0xec4899,0x22c55e];
-  const nick=new THREE.MeshStandardMaterial({color:0xdfe3ea,metalness:.7,roughness:.35});
-  function label(t){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='700 44px Space Grotesk, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,64,34);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(1.6,.8,1);return sp}
+  const COL=[0x3B82F6,0x14B8A6,0x8B5CF6,0xF59E0B,0xEC4899,0x22C55E];
+  const nick=new THREE.MeshStandardMaterial({color:0xDFE3EA,metalness:.7,roughness:.35});
+  function label(t){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#f7f2f5';x.font='700 44px Space Grotesk, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,64,34);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(1.6,.8,1);return sp}
   function tube(pts,color,rad){const cur=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));return new THREE.Mesh(new THREE.TubeGeometry(cur,40,rad,8),new THREE.MeshStandardMaterial({color,roughness:.6}))}
   function build(){
     while(root.children.length){const o=root.children.pop();o.traverse(m=>{if(m.geometry)m.geometry.dispose()})}
@@ -215,8 +214,8 @@ function liPack(THREE){
     for(let i=0;i<S;i++){const up=i%2===0;
       for(let j=0;j<P;j++){const x=x0+i*gap,z=z0+j*gap;
         const cell=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,40),new THREE.MeshStandardMaterial({color:COL[i%6],roughness:.45,metalness:.1}));cell.position.set(x,0,z);root.add(cell);
-        const cap=new THREE.Mesh(new THREE.CylinderGeometry(R*.42,R*.42,.18,24),new THREE.MeshStandardMaterial({color:0xcfd5dd,metalness:.8,roughness:.3}));cap.position.set(x,up?H/2+.09:-H/2-.09,z);root.add(cap);
-        const ring=new THREE.Mesh(new THREE.TorusGeometry(R*.98,.06,8,40),new THREE.MeshStandardMaterial({color:0xffffff}));ring.rotation.x=Math.PI/2;ring.position.set(x,up?H/2-.25:-H/2+.25,z);root.add(ring)}
+        const cap=new THREE.Mesh(new THREE.CylinderGeometry(R*.42,R*.42,.18,24),new THREE.MeshStandardMaterial({color:0xCFD5DD,metalness:.8,roughness:.3}));cap.position.set(x,up?H/2+.09:-H/2-.09,z);root.add(cap);
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(R*.98,.06,8,40),new THREE.MeshStandardMaterial({color:0xFFFFFF}));ring.rotation.x=Math.PI/2;ring.position.set(x,up?H/2-.25:-H/2+.25,z);root.add(ring)}
       const lb=label('G'+(i+1));lb.position.set(x0+i*gap,0,z0-R-.15-(P>1?0:0));root.add(lb)}
     const depth=(P-1)*gap+1.4;
     function strip(a,b,y){const xa=x0+a*gap,xb=x0+b*gap,w=Math.abs(xb-xa)+1.4;const m=new THREE.Mesh(new THREE.BoxGeometry(w,.14,depth),nick);m.position.set((xa+xb)/2,y,0);root.add(m)}
@@ -225,13 +224,13 @@ function liPack(THREE){
     // pack terminals: G1 negative at the bottom, last group's positive at the end
     strip(0,0,bot);const lastY=(S%2===0)?bot:top;strip(S-1,S-1,lastY);
     // XT60 main leads
-    const xt=new THREE.Mesh(new THREE.BoxGeometry(1.6,.9,1.1),new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.5}));xt.position.set(0,bot-3.2,depth/2+2.4);root.add(xt);
-    root.add(tube([[x0,bot,depth/2-.4],[x0,bot-1.6,depth/2+1],[-.4,bot-3,depth/2+2]],0x1b1b1b,.16));
-    root.add(tube([[x0+(S-1)*gap,lastY,depth/2-.4],[x0+(S-1)*gap,lastY<0?bot-1.6:top+1.2,depth/2+1.2],[.4,bot-3,depth/2+2]],0xe5484d,.16));
+    const xt=new THREE.Mesh(new THREE.BoxGeometry(1.6,.9,1.1),new THREE.MeshStandardMaterial({color:0xF2C230,roughness:.5}));xt.position.set(0,bot-3.2,depth/2+2.4);root.add(xt);
+    root.add(tube([[x0,bot,depth/2-.4],[x0,bot-1.6,depth/2+1],[-.4,bot-3,depth/2+2]],0x1B1B1B,.16));
+    root.add(tube([[x0+(S-1)*gap,lastY,depth/2-.4],[x0+(S-1)*gap,lastY<0?bot-1.6:top+1.2,depth/2+1.2],[.4,bot-3,depth/2+2]],0xE5484D,.16));
     // balance wires from every junction to the plug
-    const plug=new THREE.Mesh(new THREE.BoxGeometry(.4+S*.28,.5,.6),new THREE.MeshStandardMaterial({color:0xf3f1e8}));plug.position.set(0,top+3,-depth/2-1.8);root.add(plug);
+    const plug=new THREE.Mesh(new THREE.BoxGeometry(.4+S*.28,.5,.6),new THREE.MeshStandardMaterial({color:0xF3F1E8}));plug.position.set(0,top+3,-depth/2-1.8);root.add(plug);
     const nodes=[[x0,bot]];for(let i=0;i+1<S;i++)nodes.push([x0+(i+.5)*gap,i%2===0?top:bot]);nodes.push([x0+(S-1)*gap,lastY]);
-    nodes.forEach((n,k)=>{const px=-(S*.28)/2+k*.28;root.add(tube([[n[0],n[1],-depth/2+.3],[n[0],n[1]<0?n[1]:top+1.4,-depth/2-.8],[px,top+2.8,-depth/2-1.6]],k===0?0x1b1b1b:0xd94545,.05))});
+    nodes.forEach((n,k)=>{const px=-(S*.28)/2+k*.28;root.add(tube([[n[0],n[1],-depth/2+.3],[n[0],n[1]<0?n[1]:top+1.4,-depth/2-.8],[px,top+2.8,-depth/2-1.6]],k===0?0x1B1B1B:0xD94545,.05))});
     const span=Math.max(S*gap,P*gap+4,13);cam.position.set(0,span*.5,span*1.95+6);cam.lookAt(0,-.4,0)}
   liRebuild=build;build();
   let rotY=.6,rotX=.18,drag=false,lx=0,ly=0,vis=false,dirty=true;
